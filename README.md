@@ -15,6 +15,7 @@ converse com qualquer um sem depender de um intérprete.
 | Documento | O que contém |
 |---|---|
 | [Brainstorm do projeto](docs/brainstorm.md) | Visão, arquitetura, plataformas, roadmap, ideias de interface e pesquisa de soluções existentes |
+| [Instruções para agentes de IA](AGENTS.md) | Regras de idioma, documentação, código e segurança que os agentes de IA seguem neste repositório |
 
 Todo documento novo do projeto entra nesta lista. O português do Brasil é o idioma
 principal; cada documento tem uma tradução para o inglês, e as duas versões são
@@ -88,6 +89,11 @@ FalaFael/
 ├── README.md            este documento
 ├── README.en.md         tradução deste documento para o inglês
 ├── LICENSE              licença do projeto
+├── AGENTS.md            instruções para agentes de IA
+├── AGENTS.en.md         tradução das instruções para o inglês
+├── CLAUDE.md            faz o Claude Code ler o AGENTS.md
+├── GEMINI.md            faz o Gemini ler o AGENTS.md
+├── .gitattributes       regras de fim de linha e de arquivos binários
 ├── docs/                documentação
 │   ├── brainstorm.md    documento em português (principal)
 │   └── brainstorm.en.md tradução para o inglês
