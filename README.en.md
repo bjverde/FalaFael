@@ -53,7 +53,7 @@ Download the repository into a folder with a short path, without accents or
 spaces (e.g. `C:\dev`), and run in the terminal:
 
     git clone https://github.com/bjverde/FalaFael.git
-    cd FalaFael
+    cd FalaFael/app
     flutter run -d windows --release
 
 The first build downloads the packages and the MediaPipe library, so it needs
@@ -78,15 +78,19 @@ desktop apps to access it, and close any other program that is using the webcam.
 
 ## Structure
 
+- `docs/`: documentation, in Portuguese and English.
+- `app/`: the Flutter application. `flutter` commands are run inside this folder.
+  - `lib/nucleo/` (core): pure Dart, with no camera or screen.
+  - `lib/casca/` (shell): webcam and MediaPipe.
+  - `lib/tela/` (screen): interface.
+  - `test/`: automated tests, run with `flutter test`.
+  - `assets/`: face recognition model.
+  - `windows/` and `linux/`: build files for each platform.
+
 The code uses Portuguese names.
 
-- `lib/nucleo/` (core): pure Dart, with no camera or screen.
-- `lib/casca/` (shell): webcam and MediaPipe.
-- `lib/tela/` (screen): interface.
-- `test/`: tests, run with `flutter test`.
-
 The versions of `mediapipe_vision`, `camera` and `camera_desktop` are pinned in
-`pubspec.yaml` because these packages change often.
+`app/pubspec.yaml` because these packages change often.
 
 ## Documentation
 
@@ -100,5 +104,5 @@ has an English translation, and both versions are updated together.
 
 [Apache 2.0](LICENSE).
 
-The `face_landmarker` model, included in `assets/mediapipe/`, is from Google and
+The `face_landmarker` model, included in `app/assets/mediapipe/`, is from Google and
 is also under the Apache 2.0 license, according to the MediaPipe documentation.
