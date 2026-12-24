@@ -1,6 +1,6 @@
 # FalaFael
 
-**Português (Brasil)** | [English](README.en.md)
+<img src="docs/imagens/bandeira-br.svg" alt="" height="14"> **Português (Brasil)** | <img src="docs/imagens/bandeira-us.svg" alt="" height="14"> [English (US)](README.en.md)
 
 🗣️ Aplicativo de código aberto que transforma expressões faciais em fala, usando
 uma webcam.
@@ -9,6 +9,29 @@ O FalaFael é pensado para pessoas que não vocalizam e não têm coordenação 
 fina nas mãos. O objetivo é reconhecer expressões faciais pela câmera, conduzir
 a varredura de letras, montar frases e falá-las em voz alta, para que a pessoa
 converse com qualquer um sem depender de um intérprete.
+
+## Vídeo de demonstração
+
+Uma ideia de como o FalaFael deve funcionar no dia a dia. A prévia abaixo não tem
+som.
+
+<img src="docs/videos/demonstracao-conceitual.webp" width="640" alt="Prévia do vídeo: uma pessoa em cadeira de rodas usa expressões do rosto para escrever QUERO ÁGUA em um celular preso à cadeira, e outra pessoa lhe entrega um copo de água. No fim aparece a frase: Cada expressão, uma palavra.">
+
+▶️ **[Baixar o vídeo com som](docs/videos/demonstracao-conceitual.mp4?raw=true)**
+(MP4, 10 segundos, 3,9 MB)
+
+É um **vídeo conceitual gerado por inteligência artificial**: as pessoas são
+fictícias e o vídeo não mostra o app atual em funcionamento.
+
+## Exemplos das telas
+
+Estes são **protótipos** de como o app deve ficar, na horizontal (computador) e na
+vertical (celular). Eles não mostram o app atual, e os textos são só ilustrativos.
+
+| Em espera | Ativado |
+|:---:|:---:|
+| <img src="docs/imagens/tela-1-horizontal-espera.png" alt="Protótipo horizontal em espera: imagem da câmera e os botões Ativar, Ajustes e Emergência" width="420"> | <img src="docs/imagens/tela-2-horizontal-ativado.png" alt="Protótipo horizontal ativado: bordas verdes, frase sendo montada e a letra E em destaque na varredura" width="420"> |
+| <img src="docs/imagens/tela-3-vertical-espera.png" alt="Protótipo vertical em espera: imagem da câmera em quase toda a tela e os botões Ativar e SOS" width="220"> | <img src="docs/imagens/tela-4-vertical-ativado.png" alt="Protótipo vertical ativado: letra E enorme em verde, frase sendo montada e os botões Desativar, Apagar e SOS" width="220"> |
 
 ## Documentos
 
@@ -160,7 +183,9 @@ FalaFael/
 │   ├── brainstorm.md    visão e ideias do projeto, em português (principal)
 │   ├── brainstorm.en.md tradução para o inglês
 │   ├── roteiro.md       etapas do projeto, em português (principal)
-│   └── roteiro.en.md    tradução para o inglês
+│   ├── roteiro.en.md    tradução para o inglês
+│   ├── imagens/         protótipos das telas e bandeiras
+│   └── videos/          vídeo de demonstração
 └── app/                 o aplicativo Flutter
     ├── pubspec.yaml     nome, versão e pacotes usados pelo app
     ├── lib/             código do app
