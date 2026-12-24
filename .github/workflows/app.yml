@@ -73,6 +73,8 @@ jobs:
         run: |
           $app = Start-Process build\windows\x64\runner\Release\falafael.exe -PassThru
           if ($app.WaitForExit(15000)) { throw "O app fechou sozinho: $($app.ExitCode)" }
+          $app.Refresh()
+          Write-Host "Barra de título: $($app.MainWindowTitle)"
           $app.Kill()
 
       - uses: actions/upload-artifact@v7

@@ -34,6 +34,13 @@ class Ajustes {
       final lida = regrasLidas is Map ? regrasLidas[sinal.name] : null;
       regras[sinal] = _regraDeJson(lida, regrasIniciais[sinal]!);
     }
+    // Até a versão 1, o NÃO inicial era fechar os olhos.
+    if (json['versao'] == 1 &&
+        regras[Sinal.nao]!.expressao == Expressao.fecharOlhos &&
+        regras[Sinal.sim]!.expressao != Expressao.fazerBico &&
+        regras[Sinal.talvez]!.expressao != Expressao.fazerBico) {
+      regras[Sinal.nao] = regrasIniciais[Sinal.nao]!;
+    }
     final frases = json['frases'];
     final expressoes = {for (final r in regras.values) r.expressao};
     return Ajustes(
@@ -44,6 +51,9 @@ class Ajustes {
         falarLetras: json['falarLetras'] is bool
             ? json['falarLetras'] as bool
             : inicial.falarLetras,
+        ajudaPorGesto: json['ajudaPorGesto'] is bool
+            ? json['ajudaPorGesto'] as bool
+            : inicial.ajudaPorGesto,
       ),
       // Dois sinais com a mesma expressão não teriam como ser separados.
       regras: expressoes.length == Sinal.values.length
@@ -70,7 +80,7 @@ class Ajustes {
     Duration(milliseconds: 200),
     Duration(seconds: 3),
   );
-  static const limitesDoLimiar = (0.1, 0.95);
+  static const limitesDoLimiar = (0.03, 0.95);
 
   final TemposDaSessao tempos;
   final Map<Sinal, RegraDeSinal> regras;
@@ -113,6 +123,7 @@ class Ajustes {
     Duration? ativar,
     Duration? dormir,
     bool? falarLetras,
+    bool? ajudaPorGesto,
   }) => Ajustes(
     regras: regras,
     frases: frases,
@@ -122,8 +133,24 @@ class Ajustes {
       ativar: ativar ?? tempos.ativar,
       dormir: dormir ?? tempos.dormir,
       falarLetras: falarLetras ?? tempos.falarLetras,
+      ajudaPorGesto: ajudaPorGesto ?? tempos.ajudaPorGesto,
     ),
   );
+
+  static const passoDaVelocidade = Duration(milliseconds: 250);
+
+  Ajustes comVelocidade({required bool maisRapido}) {
+    final novo = maisRapido
+        ? tempos.passo - passoDaVelocidade
+        : tempos.passo + passoDaVelocidade;
+    final (menor, maior) = limitesDoPasso;
+    return novo < menor || novo > maior ? this : comTempos(passo: novo);
+  }
+
+  /// Com o NÃO de fechar os olhos, dormir diante da câmera chamaria alguém.
+  bool get podePedirAjudaPorGesto =>
+      tempos.ajudaPorGesto &&
+      regras[Sinal.nao]!.expressao != Expressao.fecharOlhos;
 
   Ajustes comRegra(Sinal sinal, RegraDeSinal regra) => Ajustes(
     tempos: tempos,
@@ -131,6 +158,10 @@ class Ajustes {
     frases: frases,
     sugerirPalavras: sugerirPalavras,
   );
+
+  /// Quanto o limiar muda de cada vez. Nos valores baixos, dos movimentos finos,
+  /// um passo grande passaria do ponto.
+  static double passoDoLimiar(double limiar) => limiar < 0.195 ? 0.01 : 0.05;
 
   /// Muda o limiar e leva a soltura junto, na mesma proporção.
   Ajustes comLimiar(Sinal sinal, double limiar) {
@@ -161,11 +192,12 @@ class Ajustes {
   }
 
   Map<String, dynamic> paraJson() => {
-    'versao': 1,
+    'versao': 2,
     'passo': tempos.passo.inMilliseconds,
     'ativar': tempos.ativar.inMilliseconds,
     'dormir': tempos.dormir.inMilliseconds,
     'falarLetras': tempos.falarLetras,
+    'ajudaPorGesto': tempos.ajudaPorGesto,
     'frases': frases,
     'sugerirPalavras': sugerirPalavras,
     'regras': {

@@ -21,22 +21,32 @@ class TelaAjustes extends StatefulWidget {
 }
 
 class _TelaAjustesState extends State<TelaAjustes> {
+  bool _saindo = false;
+
   Controlador get _controlador => widget.controlador;
   Ajustes get _ajustes => _controlador.ajustes;
 
   @override
   void initState() {
     super.initState();
-    _controlador.emprestarLeituras(_ignorar);
+    _controlador.emprestarLeituras(_aoLer);
   }
 
   @override
   void dispose() {
-    _controlador.devolverLeituras(_ignorar);
+    _controlador.devolverLeituras(_aoLer);
     super.dispose();
   }
 
-  void _ignorar(LeituraFacial leitura, Duration agora) {}
+  /// Aqui o rosto só serve para sair, para quem entrou pelo menu da varredura.
+  void _aoLer(LeituraFacial leitura, Duration agora) {
+    final detector = _controlador.detector..processar(leitura, agora);
+    if (_saindo || detector.mantidoPor(Sinal.talvez) < _ajustes.tempos.ativar) {
+      return;
+    }
+    _saindo = true;
+    Navigator.pop(context);
+  }
 
   void _mudar(Ajustes novos) =>
       setState(() => _controlador.mudarAjustes(novos));
@@ -92,6 +102,12 @@ class _TelaAjustesState extends State<TelaAjustes> {
                   ],
                 ),
               ),
+              const SizedBox(height: 12),
+              Text(
+                'Para voltar sem usar as mãos, segure: '
+                '${_ajustes.regras[Sinal.talvez]!.expressao.descricao.toLowerCase()}.',
+                style: const TextStyle(color: Cores.textoSuave, fontSize: 16),
+              ),
               _titulo('Tempos'),
               _tempo(
                 'Tempo em cada letra',
@@ -113,6 +129,23 @@ class _TelaAjustesState extends State<TelaAjustes> {
                 const Duration(seconds: 30),
                 Ajustes.limitesDeDormir,
                 (d) => _ajustes.comTempos(dormir: d),
+              ),
+              _Linha(
+                rotulo:
+                    _ajustes.regras[Sinal.nao]!.expressao ==
+                        Expressao.fecharOlhos
+                    ? 'Segurar o NÃO por 3 segundos pede ajuda (não funciona '
+                          'com fechar os olhos)'
+                    : 'Segurar o NÃO por 3 segundos pede ajuda',
+                controle: Switch(
+                  value: _ajustes.podePedirAjudaPorGesto,
+                  activeTrackColor: Cores.verde,
+                  onChanged:
+                      _ajustes.regras[Sinal.nao]!.expressao ==
+                          Expressao.fecharOlhos
+                      ? null
+                      : (v) => _mudar(_ajustes.comTempos(ajudaPorGesto: v)),
+                ),
               ),
               _titulo('Voz'),
               _Linha(
@@ -198,9 +231,19 @@ class _TelaAjustesState extends State<TelaAjustes> {
         controle: _Passos(
           valor: (regra.limiar * 100).round().toString(),
           aoDiminuir: () =>
-              _mudar(_ajustes.comLimiar(sinal, regra.limiar - 0.05)),
-          aoAumentar: () =>
-              _mudar(_ajustes.comLimiar(sinal, regra.limiar + 0.05)),
+              // Um pouco abaixo, para de 20 ir a 19 e não a 15.
+              _mudar(
+                _ajustes.comLimiar(
+                  sinal,
+                  regra.limiar - Ajustes.passoDoLimiar(regra.limiar - 0.01),
+                ),
+              ),
+          aoAumentar: () => _mudar(
+            _ajustes.comLimiar(
+              sinal,
+              regra.limiar + Ajustes.passoDoLimiar(regra.limiar),
+            ),
+          ),
         ),
       ),
       _tempo(

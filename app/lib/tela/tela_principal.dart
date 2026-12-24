@@ -11,13 +11,33 @@ import '../nucleo/varredura.dart';
 import 'componentes.dart';
 import 'cores.dart';
 import 'tela_ajustes.dart';
+import 'tela_calibracao.dart';
 
 /// Em espera, o rosto é o destaque; ativado, as letras. Na horizontal e na
 /// vertical.
-class TelaPrincipal extends StatelessWidget {
+class TelaPrincipal extends StatefulWidget {
   const TelaPrincipal({super.key, required this.controlador});
 
   final Controlador controlador;
+
+  @override
+  State<TelaPrincipal> createState() => _TelaPrincipalState();
+}
+
+class _TelaPrincipalState extends State<TelaPrincipal> {
+  Controlador get controlador => widget.controlador;
+
+  @override
+  void initState() {
+    super.initState();
+    controlador.aoPedirTela = _abrir;
+  }
+
+  @override
+  void dispose() {
+    controlador.aoPedirTela = null;
+    super.dispose();
+  }
 
   static const _espaco = 12.0;
 
@@ -71,7 +91,7 @@ class TelaPrincipal extends StatelessWidget {
                 final emPe = espaco.maxHeight > espaco.maxWidth;
                 return switch (_sessao.estado) {
                   EstadoDaSessao.espera =>
-                    emPe ? _esperaEmPe(context) : _esperaDeitada(context),
+                    emPe ? _esperaEmPe() : _esperaDeitada(),
                   EstadoDaSessao.soletrando =>
                     emPe ? _ativaEmPe() : _ativaDeitada(),
                   EstadoDaSessao.frase => _fraseGrande(emPe),
@@ -87,7 +107,7 @@ class TelaPrincipal extends StatelessWidget {
 
   // Em espera
 
-  Widget _esperaDeitada(BuildContext context) => Row(
+  Widget _esperaDeitada() => Row(
     children: [
       Expanded(
         flex: 5,
@@ -115,7 +135,7 @@ class TelaPrincipal extends StatelessWidget {
               child: BotaoGrande(
                 icone: Icons.settings,
                 rotulo: 'Ajustes',
-                aoTocar: () => _abrirAjustes(context),
+                aoTocar: _abrirAjustes,
               ),
             ),
             const SizedBox(height: _espaco),
@@ -126,7 +146,7 @@ class TelaPrincipal extends StatelessWidget {
     ],
   );
 
-  Widget _esperaEmPe(BuildContext context) => Column(
+  Widget _esperaEmPe() => Column(
     children: [
       Row(
         children: [
@@ -153,7 +173,7 @@ class TelaPrincipal extends StatelessWidget {
             tooltip: 'Ajustes',
             color: Cores.texto,
             iconSize: 32,
-            onPressed: () => _abrirAjustes(context),
+            onPressed: _abrirAjustes,
             icon: const Icon(Icons.settings),
           ),
         ],
@@ -176,25 +196,39 @@ class TelaPrincipal extends StatelessWidget {
     ],
   );
 
+  /// Ex.: "fazer bico por 3 segundos".
+  String _gestoMantido(Sinal sinal, Duration tempo) {
+    final expressao = controlador.ajustes.regras[sinal]!.expressao;
+    final segundos = tempo.inMilliseconds / 1000;
+    final numero = segundos == segundos.roundToDouble()
+        ? segundos.toStringAsFixed(0)
+        : segundos.toString().replaceAll('.', ',');
+    return '${expressao.descricao.toLowerCase()} por $numero '
+        '${segundos == 1 ? 'segundo' : 'segundos'}';
+  }
+
   Widget _comoAtivar() {
-    final expressao = controlador.ajustes.regras[Sinal.sim]!.expressao;
-    final tempo = controlador.ajustes.tempos.ativar.inMilliseconds / 1000;
-    final segundos = tempo == tempo.roundToDouble()
-        ? tempo.toStringAsFixed(0)
-        : tempo.toString().replaceAll('.', ',');
     return _Painel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Para ativar: ${expressao.descricao.toLowerCase()} por '
-            '$segundos ${tempo == 1 ? 'segundo' : 'segundos'}',
+            'Para ativar: '
+            '${_gestoMantido(Sinal.sim, controlador.ajustes.tempos.ativar)}',
             style: const TextStyle(
               color: Cores.texto,
               fontSize: 20,
               fontWeight: FontWeight.w600,
             ),
           ),
+          if (controlador.ajustes.podePedirAjudaPorGesto) ...[
+            const SizedBox(height: 4),
+            Text(
+              'Para pedir ajuda: '
+              '${_gestoMantido(Sinal.nao, Sessao.segurarParaAjuda)}',
+              style: const TextStyle(color: Cores.textoSuave, fontSize: 16),
+            ),
+          ],
           const SizedBox(height: 8),
           _barraDoGesto(),
           if (controlador.voz.aviso case final aviso?) ...[
@@ -243,7 +277,7 @@ class TelaPrincipal extends StatelessWidget {
   Widget _ativaEmPe() => Column(
     children: [
       SizedBox(
-        height: 140,
+        height: 148,
         child: Row(
           children: [
             Expanded(flex: 4, child: _camera(comEtiqueta: false)),
@@ -289,7 +323,7 @@ class TelaPrincipal extends StatelessWidget {
     final opcoes = _sessao.opcoes;
     final atual = _sessao.opcaoAtual;
     // Frases não caberiam em casas estreitas.
-    visiveis = min(_sessao.escolhendoFrase ? 3 : visiveis, opcoes.length);
+    visiveis = min(_sessao.foraDasLetras ? 3 : visiveis, opcoes.length);
     // A atual fica em segundo lugar, com uma antes e as próximas depois.
     final inicio = max(0, min(_sessao.indice - 1, opcoes.length - visiveis));
     return _Painel(
@@ -332,8 +366,51 @@ class TelaPrincipal extends StatelessWidget {
                 Expanded(child: _casa(opcoes[i], i == _sessao.indice)),
             ],
           ),
+          const SizedBox(height: 8),
+          _oQueFazer(),
         ],
       ),
+    );
+  }
+
+  /// O que cada expressão faz agora.
+  Widget _oQueFazer() {
+    final ouvir = !_sessao.foraDasLetras && _sessao.frase.trim().isNotEmpty;
+    final acaoDoNao = !_sessao.naoDesfaz
+        ? 'voltar'
+        : _sessao.foraDasLetras
+        ? 'sair'
+        : 'desfazer';
+    Widget sinal(Sinal s, String acao) => Expanded(
+      child: Column(
+        children: [
+          for (final (texto, cor, peso) in [
+            ('${s.nome}: $acao', Cores.texto, FontWeight.bold),
+            (
+              controlador.ajustes.regras[s]!.expressao.descricao,
+              Cores.textoSuave,
+              FontWeight.normal,
+            ),
+          ])
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                texto,
+                style: TextStyle(color: cor, fontSize: 15, fontWeight: peso),
+              ),
+            ),
+        ],
+      ),
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        sinal(Sinal.sim, 'escolher'),
+        const SizedBox(width: 8),
+        sinal(Sinal.nao, acaoDoNao),
+        const SizedBox(width: 8),
+        sinal(Sinal.talvez, ouvir ? 'ouvir' : 'recomeçar'),
+      ],
     );
   }
 
@@ -451,6 +528,15 @@ class TelaPrincipal extends StatelessWidget {
         ),
       ),
       const SizedBox(height: _espaco),
+      Text(
+        'Para parar: '
+        '${_gestoMantido(Sinal.sim, controlador.ajustes.tempos.ativar)}',
+        textAlign: TextAlign.center,
+        style: const TextStyle(color: Cores.texto, fontSize: 18),
+      ),
+      const SizedBox(height: 8),
+      _barraDoGesto(),
+      const SizedBox(height: _espaco),
       Expanded(
         child: BotaoGrande(
           icone: Icons.stop_circle,
@@ -500,15 +586,23 @@ class TelaPrincipal extends StatelessWidget {
     _ => const Etiqueta('Sem câmera'),
   };
 
-  Widget _barraDoGesto() => ClipRRect(
-    borderRadius: BorderRadius.circular(6),
-    child: LinearProgressIndicator(
-      value: controlador.progressoDoGesto,
-      minHeight: 10,
-      color: Cores.verde,
-      backgroundColor: Cores.fundo,
-    ),
-  );
+  /// Verde para o SIM; vermelha quando o NÃO mantido vai pedir ajuda.
+  Widget _barraDoGesto() {
+    final ajuda = _sessao.estado == EstadoDaSessao.emergencia
+        ? 0.0
+        : controlador.progressoDaAjuda;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(6),
+      child: LinearProgressIndicator(
+        value: ajuda > 0 ? ajuda : controlador.progressoDoGesto,
+        minHeight: 10,
+        color: ajuda > 0 ? Cores.vermelho : Cores.verde,
+        backgroundColor: _sessao.estado == EstadoDaSessao.emergencia
+            ? Cores.painel
+            : Cores.fundo,
+      ),
+    );
+  }
 
   Widget _cartaoDeEstado(String titulo, String detalhe) {
     final ativa = _sessao.ativa;
@@ -540,6 +634,21 @@ class TelaPrincipal extends StatelessWidget {
                   ),
                 ),
               ),
+              if (ativa)
+                IconButton(
+                  tooltip: 'Ajustes',
+                  color: Cores.fundo,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints.tightFor(
+                    width: 48,
+                    height: 34,
+                  ),
+                  style: IconButton.styleFrom(
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  onPressed: _abrirAjustes,
+                  icon: const Icon(Icons.settings),
+                ),
             ],
           ),
           const SizedBox(height: 4),
@@ -597,10 +706,18 @@ class TelaPrincipal extends StatelessWidget {
         aoTocar: () => controlador.agir((s, agora) => s.pedirAjuda(agora)),
       );
 
-  void _abrirAjustes(BuildContext context) => Navigator.push(
+  void _abrirAjustes() => _abrir(TelaPedida.ajustes);
+
+  void _abrir(TelaPedida tela) => Navigator.push(
     context,
     MaterialPageRoute<void>(
-      builder: (_) => TelaAjustes(controlador: controlador),
+      builder: (_) => switch (tela) {
+        TelaPedida.ajustes => TelaAjustes(controlador: controlador),
+        TelaPedida.calibracao => TelaCalibracao(
+          controlador: controlador,
+          comecarJa: true,
+        ),
+      },
     ),
   );
 }

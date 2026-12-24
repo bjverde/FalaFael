@@ -41,6 +41,9 @@ class Controlador extends ChangeNotifier {
   /// parada. Assim, um teste não ativa o app por baixo.
   final _outrasTelas = <TelaQueLe>[];
 
+  /// Abre a tela que a pessoa escolheu no menu da varredura.
+  void Function(TelaPedida tela)? aoPedirTela;
+
   Ajustes get ajustes => _ajustes;
   Duration get agora => _relogio.elapsed;
 
@@ -48,18 +51,28 @@ class Controlador extends ChangeNotifier {
   bool get _rostoPerdido =>
       leitor.estado == EstadoLeitor.lendo && !rostoDetectado;
 
+  double _parte(Sinal s, Duration total) =>
+      (detector.mantidoPor(s).inMilliseconds / total.inMilliseconds).clamp(
+        0.0,
+        1.0,
+      );
+
   /// De 0 a 1: quanto falta para a expressão atual valer.
-  double get progressoDoGesto {
-    double parte(Sinal s, Duration total) =>
-        (detector.mantidoPor(s).inMilliseconds / total.inMilliseconds).clamp(
-          0.0,
-          1.0,
-        );
-    if (sessao.estado == EstadoDaSessao.espera) {
-      return parte(Sinal.sim, _ajustes.tempos.ativar);
-    }
-    return parte(Sinal.sim, _ajustes.regras[Sinal.sim]!.permanencia);
-  }
+  double get progressoDoGesto => _parte(
+    Sinal.sim,
+    sessao.ativa
+        ? _ajustes.regras[Sinal.sim]!.permanencia
+        : _ajustes.tempos.ativar,
+  );
+
+  /// De 0 a 1: quanto falta para o NÃO mantido pedir ajuda. Só começa a contar
+  /// depois do tempo de um NÃO comum.
+  double get progressoDaAjuda =>
+      !_ajustes.podePedirAjudaPorGesto ||
+          detector.mantidoPor(Sinal.nao) <
+              _ajustes.regras[Sinal.nao]!.permanencia
+      ? 0
+      : _parte(Sinal.nao, Sessao.segurarParaAjuda);
 
   Future<void> iniciar() async {
     _aplicar(await armazenamento.carregar());
@@ -91,7 +104,9 @@ class Controlador extends ChangeNotifier {
     _ajustes = novos;
     sessao.frasesProntas = novos.frases;
     sessao.sugerirPalavras = novos.sugerirPalavras;
-    sessao.tempos = novos.tempos;
+    sessao.tempos = novos
+        .comTempos(ajudaPorGesto: novos.podePedirAjudaPorGesto)
+        .tempos;
     detector.regras = novos.regras;
   }
 
@@ -124,13 +139,16 @@ class Controlador extends ChangeNotifier {
       sessao.sinal(evento.sinal, momento);
     }
     for (final sinal in Sinal.values) {
-      final antes = sessao.ativa;
+      final antes = sessao.estado;
       sessao.mantido(sinal, detector.mantidoPor(sinal), momento);
-      if (sessao.ativa != antes) {
-        anotar(
-          antes ? TipoDeRegistro.desativacao : TipoDeRegistro.ativacao,
-          sinal,
-        );
+      if (sessao.estado != antes) {
+        anotar(switch (sinal) {
+          Sinal.sim when antes == EstadoDaSessao.emergencia =>
+            TipoDeRegistro.fimDaAjuda,
+          Sinal.sim => TipoDeRegistro.ativacao,
+          Sinal.talvez => TipoDeRegistro.desativacao,
+          Sinal.nao => TipoDeRegistro.ajuda,
+        }, sinal);
       }
     }
   }
@@ -182,6 +200,14 @@ class Controlador extends ChangeNotifier {
         unawaited(voz.falar(texto));
       case Tocar(:final som):
         unawaited(sons.tocar(som));
+      case AbrirTela(:final tela):
+        aoPedirTela?.call(tela);
+      case MudarVelocidade(:final maisRapido):
+        mudarAjustes(_ajustes.comVelocidade(maisRapido: maisRapido));
+        final segundos = (_ajustes.tempos.passo.inMilliseconds / 1000)
+            .toString()
+            .replaceAll('.', ',');
+        unawaited(voz.falar('$segundos segundos por letra'));
     }
   }
 

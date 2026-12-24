@@ -52,8 +52,9 @@ class RegraDeSinal {
   );
 }
 
-/// Valores provisórios, até serem medidos com uma webcam (issue #16).
-/// "Franzir a testa" não é o NÃO inicial porque um sorriso também a dispara.
+/// Valores de partida, antes da calibração. No primeiro teste com webcam (issue
+/// #16), fechar os olhos ficou parecido demais com o rosto parado; franzir a
+/// testa também é disparado por um sorriso. Por isso o NÃO é fazer bico.
 const regrasIniciais = {
   Sinal.sim: RegraDeSinal(
     expressao: Expressao.levantarSobrancelhas,
@@ -62,10 +63,10 @@ const regrasIniciais = {
     permanencia: Duration(milliseconds: 500),
   ),
   Sinal.nao: RegraDeSinal(
-    expressao: Expressao.fecharOlhos,
+    expressao: Expressao.fazerBico,
     limiar: 0.5,
     soltura: 0.35,
-    permanencia: Duration(milliseconds: 900),
+    permanencia: Duration(milliseconds: 600),
   ),
   Sinal.talvez: RegraDeSinal(
     expressao: Expressao.abrirBoca,

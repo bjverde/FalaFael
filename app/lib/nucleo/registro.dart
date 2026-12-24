@@ -8,6 +8,8 @@ enum TipoDeRegistro {
   sinal('sinal'),
   ativacao('ativação'),
   desativacao('desativação'),
+  ajuda('pedido de ajuda'),
+  fimDaAjuda('fim da ajuda'),
   falsoPositivo('falso positivo');
 
   const TipoDeRegistro(this.nome);

@@ -17,8 +17,17 @@ enum Acao {
   /// Fala uma frase pronta.
   frasePronta,
 
-  /// Volta da lista de frases para as letras.
+  /// Volta da lista de frases ou do menu para as letras.
   voltar,
+
+  /// Abre o menu, com o que não faz parte da frase.
+  menu,
+  pedirAjuda,
+  maisRapido,
+  maisDevagar,
+  calibrar,
+  ajustes,
+  desativar,
 }
 
 class Opcao {
@@ -44,6 +53,17 @@ const _falar = Opcao(Acao.falar, 'FALAR', 'falar');
 const _apagar = Opcao(Acao.apagar, 'APAGAR', 'apagar');
 const _frases = Opcao(Acao.frases, 'FRASES', 'frases');
 const _voltar = Opcao(Acao.voltar, 'VOLTAR', 'voltar');
+const _menu = Opcao(Acao.menu, 'MENU', 'menu');
+
+const opcoesDoMenu = [
+  Opcao(Acao.pedirAjuda, 'PEDIR AJUDA', 'pedir ajuda'),
+  Opcao(Acao.maisDevagar, 'MAIS DEVAGAR', 'mais devagar'),
+  Opcao(Acao.maisRapido, 'MAIS RÁPIDO', 'mais rápido'),
+  Opcao(Acao.calibrar, 'CALIBRAR', 'calibrar'),
+  Opcao(Acao.ajustes, 'AJUSTES', 'ajustes'),
+  Opcao(Acao.desativar, 'DESATIVAR', 'desativar'),
+  _voltar,
+];
 
 /// As ações entram depois das letras mais comuns: perto o bastante para não
 /// obrigar a esperar o alfabeto todo, sem atrasar a maioria das letras.
@@ -60,7 +80,12 @@ List<Opcao> opcoesPara(
       Opcao(Acao.letra, l, l.toLowerCase()),
   ];
   if (frase.trim().isEmpty) {
-    return [if (temFrasesProntas) _frases, ...letras];
+    return [
+      if (temFrasesProntas) _frases,
+      ...letras.take(_letrasAntesDasAcoes),
+      _menu,
+      ...letras.skip(_letrasAntesDasAcoes),
+    ];
   }
   return [
     for (final s in sugestoes) Opcao(Acao.palavra, s.toUpperCase(), s),
@@ -69,6 +94,7 @@ List<Opcao> opcoesPara(
     _falar,
     ...letras.skip(_letrasAntesDasAcoes),
     _apagar,
+    _menu,
   ];
 }
 
@@ -87,6 +113,7 @@ class Varredura {
 
   List<Opcao> _opcoes = opcoesPara('');
   int _indice = 0;
+  bool _voltou = false;
   Duration? _desde;
 
   List<Opcao> get opcoes => _opcoes;
@@ -94,8 +121,16 @@ class Varredura {
   Opcao get atual => _opcoes[_indice];
 
   void recomecar(List<Opcao> opcoes, Duration agora) {
+    _voltou = false;
     _opcoes = opcoes;
     _indice = 0;
+    _desde = agora;
+  }
+
+  /// Volta uma opção, que fica um passo a mais para dar tempo de escolhê-la.
+  void voltar(Duration agora) {
+    _indice = (_indice - 1) % _opcoes.length;
+    _voltou = true;
     _desde = agora;
   }
 
@@ -105,8 +140,9 @@ class Varredura {
   /// Avança se já passou o tempo da opção atual. Devolve se avançou.
   bool tique(Duration agora) {
     final desde = _desde ??= agora;
-    final passos = _indice == 0 ? atual.passos + 1 : atual.passos;
+    final passos = _indice == 0 || _voltou ? atual.passos + 1 : atual.passos;
     if (agora - desde < passo * passos) return false;
+    _voltou = false;
     _indice = (_indice + 1) % _opcoes.length;
     _desde = agora;
     return true;

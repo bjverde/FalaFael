@@ -39,12 +39,30 @@ class Tocar extends Efeito {
   final Som som;
 }
 
+/// Pede uma tela que não faz parte da conversa.
+class AbrirTela extends Efeito {
+  const AbrirTela(this.tela);
+  final TelaPedida tela;
+}
+
+/// Pede a varredura mais rápida ou mais devagar.
+class MudarVelocidade extends Efeito {
+  const MudarVelocidade({required this.maisRapido});
+  final bool maisRapido;
+}
+
+enum TelaPedida { ajustes, calibracao }
+
+/// O que a varredura está percorrendo.
+enum _Lista { letras, frases, menu }
+
 class TemposDaSessao {
   const TemposDaSessao({
     this.passo = const Duration(milliseconds: 1500),
     this.ativar = const Duration(seconds: 2),
     this.dormir = const Duration(seconds: 120),
     this.falarLetras = true,
+    this.ajudaPorGesto = true,
   });
 
   /// Tempo em cada opção da varredura.
@@ -58,6 +76,9 @@ class TemposDaSessao {
 
   /// Se a varredura fala cada opção em voz alta.
   final bool falarLetras;
+
+  /// Se segurar o NÃO pede ajuda, também em espera.
+  final bool ajudaPorGesto;
 }
 
 class Sessao {
@@ -69,8 +90,14 @@ class Sessao {
        _tempos = tempos,
        _varredura = Varredura(passo: tempos.passo);
 
+  /// Estimativa do tempo de fala, já que a voz não avisa quando termina.
+  static const _tempoPorLetra = Duration(milliseconds: 80);
+
   static const pedidoDeAjuda = 'Preciso de ajuda!';
   static const intervaloDoAlarme = Duration(seconds: 4);
+
+  /// Por quanto tempo segurar o NÃO para pedir ajuda.
+  static const segurarParaAjuda = Duration(seconds: 3);
 
   final void Function(Efeito) aoEmitir;
 
@@ -81,7 +108,11 @@ class Sessao {
   bool sugerirPalavras = true;
 
   List<String> _frasesProntas = const [];
-  bool _escolhendoFrase = false;
+  _Lista _lista = _Lista.letras;
+
+  /// Expressão que já ativou, desativou ou chamou. Não vale de novo até a pessoa
+  /// relaxar; sem isso, parar o alarme também ativaria o app.
+  Sinal? _jaUsado;
 
   /// Como a frase estava antes da última palavra sugerida, para um engano ser
   /// desfeito de uma vez, e não letra por letra.
@@ -105,13 +136,13 @@ class Sessao {
   int get indice => _varredura.indice;
   Opcao get opcaoAtual => _varredura.atual;
 
-  /// Se a varredura está na lista de frases prontas.
-  bool get escolhendoFrase => _escolhendoFrase;
+  /// Se a varredura está nas frases prontas ou no menu, e não nas letras.
+  bool get foraDasLetras => _lista != _Lista.letras;
 
   List<String> get frasesProntas => _frasesProntas;
   set frasesProntas(List<String> novas) {
     _frasesProntas = List.unmodifiable(novas);
-    _escolhendoFrase = false;
+    if (_lista == _Lista.frases) _lista = _Lista.letras;
   }
 
   TemposDaSessao get tempos => _tempos;
@@ -127,7 +158,7 @@ class Sessao {
     _ultimoUso = agora;
     _ultimoSinal = null;
     aoEmitir(const Tocar(Som.ativar));
-    _escolhendoFrase = false;
+    _lista = _Lista.letras;
     _varredura.recomecar(_opcoes(), agora);
   }
 
@@ -157,20 +188,34 @@ class Sessao {
       case Sinal.sim:
         _escolher(agora);
       case Sinal.nao:
-        apagar(agora);
+        _voltar(agora);
       case Sinal.talvez:
-        // Volta ao começo, para quem perdeu a letra não esperar a volta toda.
-        _recomecar(agora);
+        _ouvirERecomecar(agora);
     }
   }
 
   /// Expressões mantidas por mais tempo. Chamar a cada leitura do rosto.
   void mantido(Sinal sinal, Duration tempo, Duration agora) {
-    if (tempo < _tempos.ativar) return;
-    if (_estado == EstadoDaSessao.espera && sinal == Sinal.sim) {
-      ativar(agora);
-    } else if (ativa && sinal == Sinal.talvez) {
-      desativar();
+    if (sinal == _jaUsado) {
+      if (tempo == Duration.zero) _jaUsado = null;
+      return;
+    }
+    switch (sinal) {
+      case Sinal.sim when tempo >= _tempos.ativar && !ativa:
+        _jaUsado = sinal;
+        _estado == EstadoDaSessao.emergencia
+            ? encerrarEmergencia(agora)
+            : ativar(agora);
+      case Sinal.talvez when tempo >= _tempos.ativar && ativa:
+        _jaUsado = sinal;
+        desativar();
+      case Sinal.nao
+          when tempo >= segurarParaAjuda &&
+              _tempos.ajudaPorGesto &&
+              _estado != EstadoDaSessao.emergencia:
+        _jaUsado = sinal;
+        pedirAjuda(agora);
+      default:
     }
   }
 
@@ -193,11 +238,36 @@ class Sessao {
     }
   }
 
+  /// Se o NÃO, agora, desfaz a última escolha em vez de voltar uma opção.
+  bool get naoDesfaz => _varredura.indice == 0;
+
+  void _voltar(Duration agora) {
+    if (naoDesfaz) {
+      apagar(agora);
+      return;
+    }
+    _varredura.voltar(agora);
+    aoEmitir(const Tocar(Som.escolher));
+    _falarOpcao();
+  }
+
+  /// Volta ao começo, para quem perdeu a letra não esperar a volta toda. Antes,
+  /// fala o que já foi escrito, e a varredura espera a fala terminar.
+  void _ouvirERecomecar(Duration agora) {
+    final escrito = _frase.trim();
+    if (foraDasLetras || escrito.isEmpty) {
+      _recomecar(agora);
+      return;
+    }
+    _varredura.recomecar(_opcoes(), agora + _tempoPorLetra * escrito.length);
+    aoEmitir(Falar(escrito.toLowerCase()));
+  }
+
   void apagar(Duration agora) {
     if (_estado != EstadoDaSessao.soletrando) return;
     _ultimoUso = agora;
-    if (_escolhendoFrase) {
-      _escolhendoFrase = false;
+    if (foraDasLetras) {
+      _lista = _Lista.letras;
       aoEmitir(const Tocar(Som.escolher));
     } else if (_frase.isNotEmpty) {
       _tirarUltima();
@@ -258,11 +328,34 @@ class Sessao {
         final inicio = _frase.lastIndexOf(' ') + 1;
         _frase = '${_frase.substring(0, inicio)}${opcao.rotulo} ';
       case Acao.frases:
-        _escolhendoFrase = true;
+        _lista = _Lista.frases;
+      case Acao.menu:
+        _antesDaPalavra = antesDaPalavra;
+        _lista = _Lista.menu;
       case Acao.voltar:
-        _escolhendoFrase = false;
+        _antesDaPalavra = antesDaPalavra;
+        _lista = _Lista.letras;
+      case Acao.pedirAjuda:
+        _lista = _Lista.letras;
+        _varredura.recomecar(_opcoes(), agora);
+        pedirAjuda(agora);
+        return;
+      case Acao.maisRapido || Acao.maisDevagar:
+        aoEmitir(MudarVelocidade(maisRapido: opcao.acao == Acao.maisRapido));
+        // Fica na mesma opção, para a pessoa poder repetir.
+        _varredura.segurar(agora);
+        return;
+      case Acao.calibrar:
+        aoEmitir(const AbrirTela(TelaPedida.calibracao));
+        return;
+      case Acao.ajustes:
+        aoEmitir(const AbrirTela(TelaPedida.ajustes));
+        return;
+      case Acao.desativar:
+        desativar();
+        return;
       case Acao.frasePronta:
-        _escolhendoFrase = false;
+        _lista = _Lista.letras;
         _frase = opcao.rotulo;
         _estado = EstadoDaSessao.frase;
         repetir(agora);
@@ -282,15 +375,17 @@ class Sessao {
     _antesDaPalavra = null;
   }
 
-  List<Opcao> _opcoes() => _escolhendoFrase
-      ? opcoesDeFrases(_frasesProntas)
-      : opcoesPara(
-          _frase,
-          sugestoes: sugerirPalavras
-              ? vocabulario.sugerir(_frase.split(' ').last)
-              : const [],
-          temFrasesProntas: _frasesProntas.isNotEmpty,
-        );
+  List<Opcao> _opcoes() => switch (_lista) {
+    _Lista.frases => opcoesDeFrases(_frasesProntas),
+    _Lista.menu => opcoesDoMenu,
+    _Lista.letras => opcoesPara(
+      _frase,
+      sugestoes: sugerirPalavras
+          ? vocabulario.sugerir(_frase.split(' ').last)
+          : const [],
+      temFrasesProntas: _frasesProntas.isNotEmpty,
+    ),
+  };
 
   void _recomecar(Duration agora) {
     _varredura.recomecar(_opcoes(), agora);
