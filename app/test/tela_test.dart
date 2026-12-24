@@ -1,66 +1,180 @@
 import 'package:falafael/casca/leitor_facial.dart';
 import 'package:falafael/nucleo/leitura_facial.dart';
+import 'package:falafael/nucleo/registro.dart';
+import 'package:falafael/nucleo/sessao.dart';
+import 'package:falafael/nucleo/sinais.dart';
+import 'package:falafael/tela/tela_calibracao.dart';
 import 'package:falafael/tela/tela_painel.dart';
+import 'package:falafael/tela/tela_principal.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-class _LeitorFalso extends LeitorFacial {
-  @override
-  EstadoLeitor estado = EstadoLeitor.iniciando;
-  @override
-  String? mensagemDeErro;
-  @override
-  LeituraFacial? leitura;
-  @override
-  double leiturasPorSegundo = 30;
-  @override
-  bool temOutraCamera = false;
-  int inicios = 0;
-
-  @override
-  Future<void> iniciar() async => inicios++;
-  @override
-  Future<void> trocarCamera() async {}
-  @override
-  Widget construirImagem(BuildContext context) => const SizedBox();
-
-  void emitir(LeituraFacial? nova, [EstadoLeitor e = EstadoLeitor.lendo]) {
-    estado = e;
-    leitura = nova;
-    notifyListeners();
-  }
-}
-
-LeituraFacial _boca(double v, {bool rosto = true}) => LeituraFacial(
-  rostoDetectado: rosto,
-  valores: rosto ? {'jawOpen': v} : const {},
-  latencia: const Duration(milliseconds: 20),
-);
+import 'falsos.dart';
 
 void main() {
-  late _LeitorFalso leitor;
+  late Conjunto c;
+  setUp(() => c = Conjunto());
 
-  Future<void> abrir(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1280, 720);
+  Future<void> abrir(
+    WidgetTester tester, {
+    Size tamanho = const Size(1280, 720),
+    Widget Function(Conjunto)? tela,
+  }) async {
+    tester.view.physicalSize = tamanho;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    leitor = _LeitorFalso();
-    await tester.pumpWidget(MaterialApp(home: TelaPainel(leitor: leitor)));
+    await c.controlador.iniciar();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: tela?.call(c) ?? TelaPrincipal(controlador: c.controlador),
+      ),
+    );
+    c.leitor.emitir(rosto());
+    await tester.pump();
   }
 
-  testWidgets('mostra valor atual, pico e rosto perdido', (tester) async {
-    await abrir(tester);
-    expect(find.text('Abrindo a câmera...'), findsOneWidget);
+  /// Encerra o relógio do app, que os testes não deixam ficar pendente.
+  Future<void> fechar(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    c.controlador.dispose();
+  }
 
-    leitor.emitir(_boca(0.8));
+  for (final (nome, tamanho) in [
+    ('horizontal', const Size(960, 600)),
+    ('horizontal grande', const Size(1920, 1080)),
+    ('vertical', const Size(390, 844)),
+    ('vertical pequena', const Size(360, 640)),
+  ]) {
+    testWidgets('todos os estados cabem na tela $nome', (tester) async {
+      await abrir(tester, tamanho: tamanho);
+      expect(find.text('EM ESPERA'), findsOneWidget);
+      expect(find.text('Rosto detectado'), findsOneWidget);
+
+      await tester.tap(find.text('Ativar'));
+      await tester.pump();
+      expect(find.text('OUVINDO'), findsOneWidget);
+      expect(find.text('Último sinal: nenhum'), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pump();
+      expect(c.controlador.sessao.frase, 'A');
+      expect(find.text('Último sinal: SIM'), findsOneWidget);
+      await tester.tap(find.text('Apagar'));
+      await tester.pump();
+      expect(c.controlador.sessao.frase, '');
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      // Simula a passagem do tempo, um passo por vez.
+      for (
+        var s = 60;
+        c.controlador.sessao.opcaoAtual.rotulo != 'FALAR';
+        s += 3
+      ) {
+        if (s > 110) fail('FALAR não apareceu.');
+        c.controlador.agir((sessao, _) => sessao.tique(Duration(seconds: s)));
+      }
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(c.controlador.sessao.estado, EstadoDaSessao.frase);
+      expect(c.voz.falas.last, 'a');
+      await tester.tap(find.text('Repetir'));
+      expect(c.voz.falas.last, 'a');
+      await tester.tap(find.text('Continuar'));
+      await tester.pump();
+      expect(find.text('OUVINDO'), findsOneWidget);
+
+      await tester.tap(
+        find.text(tamanho.width > tamanho.height ? 'Emergência' : 'SOS'),
+      );
+      await tester.pump();
+      expect(c.sons.tocados.last, Som.alarme);
+      expect(c.voz.falas.last, Sessao.pedidoDeAjuda);
+      await tester.tap(find.text('Parar o alarme'));
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      expect(find.text('EM ESPERA'), findsOneWidget);
+      await fechar(tester);
+    });
+
+    testWidgets('ajustes, medição e calibração cabem na tela $nome', (
+      tester,
+    ) async {
+      await abrir(tester, tamanho: tamanho);
+      await tester.tap(find.byIcon(Icons.settings));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.add).first);
+      expect(
+        c.armazenamento.guardados.tempos.passo,
+        const Duration(milliseconds: 1750),
+      );
+      await tester.tap(find.text('Medir e testar'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Último sinal'), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Calibrar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Começar'));
+      await tester.pump();
+      expect(find.textContaining('Etapa 1 de 10'), findsOneWidget);
+      await fechar(tester);
+    });
+  }
+
+  testWidgets('o rosto ativa o app e escolhe a letra', (tester) async {
+    await abrir(tester);
+    Future<void> fazer(LeituraFacial Function() leitura, int ms) =>
+        tester.runAsync(() async {
+          for (var i = 0; i < ms; i += 40) {
+            c.leitor.emitir(leitura());
+            await Future<void>.delayed(const Duration(milliseconds: 40));
+          }
+        });
+    await fazer(() => rosto(sobrancelhas: 0.9), 2600);
+    expect(c.controlador.sessao.ativa, isTrue);
+    expect(c.controlador.sessao.frase, '', reason: 'ativar não escolhe letra');
+    await fazer(rosto, 300);
+    await fazer(() => rosto(sobrancelhas: 0.9), 1000);
+    expect(c.controlador.sessao.frase, 'A');
+    expect(
+      [for (final a in c.armazenamento.anotacoes) a.tipo],
+      [TipoDeRegistro.ativacao, TipoDeRegistro.sinal],
+    );
+    await fechar(tester);
+  });
+
+  testWidgets('com os ajustes abertos, o rosto não ativa o app', (
+    tester,
+  ) async {
+    await abrir(tester);
+    await tester.tap(find.text('Ajustes'));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      for (var i = 0; i < 60; i++) {
+        c.leitor.emitir(rosto(sobrancelhas: 0.9));
+        await Future<void>.delayed(const Duration(milliseconds: 40));
+      }
+    });
+    expect(c.controlador.sessao.ativa, isFalse);
+    await fechar(tester);
+  });
+
+  testWidgets('medição mostra valor atual, pico e rosto perdido', (
+    tester,
+  ) async {
+    await abrir(tester, tela: (c) => TelaPainel(controlador: c.controlador));
+    c.leitor.emitir(rosto(boca: 0.8));
     await tester.pump();
-    leitor.emitir(_boca(0.25));
+    c.leitor.emitir(rosto(boca: 0.25));
     await tester.pump();
     expect(find.text('Rosto detectado'), findsOneWidget);
     expect(find.text('25'), findsWidgets);
     expect(find.text('Maior valor: 80'), findsOneWidget);
 
-    leitor.emitir(_boca(0, rosto: false));
+    c.leitor.emitir(semRosto);
     await tester.pump();
     expect(find.text('Rosto perdido'), findsOneWidget);
     expect(find.text('Maior valor: 80'), findsOneWidget);
@@ -68,15 +182,52 @@ void main() {
     await tester.tap(find.text('Zerar picos'));
     await tester.pump();
     expect(find.text('Maior valor: 80'), findsNothing);
+    await fechar(tester);
   });
 
-  testWidgets('erro mostra a causa e permite tentar de novo', (tester) async {
+  testWidgets('medição fala o sinal e registra o engano', (tester) async {
+    await abrir(tester, tela: (c) => TelaPainel(controlador: c.controlador));
+    await tester.runAsync(() async {
+      for (var i = 0; i < 25; i++) {
+        c.leitor.emitir(rosto(boca: 0.9));
+        await Future<void>.delayed(const Duration(milliseconds: 40));
+      }
+    });
+    await tester.pump();
+    expect(c.voz.falas, ['talvez']);
+    expect(find.text('Último sinal: TALVEZ'), findsOneWidget);
+    await tester.tap(find.text('Foi sem querer'));
+    await tester.pump();
+    expect(find.text('Reconhecidos: 1  •  Enganos: 1'), findsOneWidget);
+    expect(c.armazenamento.anotacoes.last.tipo, TipoDeRegistro.falsoPositivo);
+    expect(c.armazenamento.anotacoes.last.sinal, Sinal.talvez);
+    await fechar(tester);
+  });
+
+  testWidgets('erro da câmera mostra a causa e o teclado segue funcionando', (
+    tester,
+  ) async {
     await abrir(tester);
-    leitor.mensagemDeErro = 'Nenhuma câmera encontrada.';
-    leitor.emitir(null, EstadoLeitor.erro);
+    c.leitor.mensagemDeErro = 'Nenhuma câmera encontrada.';
+    c.leitor.emitir(null, EstadoLeitor.erro);
     await tester.pump();
     expect(find.text('Nenhuma câmera encontrada.'), findsOneWidget);
     await tester.tap(find.text('Tentar de novo'));
-    expect(leitor.inicios, 2);
+    expect(c.leitor.inicios, 2);
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    expect(c.controlador.sessao.ativa, isTrue);
+    await fechar(tester);
+  });
+
+  testWidgets('calibração sem rosto avisa', (tester) async {
+    await abrir(
+      tester,
+      tela: (c) => TelaCalibracao(controlador: c.controlador),
+    );
+    await tester.tap(find.text('Começar'));
+    c.leitor.emitir(semRosto);
+    await tester.pump();
+    expect(find.textContaining('Não vejo o rosto'), findsOneWidget);
+    await fechar(tester);
   });
 }

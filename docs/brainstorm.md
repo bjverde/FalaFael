@@ -163,8 +163,8 @@ pesa na escolha de um mini PC com Linux como equipamento fixo.
 - **Objetivo:** reconhecer de forma confiável um pequeno vocabulário de sinais
   faciais.
 
-**Situação em 24/12/2026:** o primeiro marco está programado e compila no Linux.
-Falta testá-lo no Windows com uma webcam.
+**Situação em 24/12/2026:** os requisitos abaixo estão programados. Falta testá-los
+no Windows com uma webcam. As próximas etapas estão no [roteiro](roteiro.md).
 
 ### 5.1 Vocabulário inicial
 

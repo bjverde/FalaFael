@@ -19,11 +19,22 @@ class LeituraFacial {
   final Duration latencia;
 }
 
-/// Uma expressão candidata a sinal: a média de uma ou mais blendshapes.
-class ExpressaoCandidata {
-  const ExpressaoCandidata(this.sinal, this.descricao, this.blendshapes);
+/// Expressões que podem ser ligadas a um sinal. O valor de cada uma é a média
+/// de uma ou mais blendshapes.
+enum Expressao {
+  levantarSobrancelhas('Levantar as sobrancelhas', [
+    'browInnerUp',
+    'browOuterUpLeft',
+    'browOuterUpRight',
+  ]),
+  franzirTesta('Franzir a testa', ['browDownLeft', 'browDownRight']),
+  fecharOlhos('Fechar os olhos', ['eyeBlinkLeft', 'eyeBlinkRight']),
+  abrirBoca('Abrir a boca', ['jawOpen']),
+  sorrir('Sorrir', ['mouthSmileLeft', 'mouthSmileRight']),
+  fazerBico('Fazer bico', ['mouthPucker']);
 
-  final String sinal;
+  const Expressao(this.descricao, this.blendshapes);
+
   final String descricao;
   final List<String> blendshapes;
 
@@ -36,47 +47,29 @@ class ExpressaoCandidata {
   }
 }
 
-/// Vocabulário provisório da POC. "NÃO" tem duas opções para comparar.
-const candidatas = [
-  ExpressaoCandidata('SIM', 'Levantar as sobrancelhas', [
-    'browInnerUp',
-    'browOuterUpLeft',
-    'browOuterUpRight',
-  ]),
-  ExpressaoCandidata('NÃO (opção 1)', 'Franzir a testa', [
-    'browDownLeft',
-    'browDownRight',
-  ]),
-  ExpressaoCandidata('NÃO (opção 2)', 'Fechar os olhos', [
-    'eyeBlinkLeft',
-    'eyeBlinkRight',
-  ]),
-  ExpressaoCandidata('TALVEZ', 'Abrir a boca', ['jawOpen']),
-];
-
 /// Guarda o maior valor visto de cada expressão, para ajudar a escolher
 /// os limiares na próxima etapa.
 class Picos {
   final Map<String, double> _porBlendshape = {};
-  final Map<String, double> _porCandidata = {};
+  final Map<Expressao, double> _porExpressao = {};
 
   void registrar(LeituraFacial leitura) {
     if (!leitura.rostoDetectado) return;
     leitura.valores.forEach((nome, v) => _guardar(_porBlendshape, nome, v));
-    for (final c in candidatas) {
-      _guardar(_porCandidata, c.sinal, c.valorEm(leitura.valores));
+    for (final e in Expressao.values) {
+      _guardar(_porExpressao, e, e.valorEm(leitura.valores));
     }
   }
 
   double daBlendshape(String nome) => _porBlendshape[nome] ?? 0;
-  double daCandidata(ExpressaoCandidata c) => _porCandidata[c.sinal] ?? 0;
+  double daExpressao(Expressao e) => _porExpressao[e] ?? 0;
 
   void zerar() {
     _porBlendshape.clear();
-    _porCandidata.clear();
+    _porExpressao.clear();
   }
 
-  static void _guardar(Map<String, double> mapa, String nome, double valor) {
-    if (valor > (mapa[nome] ?? 0)) mapa[nome] = valor;
+  static void _guardar<T>(Map<T, double> mapa, T chave, double valor) {
+    if (valor > (mapa[chave] ?? 0)) mapa[chave] = valor;
   }
 }

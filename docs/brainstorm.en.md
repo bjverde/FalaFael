@@ -166,8 +166,9 @@ equipment.
 - **Test face:** the developer's own.
 - **Goal:** reliably recognize a small vocabulary of facial signals.
 
-**Status on 2026-12-24:** the first milestone is written and builds on Linux. It
-still has to be tested on Windows with a webcam.
+**Status on 2026-12-24:** the requirements below are written. They still have to be
+tested on Windows with a webcam. The next steps are in the
+[roadmap](roteiro.en.md).
 
 ### 5.1 Initial vocabulary
 

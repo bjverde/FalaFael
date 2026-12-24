@@ -1,0 +1,108 @@
+/// Substitutos da câmera, da voz e do armazenamento para os testes.
+library;
+
+import 'package:falafael/casca/armazenamento.dart';
+import 'package:falafael/casca/controlador.dart';
+import 'package:falafael/casca/leitor_facial.dart';
+import 'package:falafael/casca/sons.dart';
+import 'package:falafael/casca/voz.dart';
+import 'package:falafael/nucleo/ajustes.dart';
+import 'package:falafael/nucleo/leitura_facial.dart';
+import 'package:falafael/nucleo/registro.dart';
+import 'package:falafael/nucleo/sessao.dart';
+import 'package:flutter/widgets.dart';
+
+class LeitorFalso extends LeitorFacial {
+  @override
+  EstadoLeitor estado = EstadoLeitor.iniciando;
+  @override
+  String? mensagemDeErro;
+  @override
+  LeituraFacial? leitura;
+  @override
+  double leiturasPorSegundo = 30;
+  @override
+  bool temOutraCamera = false;
+  int inicios = 0;
+
+  @override
+  Future<void> iniciar() async => inicios++;
+  @override
+  Future<void> trocarCamera() async {}
+  @override
+  Widget construirImagem(BuildContext context) => const SizedBox();
+
+  void emitir(LeituraFacial? nova, [EstadoLeitor e = EstadoLeitor.lendo]) {
+    estado = e;
+    leitura = nova;
+    notifyListeners();
+  }
+}
+
+class VozFalsa implements Voz {
+  final falas = <String>[];
+  @override
+  String? aviso;
+  @override
+  Future<void> preparar() async {}
+  @override
+  Future<void> falar(String texto) async => falas.add(texto);
+}
+
+class SonsFalsos implements Sons {
+  final tocados = <Som>[];
+  @override
+  Future<void> tocar(Som som) async => tocados.add(som);
+}
+
+class ArmazenamentoFalso implements Armazenamento {
+  Ajustes guardados = const Ajustes();
+  final anotacoes = <Anotacao>[];
+  @override
+  Future<Ajustes> carregar() async => guardados;
+  @override
+  Future<void> salvar(Ajustes ajustes) async => guardados = ajustes;
+  @override
+  Future<void> anotar(Anotacao anotacao) async => anotacoes.add(anotacao);
+  @override
+  Future<String?> caminhoDoRegistro() async => '/dados/deteccoes.csv';
+}
+
+class Conjunto {
+  final leitor = LeitorFalso();
+  final voz = VozFalsa();
+  final sons = SonsFalsos();
+  final armazenamento = ArmazenamentoFalso();
+  late final controlador = Controlador(
+    leitor: leitor,
+    voz: voz,
+    sons: sons,
+    armazenamento: armazenamento,
+  );
+}
+
+LeituraFacial rosto({
+  double sobrancelhas = 0,
+  double olhos = 0,
+  double boca = 0,
+  double testa = 0,
+}) => LeituraFacial(
+  rostoDetectado: true,
+  valores: {
+    'browInnerUp': sobrancelhas,
+    'browOuterUpLeft': sobrancelhas,
+    'browOuterUpRight': sobrancelhas,
+    'eyeBlinkLeft': olhos,
+    'eyeBlinkRight': olhos,
+    'jawOpen': boca,
+    'browDownLeft': testa,
+    'browDownRight': testa,
+  },
+  latencia: const Duration(milliseconds: 20),
+);
+
+const semRosto = LeituraFacial(
+  rostoDetectado: false,
+  valores: {},
+  latencia: Duration.zero,
+);

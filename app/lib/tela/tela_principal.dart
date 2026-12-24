@@ -1,0 +1,617 @@
+import 'dart:math';
+
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../casca/controlador.dart';
+import '../casca/leitor_facial.dart';
+import '../nucleo/sessao.dart';
+import '../nucleo/sinais.dart';
+import '../nucleo/varredura.dart';
+import 'componentes.dart';
+import 'cores.dart';
+import 'tela_ajustes.dart';
+
+/// Em espera, o rosto é o destaque; ativado, as letras. Na horizontal e na
+/// vertical.
+class TelaPrincipal extends StatelessWidget {
+  const TelaPrincipal({super.key, required this.controlador});
+
+  final Controlador controlador;
+
+  static const _espaco = 12.0;
+
+  Sessao get _sessao => controlador.sessao;
+
+  KeyEventResult _aoTeclar(FocusNode _, KeyEvent evento) {
+    if (evento is! KeyDownEvent) return KeyEventResult.ignored;
+    final tecla = evento.logicalKey;
+    if (tecla == LogicalKeyboardKey.escape) {
+      controlador.agir(
+        (s, agora) => s.estado == EstadoDaSessao.emergencia
+            ? s.encerrarEmergencia(agora)
+            : s.desativar(),
+      );
+      return KeyEventResult.handled;
+    }
+    final sinal = switch (tecla) {
+      LogicalKeyboardKey.space || LogicalKeyboardKey.enter => Sinal.sim,
+      LogicalKeyboardKey.backspace || LogicalKeyboardKey.keyN => Sinal.nao,
+      LogicalKeyboardKey.keyT => Sinal.talvez,
+      _ => null,
+    };
+    if (sinal == null) return KeyEventResult.ignored;
+    controlador.sinalDoTeclado(sinal);
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    autofocus: true,
+    onKeyEvent: _aoTeclar,
+    child: ListenableBuilder(
+      listenable: controlador,
+      builder: (context, _) => Scaffold(
+        backgroundColor: Cores.fundo,
+        body: Container(
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: switch (_sessao.estado) {
+                EstadoDaSessao.espera => Cores.painel,
+                EstadoDaSessao.emergencia => Cores.vermelho,
+                _ => Cores.verde,
+              },
+              width: 8,
+            ),
+          ),
+          child: SafeArea(
+            minimum: const EdgeInsets.all(16),
+            child: LayoutBuilder(
+              builder: (context, espaco) {
+                final emPe = espaco.maxHeight > espaco.maxWidth;
+                return switch (_sessao.estado) {
+                  EstadoDaSessao.espera =>
+                    emPe ? _esperaEmPe(context) : _esperaDeitada(context),
+                  EstadoDaSessao.soletrando =>
+                    emPe ? _ativaEmPe() : _ativaDeitada(),
+                  EstadoDaSessao.frase => _fraseGrande(emPe),
+                  EstadoDaSessao.emergencia => _emergencia(),
+                };
+              },
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  // Em espera
+
+  Widget _esperaDeitada(BuildContext context) => Row(
+    children: [
+      Expanded(
+        flex: 5,
+        child: Column(
+          children: [
+            Expanded(child: _camera()),
+            const SizedBox(height: _espaco),
+            _comoAtivar(),
+          ],
+        ),
+      ),
+      const SizedBox(width: _espaco),
+      Expanded(
+        flex: 2,
+        child: Column(
+          children: [
+            _cartaoDeEstado(
+              'EM ESPERA',
+              'Câmera ligada, expressões ignoradas até ativar',
+            ),
+            const SizedBox(height: _espaco),
+            Expanded(child: _botaoAtivar()),
+            const SizedBox(height: _espaco),
+            Expanded(
+              child: BotaoGrande(
+                icone: Icons.settings,
+                rotulo: 'Ajustes',
+                aoTocar: () => _abrirAjustes(context),
+              ),
+            ),
+            const SizedBox(height: _espaco),
+            Expanded(child: _botaoDeEmergencia('Emergência')),
+          ],
+        ),
+      ),
+    ],
+  );
+
+  Widget _esperaEmPe(BuildContext context) => Column(
+    children: [
+      Row(
+        children: [
+          const Icon(Icons.circle, color: Cores.detalhe, size: 16),
+          const SizedBox(width: 8),
+          const Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'EM ESPERA',
+                style: TextStyle(
+                  color: Cores.texto,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+          Flexible(
+            child: FittedBox(fit: BoxFit.scaleDown, child: _etiquetaDoRosto()),
+          ),
+          IconButton(
+            tooltip: 'Ajustes',
+            color: Cores.texto,
+            iconSize: 32,
+            onPressed: () => _abrirAjustes(context),
+            icon: const Icon(Icons.settings),
+          ),
+        ],
+      ),
+      const SizedBox(height: _espaco),
+      Expanded(child: _camera(comEtiqueta: false)),
+      const SizedBox(height: _espaco),
+      _comoAtivar(),
+      const SizedBox(height: _espaco),
+      SizedBox(
+        height: 96,
+        child: Row(
+          children: [
+            Expanded(flex: 2, child: _botaoAtivar()),
+            const SizedBox(width: _espaco),
+            Expanded(child: _botaoDeEmergencia('SOS', empilhado: true)),
+          ],
+        ),
+      ),
+    ],
+  );
+
+  Widget _comoAtivar() {
+    final expressao = controlador.ajustes.regras[Sinal.sim]!.expressao;
+    final tempo = controlador.ajustes.tempos.ativar.inMilliseconds / 1000;
+    final segundos = tempo == tempo.roundToDouble()
+        ? tempo.toStringAsFixed(0)
+        : tempo.toString().replaceAll('.', ',');
+    return _Painel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Para ativar: ${expressao.descricao.toLowerCase()} por '
+            '$segundos ${tempo == 1 ? 'segundo' : 'segundos'}',
+            style: const TextStyle(
+              color: Cores.texto,
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 8),
+          _barraDoGesto(),
+          if (controlador.voz.aviso case final aviso?) ...[
+            const SizedBox(height: 8),
+            Text(aviso, style: const TextStyle(color: Cores.vermelho)),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // Ativado
+
+  Widget _ativaDeitada() => Row(
+    children: [
+      Expanded(
+        flex: 5,
+        child: Column(
+          children: [
+            Expanded(flex: 5, child: _varredura(visiveis: 7)),
+            const SizedBox(height: _espaco),
+            Expanded(flex: 2, child: _fraseEmMontagem()),
+          ],
+        ),
+      ),
+      const SizedBox(width: _espaco),
+      Expanded(
+        flex: 2,
+        child: Column(
+          children: [
+            _cartaoDeEstado('OUVINDO', _ultimoSinal),
+            const SizedBox(height: _espaco),
+            Expanded(flex: 4, child: _camera()),
+            const SizedBox(height: _espaco),
+            Expanded(flex: 3, child: _botaoDesativar()),
+            const SizedBox(height: _espaco),
+            Expanded(flex: 3, child: _botaoApagar()),
+            const SizedBox(height: _espaco),
+            Expanded(flex: 3, child: _botaoDeEmergencia('Emergência')),
+          ],
+        ),
+      ),
+    ],
+  );
+
+  Widget _ativaEmPe() => Column(
+    children: [
+      SizedBox(
+        height: 140,
+        child: Row(
+          children: [
+            Expanded(flex: 4, child: _camera(comEtiqueta: false)),
+            const SizedBox(width: _espaco),
+            Expanded(
+              flex: 7,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _cartaoDeEstado('OUVINDO', _ultimoSinal),
+                  const SizedBox(height: 8),
+                  _etiquetaDoRosto(),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: _espaco),
+      Expanded(child: _varredura(visiveis: 6)),
+      const SizedBox(height: _espaco),
+      SizedBox(height: 110, child: _fraseEmMontagem()),
+      const SizedBox(height: _espaco),
+      SizedBox(
+        height: 96,
+        child: Row(
+          children: [
+            Expanded(child: _botaoDesativar(empilhado: true)),
+            const SizedBox(width: _espaco),
+            Expanded(child: _botaoApagar(empilhado: true)),
+            const SizedBox(width: _espaco),
+            Expanded(child: _botaoDeEmergencia('SOS', empilhado: true)),
+          ],
+        ),
+      ),
+    ],
+  );
+
+  String get _ultimoSinal =>
+      'Último sinal: ${_sessao.ultimoSinal?.nome ?? 'nenhum'}';
+
+  Widget _varredura({required int visiveis}) {
+    final opcoes = _sessao.opcoes;
+    // A atual fica em segundo lugar, com uma antes e as próximas depois.
+    final inicio = max(0, min(_sessao.indice - 1, opcoes.length - visiveis));
+    return _Painel(
+      child: Column(
+        children: [
+          Expanded(
+            child: AspectRatio(
+              aspectRatio: _sessao.opcaoAtual.acao == Acao.letra ? 1 : 2,
+              child: Container(
+                key: const Key('opcao-atual'),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Cores.verde,
+                  borderRadius: BorderRadius.circular(28),
+                ),
+                child: FittedBox(
+                  child: Text(
+                    _sessao.opcaoAtual.rotulo,
+                    style: const TextStyle(
+                      color: Cores.fundo,
+                      fontSize: 200,
+                      height: 1,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          _barraDoGesto(),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              for (var i = inicio; i < inicio + visiveis; i++)
+                Expanded(child: _casa(opcoes[i], i == _sessao.indice)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _casa(Opcao opcao, bool atual) => Container(
+    height: 56,
+    margin: const EdgeInsets.symmetric(horizontal: 3),
+    padding: const EdgeInsets.all(6),
+    decoration: BoxDecoration(
+      color: Cores.fundo,
+      borderRadius: BorderRadius.circular(12),
+      border: atual ? Border.all(color: Cores.verde, width: 3) : null,
+    ),
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        opcao.rotulo,
+        style: TextStyle(
+          color: atual ? Cores.verde : Cores.textoSuave,
+          fontSize: 32,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    ),
+  );
+
+  Widget _fraseEmMontagem() => _Painel(
+    cor: Cores.camera,
+    child: TextoAjustado(
+      _sessao.frase,
+      maximo: 56,
+      alinhamento: TextAlign.start,
+      comCursor: true,
+    ),
+  );
+
+  // Frase pronta, para quem está conversando ler
+
+  Widget _fraseGrande(bool emPe) {
+    String gesto(Sinal s) =>
+        '${s.nome}: ${controlador.ajustes.regras[s]!.expressao.descricao}';
+    final botoes = [
+      BotaoGrande(
+        icone: Icons.volume_up,
+        rotulo: 'Repetir',
+        fundo: Cores.verde,
+        texto: Cores.fundo,
+        empilhado: emPe,
+        aoTocar: () => controlador.agir((s, agora) => s.repetir(agora)),
+      ),
+      BotaoGrande(
+        icone: Icons.edit,
+        rotulo: 'Continuar',
+        empilhado: emPe,
+        aoTocar: () => controlador.agir((s, agora) => s.continuarFrase(agora)),
+      ),
+      BotaoGrande(
+        icone: Icons.add,
+        rotulo: 'Nova frase',
+        empilhado: emPe,
+        aoTocar: () => controlador.agir((s, agora) => s.novaFrase(agora)),
+      ),
+    ];
+    const sinais = [Sinal.sim, Sinal.talvez, Sinal.nao];
+    return Column(
+      children: [
+        Expanded(child: Center(child: TextoAjustado(_sessao.frase.trim()))),
+        const SizedBox(height: _espaco),
+        SizedBox(
+          height: 140,
+          child: Row(
+            children: [
+              for (var i = 0; i < botoes.length; i++) ...[
+                if (i > 0) const SizedBox(width: _espaco),
+                Expanded(
+                  child: Column(
+                    children: [
+                      Expanded(child: botoes[i]),
+                      const SizedBox(height: 6),
+                      SizedBox(
+                        height: 36,
+                        child: Text(
+                          gesto(sinais[i]),
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Cores.textoSuave,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _emergencia() => Column(
+    children: [
+      Expanded(
+        flex: 3,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Cores.vermelho,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: const Center(child: TextoAjustado(Sessao.pedidoDeAjuda)),
+        ),
+      ),
+      const SizedBox(height: _espaco),
+      Expanded(
+        child: BotaoGrande(
+          icone: Icons.stop_circle,
+          rotulo: 'Parar o alarme',
+          borda: Cores.texto,
+          fundo: Cores.fundo,
+          aoTocar: () =>
+              controlador.agir((s, agora) => s.encerrarEmergencia(agora)),
+        ),
+      ),
+    ],
+  );
+
+  // Partes comuns
+
+  Widget _camera({bool comEtiqueta = true}) {
+    final ativa = _sessao.ativa;
+    return Container(
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: Cores.camera,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: ativa ? Cores.verde : Cores.painel, width: 4),
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: ImagemDaCamera(leitor: controlador.leitor, pequena: ativa),
+          ),
+          if (comEtiqueta && controlador.leitor.estado == EstadoLeitor.lendo)
+            Positioned(left: 8, top: 8, child: _etiquetaDoRosto()),
+        ],
+      ),
+    );
+  }
+
+  Widget _etiquetaDoRosto() => switch (controlador.leitor.estado) {
+    EstadoLeitor.lendo when controlador.rostoDetectado => const Etiqueta(
+      'Rosto detectado',
+    ),
+    EstadoLeitor.lendo => const Etiqueta(
+      'Rosto perdido',
+      fundo: Cores.vermelho,
+      texto: Cores.fundo,
+    ),
+    _ => const Etiqueta('Sem câmera'),
+  };
+
+  Widget _barraDoGesto() => ClipRRect(
+    borderRadius: BorderRadius.circular(6),
+    child: LinearProgressIndicator(
+      value: controlador.progressoDoGesto,
+      minHeight: 10,
+      color: Cores.verde,
+      backgroundColor: Cores.fundo,
+    ),
+  );
+
+  Widget _cartaoDeEstado(String titulo, String detalhe) {
+    final ativa = _sessao.ativa;
+    final cor = ativa ? Cores.fundo : Cores.texto;
+    return _Painel(
+      cor: ativa ? Cores.verde : Cores.painel,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.circle,
+                size: 16,
+                color: ativa ? Cores.fundo : Cores.detalhe,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    titulo,
+                    style: TextStyle(
+                      color: cor,
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          if (ativa)
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                detalhe,
+                style: const TextStyle(
+                  color: Cores.fundo,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            )
+          else
+            Text(detalhe, style: const TextStyle(color: Cores.textoSuave)),
+        ],
+      ),
+    );
+  }
+
+  Widget _botaoAtivar() => BotaoGrande(
+    icone: Icons.power_settings_new,
+    rotulo: 'Ativar',
+    fundo: Cores.fundo,
+    borda: Cores.verde,
+    corDoIcone: Cores.verde,
+    aoTocar: () => controlador.agir((s, agora) => s.ativar(agora)),
+  );
+
+  Widget _botaoDesativar({bool empilhado = false}) => BotaoGrande(
+    icone: Icons.power_settings_new,
+    rotulo: 'Desativar',
+    fundo: Cores.fundo,
+    borda: Cores.texto,
+    empilhado: empilhado,
+    aoTocar: () => controlador.agir((s, _) => s.desativar()),
+  );
+
+  Widget _botaoApagar({bool empilhado = false}) => BotaoGrande(
+    icone: Icons.backspace_outlined,
+    rotulo: 'Apagar',
+    empilhado: empilhado,
+    aoTocar: () => controlador.agir((s, agora) => s.apagar(agora)),
+  );
+
+  Widget _botaoDeEmergencia(String rotulo, {bool empilhado = false}) =>
+      BotaoGrande(
+        icone: Icons.warning_amber,
+        rotulo: rotulo,
+        fundo: Cores.vermelho,
+        texto: Cores.fundo,
+        empilhado: empilhado,
+        aoTocar: () => controlador.agir((s, agora) => s.pedirAjuda(agora)),
+      );
+
+  void _abrirAjustes(BuildContext context) => Navigator.push(
+    context,
+    MaterialPageRoute<void>(
+      builder: (_) => TelaAjustes(controlador: controlador),
+    ),
+  );
+}
+
+class _Painel extends StatelessWidget {
+  const _Painel({required this.child, this.cor = Cores.painel});
+
+  final Widget child;
+  final Color cor;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: cor,
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: child,
+  );
+}
