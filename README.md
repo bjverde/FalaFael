@@ -1,6 +1,6 @@
 # FalaFael
 
-**Português (Brasil)** | [English](README.en.md)
+<img src="docs/imagens/bandeira-br.svg" alt="" height="14"> **Português (Brasil)** | <img src="docs/imagens/bandeira-us.svg" alt="" height="14"> [English (US)](README.en.md)
 
 🗣️ Aplicativo de código aberto que transforma expressões faciais em fala, usando
 uma webcam.
@@ -9,6 +9,16 @@ O FalaFael é pensado para pessoas que não vocalizam e não têm coordenação 
 fina nas mãos. O objetivo é reconhecer expressões faciais pela câmera, conduzir
 a varredura de letras, montar frases e falá-las em voz alta, para que a pessoa
 converse com qualquer um sem depender de um intérprete.
+
+## Exemplos das telas
+
+Estes são **protótipos** de como o app deve ficar, na horizontal (computador) e na
+vertical (celular). Eles não mostram o app atual, e os textos são só ilustrativos.
+
+| Em espera | Ativado |
+|:---:|:---:|
+| <img src="docs/imagens/tela-1-horizontal-espera.png" alt="Protótipo horizontal em espera: imagem da câmera e os botões Ativar, Ajustes e Emergência" width="420"> | <img src="docs/imagens/tela-2-horizontal-ativado.png" alt="Protótipo horizontal ativado: bordas verdes, frase sendo montada e a letra E em destaque na varredura" width="420"> |
+| <img src="docs/imagens/tela-3-vertical-espera.png" alt="Protótipo vertical em espera: imagem da câmera em quase toda a tela e os botões Ativar e SOS" width="220"> | <img src="docs/imagens/tela-4-vertical-ativado.png" alt="Protótipo vertical ativado: letra E enorme em verde, frase sendo montada e os botões Desativar, Apagar e SOS" width="220"> |
 
 ## Documentos
 
@@ -96,7 +106,8 @@ FalaFael/
 ├── .gitattributes       regras de fim de linha e de arquivos binários
 ├── docs/                documentação
 │   ├── brainstorm.md    documento em português (principal)
-│   └── brainstorm.en.md tradução para o inglês
+│   ├── brainstorm.en.md tradução para o inglês
+│   └── imagens/         protótipos das telas e bandeiras
 └── app/                 o aplicativo Flutter
     ├── pubspec.yaml     nome, versão e pacotes usados pelo app
     ├── lib/             código do app

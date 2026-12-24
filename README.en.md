@@ -1,6 +1,6 @@
 # FalaFael
 
-[Português (Brasil)](README.md) | **English**
+<img src="docs/imagens/bandeira-br.svg" alt="" height="14"> [Português (Brasil)](README.md) | <img src="docs/imagens/bandeira-us.svg" alt="" height="14"> **English (US)**
 
 > This document is the English translation of the original in Brazilian
 > Portuguese, [README.md](README.md). If the two differ, the Portuguese version
@@ -12,6 +12,17 @@ FalaFael is designed for people who do not vocalize and do not have fine motor
 control of their hands. The goal is to recognize facial expressions through the
 camera, run the letter scanning, build sentences and speak them aloud, so that
 the person can talk with anyone without depending on an interpreter.
+
+## Screen examples
+
+These are **prototypes** of how the app should look, horizontal (computer) and
+vertical (phone). They do not show the current app, and the texts, in Portuguese,
+are only illustrative.
+
+| Standby | Activated |
+|:---:|:---:|
+| <img src="docs/imagens/tela-1-horizontal-espera.png" alt="Horizontal prototype on standby: camera image and the Activate, Settings and Emergency buttons" width="420"> | <img src="docs/imagens/tela-2-horizontal-ativado.png" alt="Horizontal prototype when activated: green borders, sentence being built and the letter E highlighted in the scanning row" width="420"> |
+| <img src="docs/imagens/tela-3-vertical-espera.png" alt="Vertical prototype on standby: camera image filling most of the screen and the Activate and SOS buttons" width="220"> | <img src="docs/imagens/tela-4-vertical-ativado.png" alt="Vertical prototype when activated: huge green letter E, sentence being built and the Deactivate, Delete and SOS buttons" width="220"> |
 
 ## Documents
 
@@ -101,7 +112,8 @@ FalaFael/
 ├── .gitattributes       line ending and binary file rules
 ├── docs/                documentation
 │   ├── brainstorm.md    document in Portuguese (main version)
-│   └── brainstorm.en.md English translation
+│   ├── brainstorm.en.md English translation
+│   └── imagens/         (images) screen prototypes and flags
 └── app/                 the Flutter application
     ├── pubspec.yaml     name, version and packages used by the app
     ├── lib/             app code
