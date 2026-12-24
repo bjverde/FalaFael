@@ -1,0 +1,47 @@
+# Comportamento padrão: o Git detecta o que é texto e usa sempre LF, mesmo
+# para quem não configurou o core.autocrlf.
+# https://docs.github.com/pt/get-started/git-basics/configuring-git-to-handle-line-endings
+* text=auto eol=lf
+
+# Scripts do Windows precisam de CRLF; os de Unix, de LF.
+*.sh        text eol=lf
+gradlew     text eol=lf
+*.bat       text eol=crlf
+*.cmd       text eol=crlf
+*.ps1       text eol=crlf
+
+# Código gerado pelo Flutter (recolhido no diff e fora das estatísticas do GitHub).
+app/*/flutter/generated_*    linguist-generated
+app/pubspec.lock             linguist-generated
+
+# Modelos do MediaPipe: o arquivo principal não tem extensão no nome.
+app/assets/mediapipe/**             binary
+app/assets/mediapipe/manifest.json  !binary !diff !merge text eol=lf
+*.task      binary
+*.tflite    binary
+
+# Imagens, documentos e pacotes.
+*.png       binary
+*.jpg       binary
+*.jpeg      binary
+*.gif       binary
+*.ico       binary
+*.webp      binary
+*.pdf       binary
+*.zip       binary
+*.gz        binary
+
+# Áudio e vídeo.
+*.mp3       binary
+*.wav       binary
+*.ogg       binary
+*.mp4       binary
+
+# Fontes.
+*.ttf       binary
+*.otf       binary
+
+# Bibliotecas compiladas.
+*.jar       binary
+*.dll       binary
+*.so        binary
