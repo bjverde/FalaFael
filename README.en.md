@@ -13,6 +13,16 @@ control of their hands. The goal is to recognize facial expressions through the
 camera, run the letter scanning, build sentences and speak them aloud, so that
 the person can talk with anyone without depending on an interpreter.
 
+## Documents
+
+| Document | Contents |
+|---|---|
+| [Project brainstorm](docs/brainstorm.en.md) | Vision, architecture, platforms, roadmap, interface ideas and research on existing solutions |
+
+Every new project document is added to this list. Brazilian Portuguese is the main
+language; each document has an English translation, and both versions are updated
+together.
+
 ## Current status
 
 The project is at an early stage. This is the first milestone of the proof of
@@ -76,29 +86,38 @@ desktop apps to access it, and close any other program that is using the webcam.
 5. Also write down the readings per second ("leituras/s") and the delay
    ("atraso").
 
-## Structure
+## Folder structure
 
-- `docs/`: documentation, in Portuguese and English.
-- `app/`: the Flutter application. `flutter` commands are run inside this folder.
-  - `lib/nucleo/` (core): pure Dart, with no camera or screen.
-  - `lib/casca/` (shell): webcam and MediaPipe.
-  - `lib/tela/` (screen): interface.
-  - `test/`: automated tests, run with `flutter test`.
-  - `assets/`: face recognition model.
-  - `windows/` and `linux/`: build files for each platform.
+```text
+FalaFael/
+├── README.md            original of this document, in Portuguese
+├── README.en.md         this document
+├── LICENSE              project license
+├── docs/                documentation
+│   ├── brainstorm.md    document in Portuguese (main version)
+│   └── brainstorm.en.md English translation
+└── app/                 the Flutter application
+    ├── pubspec.yaml     name, version and packages used by the app
+    ├── lib/             app code
+    │   ├── main.dart    entry point
+    │   ├── nucleo/      (core) app rules in pure Dart, no camera or screen
+    │   ├── casca/       (shell) connection to the webcam and MediaPipe
+    │   └── tela/        (screen) interface
+    ├── test/            automated tests
+    ├── assets/          face recognition model
+    ├── windows/         build files for Windows
+    └── linux/           build files for Linux
+```
 
-The code uses Portuguese names.
+- **Documentation:** each document in `docs/` has two files, `name.md` in
+  Portuguese and `name.en.md` in English.
+- **Code:** `nucleo/` does not depend on the camera or the screen, so it can be
+  tested on its own and reused on other platforms. The code uses Portuguese names.
+- **Commands:** `flutter` commands are run inside `app/`. To run the tests, use
+  `flutter test`.
 
 The versions of `mediapipe_vision`, `camera` and `camera_desktop` are pinned in
 `app/pubspec.yaml` because these packages change often.
-
-## Documentation
-
-Brazilian Portuguese is the main language of the documentation. Each document
-has an English translation, and both versions are updated together.
-
-- [Project brainstorm](docs/brainstorm.en.md): vision, architecture, platforms,
-  roadmap, interface ideas and research on existing solutions.
 
 ## License
 
