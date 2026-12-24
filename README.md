@@ -24,20 +24,50 @@ atualizadas juntas.
 
 ## Estado atual
 
-O projeto está no começo. Este é o primeiro marco da prova de conceito: um app
-Flutter que abre a webcam, lê o rosto com o MediaPipe Face Landmarker e mostra
-ao vivo o valor de cada expressão.
+O app já tem o caminho completo, do rosto à fala, mas **ainda não foi testado por
+uma pessoa com webcam**. Esse teste é a issue
+[#16](https://github.com/bjverde/FalaFael/issues/16).
 
-- Ele **ainda não reconhece sinais, não faz a varredura de letras e não fala**.
-  Os números na tela vão servir para escolher os limiares de SIM, NÃO e TALVEZ.
-- O alvo deste marco é o Windows x64. O app **ainda não foi testado no Windows
-  nem com uma webcam**; até aqui ele só foi compilado e testado no Linux.
+- **Ativar:** segure a expressão de SIM por 2 segundos. Um som avisa, e a tela fica
+  verde. Para desativar, segure a de TALVEZ. Sem uso por 2 minutos, o app volta a
+  dormir e guarda a frase.
+- **Soletrar:** as letras passam uma a uma, das mais comuns às mais raras. O SIM
+  escolhe, o NÃO apaga e o TALVEZ volta ao começo. ESPAÇO e FALAR aparecem no meio
+  das letras.
+- **Falar:** a frase é dita em voz alta e aparece em letras grandes, para quem
+  conversa ouvir e ler.
+- **Emergência:** um botão toca um alarme e pede ajuda até alguém parar.
+- **Ajustar:** calibração para cada pessoa, velocidade, tempos e escolha das
+  expressões.
+
+As expressões iniciais são levantar as sobrancelhas (SIM), fechar os olhos (NÃO) e
+abrir a boca (TALVEZ). Os valores são provisórios.
+
+Limitações conhecidas:
+
+- As letras ainda não têm acento nem cedilha.
+- No Linux, o app não fala.
 - A interface está apenas em português.
+
+## Usar pelo teclado
+
+Serve para experimentar sem câmera.
+
+| Tecla | O que faz |
+|---|---|
+| Espaço ou Enter | Ativa o app; depois, vale como SIM |
+| N ou Backspace | NÃO |
+| T | TALVEZ |
+| Esc | Desativa o app ou para o alarme |
 
 ## Privacidade
 
 As imagens são processadas no próprio computador: o app não as grava nem as envia
 pela internet.
+
+Os ajustes e o registro das detecções ficam guardados só no aparelho e contêm apenas
+números, datas e nomes de sinais e expressões. A frase montada não é gravada. O caminho do
+registro aparece em **Ajustes > Medir e testar**.
 
 A biblioteca MediaPipe, do Google, envia ao Google métricas de uso quando há
 internet: a tarefa usada, tempos de resposta, contagens e versões do sistema,
@@ -91,15 +121,27 @@ Se a câmera não abrir: em Configurações > Privacidade e segurança > Câmera
 permita o acesso de aplicativos da área de trabalho, e feche outros programas
 que estejam usando a webcam.
 
+Para compilar no Linux, instale antes estas bibliotecas:
+
+    sudo apt-get install clang cmake ninja-build libgtk-3-dev libegl1 libgles2 \
+      libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
+      gstreamer1.0-plugins-base gstreamer1.0-plugins-good
+
 ## O que testar
 
-1. Com o rosto parado, clique em **Zerar picos** e espere uns 10 segundos.
-   Anote o "Maior valor" dos quatro cartões: é o ruído do repouso.
-2. Zere e faça cada expressão três vezes. Anote os valores.
-3. Zere, depois fale, ria e mexa a cabeça por um minuto. Os valores que
-   subirem aqui são os futuros falsos positivos.
-4. Feche só o olho esquerdo. "Olho esq. fechado" deve subir mais que o direito.
-5. Anote também as leituras por segundo e o atraso.
+1. Abra **Ajustes > Voz > Testar**. Se não houver voz em português, o app avisa;
+   instale uma nas configurações de voz do Windows.
+2. Abra **Ajustes > Calibrar** e siga as instruções. Se um cartão ficar vermelho,
+   repita ou troque a expressão.
+3. Abra **Ajustes > Medir e testar** e faça cada expressão dez vezes. Conte quantas
+   foram reconhecidas.
+4. Na mesma tela, fale, ria e mexa a cabeça por um minuto. A cada sinal que você não
+   quis fazer, clique em **Foi sem querer**.
+5. Feche só o olho esquerdo. "Olho esq. fechado" deve subir mais que o direito.
+6. Volte à tela inicial, ative com o rosto e escreva uma palavra curta.
+7. Anote as leituras por segundo, o atraso e os enganos na issue
+   [#16](https://github.com/bjverde/FalaFael/issues/16). Não envie fotos nem vídeos
+   do rosto.
 
 ## Estrutura de pastas
 
@@ -124,10 +166,10 @@ FalaFael/
     ├── lib/             código do app
     │   ├── main.dart    ponto de partida
     │   ├── nucleo/      regras do app em Dart puro, sem câmera nem tela
-    │   ├── casca/       ligação com a webcam e o MediaPipe
+    │   ├── casca/       ligação com a câmera, a voz, os sons e os arquivos
     │   └── tela/        interface
     ├── test/            testes automáticos
-    ├── assets/          modelo de reconhecimento facial
+    ├── assets/          modelo de reconhecimento facial e sons de aviso
     ├── windows/         arquivos de compilação para Windows
     └── linux/           arquivos de compilação para Linux
 ```

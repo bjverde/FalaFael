@@ -66,6 +66,15 @@ jobs:
           Get-ChildItem build\windows\x64\runner\Release -Recurse -File |
             Select-Object Length, FullName | Format-Table -AutoSize
 
+      # Pega biblioteca faltando e falha ao iniciar. Não há câmera aqui, então o
+      # reconhecimento do rosto não é testado.
+      - name: Conferir se o app abre
+        shell: pwsh
+        run: |
+          $app = Start-Process build\windows\x64\runner\Release\falafael.exe -PassThru
+          if ($app.WaitForExit(15000)) { throw "O app fechou sozinho: $($app.ExitCode)" }
+          $app.Kill()
+
       - uses: actions/upload-artifact@v7
         with:
           name: FalaFael-windows-x64

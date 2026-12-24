@@ -27,21 +27,49 @@ together.
 
 ## Current status
 
-The project is at an early stage. This is the first milestone of the proof of
-concept: a Flutter app that opens the webcam, reads the face with the MediaPipe
-Face Landmarker and shows the live value of each expression.
+The app now covers the whole path from face to speech, but it **has not been tested
+by a person with a webcam yet**. That test is issue
+[#16](https://github.com/bjverde/FalaFael/issues/16).
 
-- It **does not recognize signals, scan letters or speak yet**. The numbers on
-  the screen will be used to choose the thresholds for SIM (yes), NÃO (no) and
-  TALVEZ (maybe).
-- This milestone targets Windows x64. The app **has not been tested on Windows
-  or with a webcam yet**; so far it has only been built and tested on Linux.
+- **Activate:** hold the SIM (yes) expression for 2 seconds. A sound plays and the
+  screen turns green. To deactivate, hold the TALVEZ (maybe) one. After 2 minutes
+  without use, the app goes back to sleep and keeps the sentence.
+- **Spell:** letters go by one at a time, from the most to the least common in
+  Portuguese. SIM selects, NÃO (no) deletes and TALVEZ goes back to the start.
+  ESPAÇO (space) and FALAR (speak) appear among the letters.
+- **Speak:** the sentence is spoken aloud and shown in large letters, so the
+  conversation partner can hear and read it.
+- **Emergency:** a button sounds an alarm and asks for help until someone stops it.
+- **Adjust:** calibration for each person, speed, times and choice of expressions.
+
+The initial expressions are raising the eyebrows (SIM), closing the eyes (NÃO) and
+opening the mouth (TALVEZ). The values are provisional.
+
+Known limitations:
+
+- Letters do not have accents or cedillas yet.
+- On Linux, the app does not speak.
 - The interface is only available in Portuguese.
+
+## Use with the keyboard
+
+Useful for trying the app without a camera.
+
+| Key | What it does |
+|---|---|
+| Space or Enter | Activates the app; after that, counts as SIM (yes) |
+| N or Backspace | NÃO (no) |
+| T | TALVEZ (maybe) |
+| Esc | Deactivates the app or stops the alarm |
 
 ## Privacy
 
 Images are processed on the computer itself: the app does not record them or send
 them over the internet.
+
+Settings and the detection log are stored only on the device and contain only
+numbers, dates and signal and expression names. The sentence being built is not recorded. The path
+of the log is shown under **Ajustes > Medir e testar** (Settings > Measure and test).
 
 Google's MediaPipe library sends usage metrics to Google when there is an
 internet connection: the task used, response times, counts and system versions,
@@ -93,18 +121,30 @@ already included in the project.
 If the camera does not open: in Settings > Privacy & security > Camera, allow
 desktop apps to access it, and close any other program that is using the webcam.
 
+To build on Linux, install these libraries first:
+
+    sudo apt-get install clang cmake ninja-build libgtk-3-dev libegl1 libgles2 \
+      libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
+      gstreamer1.0-plugins-base gstreamer1.0-plugins-good
+
 ## What to test
 
-1. With your face at rest, click **Zerar picos** (reset peaks) and wait about 10
-   seconds. Write down the "Maior valor" (highest value) of the four cards: this
-   is the noise at rest.
-2. Reset and make each expression three times. Write down the values.
-3. Reset, then talk, laugh and move your head for one minute. The values that
-   rise here are the future false positives.
-4. Close only your left eye. "Olho esq. fechado" (left eye closed) should rise
-   more than the right one.
-5. Also write down the readings per second ("leituras/s") and the delay
-   ("atraso").
+1. Open **Ajustes > Voz > Testar** (Settings > Voice > Test). If there is no
+   Portuguese voice, the app says so; install one in the Windows speech settings.
+2. Open **Ajustes > Calibrar** (Calibrate) and follow the instructions. If a card
+   turns red, repeat or change the expression.
+3. Open **Ajustes > Medir e testar** (Measure and test) and make each expression ten
+   times. Count how many were recognized.
+4. On the same screen, talk, laugh and move your head for one minute. For every
+   signal you did not mean to make, click **Foi sem querer** (it was an accident).
+5. Close only your left eye. "Olho esq. fechado" (left eye closed) should rise more
+   than the right one.
+6. Go back to the main screen, activate the app with your face and write a short
+   word.
+7. Write down the readings per second ("leituras/s"), the delay ("atraso") and the
+   mistakes ("Enganos") in issue
+   [#16](https://github.com/bjverde/FalaFael/issues/16). Do not send photos or videos
+   of your face.
 
 ## Folder structure
 
@@ -129,10 +169,10 @@ FalaFael/
     ├── lib/             app code
     │   ├── main.dart    entry point
     │   ├── nucleo/      (core) app rules in pure Dart, no camera or screen
-    │   ├── casca/       (shell) connection to the webcam and MediaPipe
+    │   ├── casca/       (shell) connection to the camera, voice, sounds and files
     │   └── tela/        (screen) interface
     ├── test/            automated tests
-    ├── assets/          face recognition model
+    ├── assets/          face recognition model and sound cues
     ├── windows/         build files for Windows
     └── linux/           build files for Linux
 ```
