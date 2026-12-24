@@ -129,7 +129,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Começar'));
       await tester.pump();
-      expect(find.textContaining('Etapa 1 de 10'), findsOneWidget);
+      expect(find.textContaining('Gravação 1 de 1'), findsOneWidget);
       await fechar(tester);
     });
   }
@@ -170,6 +170,109 @@ void main() {
       }
     });
     expect(c.controlador.sessao.ativa, isFalse);
+    await fechar(tester);
+  });
+
+  /// Emite leituras em tempo real até a condição valer.
+  Future<void> emitirAte(
+    WidgetTester tester,
+    bool Function() condicao,
+    LeituraFacial Function() leitura,
+  ) async {
+    await tester.runAsync(() async {
+      for (var i = 0; !condicao(); i++) {
+        if (i > 400) fail('A condição não aconteceu.');
+        c.leitor.emitir(leitura());
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    });
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('o rosto pede ajuda, para o alarme e não ativa sem querer', (
+    tester,
+  ) async {
+    await abrir(tester);
+    final sessao = c.controlador.sessao;
+    expect(
+      find.text('Para pedir ajuda: fazer bico por 3 segundos'),
+      findsOneWidget,
+    );
+    await emitirAte(
+      tester,
+      () => sessao.estado == EstadoDaSessao.emergencia,
+      () => rosto(bico: 0.9),
+    );
+    expect(c.sons.tocados, contains(Som.alarme));
+    expect(find.textContaining('Para parar: levantar'), findsOneWidget);
+    await emitirAte(
+      tester,
+      () => sessao.estado != EstadoDaSessao.emergencia,
+      () => rosto(sobrancelhas: 0.9),
+    );
+    await tester.runAsync(() async {
+      for (var i = 0; i < 60; i++) {
+        c.leitor.emitir(rosto(sobrancelhas: 0.9));
+        await Future<void>.delayed(const Duration(milliseconds: 40));
+      }
+    });
+    expect(sessao.estado, EstadoDaSessao.espera);
+    expect(
+      [for (final a in c.armazenamento.anotacoes) a.tipo],
+      [TipoDeRegistro.ajuda, TipoDeRegistro.fimDaAjuda],
+    );
+    await fechar(tester);
+  });
+
+  testWidgets('com o NÃO de fechar os olhos, dormir não pede ajuda', (
+    tester,
+  ) async {
+    c.armazenamento.guardados = const Ajustes().comRegra(
+      Sinal.nao,
+      regrasIniciais[Sinal.nao]!.copiar(expressao: Expressao.fecharOlhos),
+    );
+    await abrir(tester);
+    expect(find.textContaining('Para pedir ajuda'), findsNothing);
+    await tester.runAsync(() async {
+      for (var i = 0; i < 90; i++) {
+        c.leitor.emitir(rosto(olhos: 1));
+        await Future<void>.delayed(const Duration(milliseconds: 40));
+      }
+    });
+    expect(c.controlador.sessao.estado, EstadoDaSessao.espera);
+    await fechar(tester);
+  });
+
+  testWidgets('o menu muda a velocidade, abre os ajustes e o rosto volta', (
+    tester,
+  ) async {
+    await abrir(tester);
+    c.controlador.sinalDoTeclado(Sinal.sim);
+    irAte('MENU');
+    c.controlador.sinalDoTeclado(Sinal.sim);
+    irAte('MAIS DEVAGAR');
+    c.controlador.sinalDoTeclado(Sinal.sim);
+    c.controlador.sinalDoTeclado(Sinal.sim);
+    expect(
+      c.armazenamento.guardados.tempos.passo,
+      const Duration(milliseconds: 2000),
+    );
+    expect(c.voz.falas.last, '2,0 segundos por letra');
+    irAte('AJUSTES');
+    c.controlador.sinalDoTeclado(Sinal.sim);
+    await tester.pumpAndSettle();
+    expect(find.text('Medir e testar'), findsOneWidget);
+    var i = 0;
+    await emitirAte(tester, () => i++ > 130, () => rosto(boca: 0.9));
+    expect(find.text('EM ESPERA'), findsOneWidget);
+
+    c.controlador.sinalDoTeclado(Sinal.sim);
+    irAte('MENU');
+    c.controlador.sinalDoTeclado(Sinal.sim);
+    irAte('CALIBRAR');
+    c.controlador.sinalDoTeclado(Sinal.sim);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Gravação 1 de 1'), findsOneWidget);
     await fechar(tester);
   });
 

@@ -10,17 +10,23 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'falsos.dart';
 
-Calibracao _calibrar(LeituraFacial Function(Sinal? sinal, int ms) fazer) {
+typedef _Rosto = LeituraFacial Function(Sinal? sinal, int ms);
+
+Calibracao _calibrar(_Rosto fazer) {
   final calibracao = Calibracao(regrasIniciais);
+  _continuar(calibracao, fazer);
+  return calibracao;
+}
+
+void _continuar(Calibracao calibracao, _Rosto fazer) {
   for (var ms = 0; calibracao.fase != FaseDaCalibracao.fim; ms += 33) {
     if (ms > 200000) fail('A calibração não terminou.');
     final gravando = calibracao.fase == FaseDaCalibracao.gravar;
     calibracao.processar(
-      fazer(gravando ? calibracao.etapa.sinal : null, ms),
+      fazer(gravando ? calibracao.sinal : null, ms),
       Duration(milliseconds: ms),
     );
   }
-  return calibracao;
 }
 
 void main() {
@@ -99,7 +105,7 @@ void main() {
         final r = const Ajustes()
             .comLimiar(Sinal.sim, limiar)
             .regras[Sinal.sim]!;
-        expect(r.limiar, inInclusiveRange(0.1, 0.95));
+        expect(r.limiar, inInclusiveRange(0.03, 0.95));
         expect(r.soltura, lessThan(r.limiar));
       }
     });
@@ -110,21 +116,60 @@ void main() {
       final calibracao = _calibrar(
         (sinal, ms) => rosto(
           sobrancelhas: sinal == Sinal.sim ? 0.3 : 0.05,
-          // Uma piscada por segundo não estraga o repouso.
+          // Um movimento rápido por segundo não estraga o repouso.
           bico: sinal == Sinal.nao || ms % 1000 < 90 ? 0.7 : 0.1,
           boca: sinal == Sinal.talvez ? 0.5 : 0.01,
         ),
       );
       final ajustes = calibracao.aplicarEm(const Ajustes());
-      for (final r in calibracao.resultados!) {
-        expect(r.regra, isNotNull, reason: r.sinal.nome);
-        expect(r.confundeCom, isEmpty);
+      for (final sinal in Sinal.values) {
+        final r = calibracao.resultadoDe(sinal)!;
+        expect(r.bom, isTrue, reason: sinal.nome);
+        expect(r.movimentoFino, isFalse);
+        expect(r.sugestao, isNull);
         expect(r.regra!.limiar, greaterThan(r.repouso));
         expect(r.regra!.limiar, lessThan(r.expressao));
         expect(r.regra!.soltura, greaterThan(r.repouso));
       }
       expect(ajustes.regras[Sinal.sim]!.limiar, closeTo(0.1875, 0.01));
       expect(Ajustes.deJson(ajustes.paraJson()).paraJson(), ajustes.paraJson());
+    });
+
+    test('movimento fino serve e é reconhecido depois', () {
+      LeituraFacial fazer(Sinal? sinal, int ms) => rosto(
+        sobrancelhas: sinal == Sinal.sim ? 0.09 : 0.01 + ms % 3 * 0.003,
+        bico: sinal == Sinal.nao ? 0.7 : 0,
+        boca: sinal == Sinal.talvez ? 0.5 : 0,
+      );
+      final calibracao = _calibrar(fazer);
+      final r = calibracao.resultadoDe(Sinal.sim)!;
+      expect(r.bom, isTrue);
+      expect(r.movimentoFino, isTrue);
+      final ajustes = Ajustes.deJson(
+        calibracao.aplicarEm(const Ajustes()).paraJson(),
+      );
+      final detector = DetectorDeSinais(ajustes.regras);
+      final vistos = [
+        for (var ms = 0; ms < 6000; ms += 33)
+          ?detector
+              .processar(
+                fazer(ms > 3000 ? Sinal.sim : null, ms),
+                Duration(milliseconds: ms),
+              )
+              ?.sinal,
+      ];
+      expect(vistos, [Sinal.sim]);
+    });
+
+    test('tremor do rosto parado não passa por movimento fino', () {
+      final calibracao = _calibrar(
+        (sinal, ms) => rosto(
+          sobrancelhas: sinal == Sinal.sim ? 0.27 : (ms ~/ 33 % 5) * 0.05,
+          bico: sinal == Sinal.nao ? 0.7 : 0,
+          boca: sinal == Sinal.talvez ? 0.5 : 0,
+        ),
+      );
+      expect(calibracao.resultadoDe(Sinal.sim)!.regra, isNull);
     });
 
     test('expressão igual ao repouso mantém a regra anterior', () {
@@ -134,11 +179,54 @@ void main() {
           boca: sinal == Sinal.talvez ? 0.5 : 0,
         ),
       );
-      expect(calibracao.resultados!.first.regra, isNull);
+      final r = calibracao.resultadoDe(Sinal.sim)!;
+      expect(r.regra, isNull);
+      expect(r.sugestao, isNull);
       expect(
         calibracao.aplicarEm(const Ajustes()).regras[Sinal.sim],
         same(regrasIniciais[Sinal.sim]),
       );
+    });
+
+    test('sugere a expressão que mudou mais e a usa sem gravar de novo', () {
+      final calibracao = _calibrar(
+        (sinal, _) => rosto(
+          testa: sinal == Sinal.sim ? 0.6 : 0.1,
+          bico: sinal == Sinal.nao ? 0.7 : 0,
+          boca: sinal == Sinal.talvez ? 0.5 : 0,
+        ),
+      );
+      expect(
+        calibracao.resultadoDe(Sinal.sim)!.sugestao,
+        Expressao.franzirTesta,
+      );
+      calibracao.aceitarSugestao(Sinal.sim);
+      expect(calibracao.fase, FaseDaCalibracao.fim);
+      final r = calibracao.resultadoDe(Sinal.sim)!;
+      expect(r.bom, isTrue);
+      expect(r.regra!.expressao, Expressao.franzirTesta);
+    });
+
+    test('dois sinais nunca ficam com a mesma expressão', () {
+      final calibracao = _calibrar((_, _) => rosto());
+      for (var i = 0; i < 20; i++) {
+        final sinal = Sinal.values[i % 3];
+        calibracao.trocarExpressao(sinal);
+        _continuar(calibracao, (_, _) => rosto(testa: 0.1));
+        final usadas = {
+          for (final s in Sinal.values)
+            calibracao.resultadoDe(s)!.expressaoUsada,
+        };
+        expect(usadas, hasLength(3));
+        // Se este não der certo, ele volta à expressão que tinha.
+        for (final outro in Sinal.values) {
+          if (outro == sinal) continue;
+          expect(
+            calibracao.resultadoDe(sinal)!.expressaoUsada,
+            isNot(regrasIniciais[outro]!.expressao),
+          );
+        }
+      }
     });
 
     test('avisa quando uma expressão também dispara outra', () {
@@ -149,10 +237,29 @@ void main() {
           boca: sinal == Sinal.talvez ? 0.5 : 0,
         ),
       );
-      expect(calibracao.resultados!.last.confundeCom, [Sinal.sim]);
+      expect(calibracao.resultadoDe(Sinal.talvez)!.confundeCom, [Sinal.sim]);
+      expect(calibracao.resultadoDe(Sinal.sim)!.bom, isTrue);
     });
 
-    test('perder o rosto recomeça só a etapa atual', () {
+    test('refazer uma etapa mantém as outras e volta ao resumo', () {
+      LeituraFacial fazer(Sinal? sinal, int _) => rosto(
+        sobrancelhas: sinal == Sinal.sim ? 0.8 : 0,
+        bico: sinal == Sinal.nao ? 0.7 : 0,
+        boca: sinal == Sinal.talvez ? 0.5 : 0,
+      );
+      final calibracao = _calibrar(
+        (s, ms) => fazer(s == Sinal.nao ? null : s, ms),
+      );
+      expect(calibracao.resultadoDe(Sinal.nao)!.bom, isFalse);
+      calibracao.refazer(Sinal.nao);
+      expect(calibracao.sinal, Sinal.nao);
+      _continuar(calibracao, fazer);
+      for (final s in Sinal.values) {
+        expect(calibracao.resultadoDe(s)!.bom, isTrue, reason: s.nome);
+      }
+    });
+
+    test('perder o rosto recomeça só a gravação atual', () {
       final calibracao = Calibracao(regrasIniciais);
       var ms = 0;
       void passar(int total, LeituraFacial leitura) {
@@ -162,12 +269,15 @@ void main() {
       }
 
       passar(6200, rosto());
+      expect(calibracao.fase, FaseDaCalibracao.conferir);
+      passar(3100, rosto());
       expect(calibracao.indice, 1);
-      passar(4000, rosto());
+      passar(9500, rosto());
+      expect(calibracao.gravadas, 1);
       expect(calibracao.fase, FaseDaCalibracao.gravar);
       passar(100, semRosto);
       expect(calibracao.fase, FaseDaCalibracao.preparar);
-      expect(calibracao.indice, 1);
+      expect((calibracao.indice, calibracao.gravadas), (1, 1));
     });
   });
 

@@ -125,7 +125,7 @@ void main() {
     test('são a primeira opção e falam sem soletrar', () {
       expect(uso.sessao.opcaoAtual.rotulo, 'FRASES');
       uso.sinal(Sinal.sim);
-      expect(uso.sessao.escolhendoFrase, isTrue);
+      expect(uso.sessao.foraDasLetras, isTrue);
       uso.escolher('NÃO');
       expect(uso.sessao.estado, EstadoDaSessao.frase);
       expect(uso.falas.last, 'não');
@@ -137,10 +137,10 @@ void main() {
     test('NÃO e VOLTAR saem da lista sem falar', () {
       uso.sinal(Sinal.sim);
       uso.sinal(Sinal.nao);
-      expect(uso.sessao.escolhendoFrase, isFalse);
+      expect(uso.sessao.foraDasLetras, isFalse);
       uso.escolher('FRASES');
       uso.escolher('VOLTAR');
-      expect(uso.sessao.escolhendoFrase, isFalse);
+      expect(uso.sessao.foraDasLetras, isFalse);
       expect(uso.sessao.estado, EstadoDaSessao.soletrando);
     });
 
@@ -226,12 +226,56 @@ void main() {
     });
   });
 
-  test('TALVEZ volta ao começo da varredura', () {
+  test('TALVEZ fala o que já foi escrito e volta ao começo', () {
     uso.sessao.ativar(uso.agora);
     uso.passar(const Duration(seconds: 8));
-    expect(uso.sessao.indice, greaterThan(2));
     uso.sinal(Sinal.talvez);
     expect(uso.sessao.indice, 0);
+    expect(uso.falas.last, 'a', reason: 'ainda não há frase');
+    uso.escolher('O');
+    uso.escolher('I');
+    uso.passar(const Duration(seconds: 8));
+    uso.sinal(Sinal.talvez);
+    expect(uso.sessao.indice, 0);
+    expect(uso.falas.last, 'oi');
+    uso.passar(const Duration(milliseconds: 3100));
+    expect(uso.falas.last, 'oi', reason: 'espera a fala terminar');
+    expect(uso.sessao.frase, 'OI');
+  });
+
+  test('NÃO volta uma opção e, na primeira, desfaz a escolha', () {
+    uso.sessao.ativar(uso.agora);
+    uso.escolher('E');
+    uso.passar(const Duration(milliseconds: 4600));
+    expect(uso.sessao.indice, 2);
+    uso.sinal(Sinal.nao);
+    expect(uso.sessao.indice, 1);
+    expect(uso.falas.last, uso.sessao.opcaoAtual.pronuncia);
+    uso.passar(const Duration(milliseconds: 2900));
+    expect(uso.sessao.indice, 1, reason: 'dá tempo de escolher');
+    uso.sinal(Sinal.nao);
+    expect(uso.sessao.frase, 'E');
+    expect(uso.sessao.naoDesfaz, isTrue);
+    uso.sinal(Sinal.nao);
+    expect(uso.sessao.frase, '');
+  });
+
+  test('o menu pede ajuda, desativa e volta sem mexer na frase', () {
+    uso.sessao.ativar(uso.agora);
+    uso.escolher('O');
+    uso.escolher('MENU');
+    expect(uso.sessao.foraDasLetras, isTrue);
+    uso.sinal(Sinal.nao);
+    expect(uso.sessao.foraDasLetras, isFalse);
+    uso.escolher('MENU');
+    uso.escolher('PEDIR AJUDA');
+    expect(uso.sessao.estado, EstadoDaSessao.emergencia);
+    uso.sessao.encerrarEmergencia(uso.agora);
+    expect(uso.sessao.foraDasLetras, isFalse);
+    uso.escolher('MENU');
+    uso.escolher('DESATIVAR');
+    expect(uso.sessao.estado, EstadoDaSessao.espera);
+    expect(uso.sessao.frase, 'O');
   });
 
   test('cada opção dura um passo, e a primeira dura dois', () {
@@ -273,7 +317,7 @@ void main() {
 
   test('a varredura tem todas as letras, sem repetir', () {
     expect(letrasPorFrequencia.split('').toSet(), hasLength(26));
-    expect(opcoesPara('').every((o) => o.acao == Acao.letra), isTrue);
+    expect(opcoesPara('').where((o) => o.acao == Acao.letra), hasLength(26));
     expect(opcoesPara('OI ').where((o) => o.acao == Acao.espaco), isEmpty);
   });
 }
