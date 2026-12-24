@@ -33,9 +33,10 @@ frase, ouvi-la em voz alta e mostrá-la em letras grandes para quem está com el
 |---|---|---|
 | [#31](https://github.com/bjverde/FalaFael/issues/31) | Mostrar a versão na barra de título | Saber qual versão está aberta |
 | [#32](https://github.com/bjverde/FalaFael/issues/32) | Usar "fazer bico" como NÃO padrão | Fechar os olhos ficou parecido demais com o rosto parado |
-| [#33](https://github.com/bjverde/FalaFael/issues/33) | Chegar à ajuda e aos ajustes só com o rosto | Pedir ajuda sem usar as mãos |
+| [#33](https://github.com/bjverde/FalaFael/issues/33) | Menu e ajustes só com o rosto | Mudar a velocidade e calibrar sem usar as mãos |
 | [#34](https://github.com/bjverde/FalaFael/issues/34) | Calibração em etapas e com movimentos finos | Mais clara, e serve para movimentos pequenos |
 | [#35](https://github.com/bjverde/FalaFael/issues/35) | Navegação com voltar e ajuda na tela | Voltar a uma letra que já passou |
+| [#38](https://github.com/bjverde/FalaFael/issues/38) | Chamar a emergência com o rosto | Pedir ajuda sem usar as mãos |
 
 ## Depois da primeira versão
 
@@ -52,6 +53,8 @@ A ordem pode mudar conforme o resultado da issue [#16](https://github.com/bjverd
 | [#23](https://github.com/bjverde/FalaFael/issues/23) | Escutar o interlocutor e sugerir respostas | Transcrição no próprio aparelho |
 | [#24](https://github.com/bjverde/FalaFael/issues/24) | Equipamento fixo para cadeira de rodas | Mini PC ou celular com power bank |
 | [#36](https://github.com/bjverde/FalaFael/issues/36) | Prever as próximas letras com um dicionário offline | Letras mais prováveis primeiro, sem internet |
+| [#39](https://github.com/bjverde/FalaFael/issues/39) | Escolher a voz: masculina, feminina e tom | Uma voz que represente a pessoa, sem internet |
+| [#40](https://github.com/bjverde/FalaFael/issues/40) | Ajustar o volume da voz | Aumentar e diminuir nos ajustes |
 
 ## Como trabalhamos
 
