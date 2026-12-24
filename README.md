@@ -10,6 +10,9 @@ fina nas mãos. O objetivo é reconhecer expressões faciais pela câmera, condu
 a varredura de letras, montar frases e falá-las em voz alta, para que a pessoa
 converse com qualquer um sem depender de um intérprete.
 
+🤖 Projeto criado usando **Vibe Coding** com [Claude Code](https://claude.com/claude-code)
+e [Gemini](https://gemini.google.com/).
+
 ## Vídeo de demonstração
 
 Uma ideia de como o FalaFael deve funcionar no dia a dia. A prévia abaixo não tem
