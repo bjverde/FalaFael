@@ -171,22 +171,23 @@ class _TelaPainelState extends State<TelaPainel> {
 
   Widget _cartoes() {
     final valores = _ultima?.valores ?? const <String, double>{};
-    Widget cartao(ExpressaoCandidata c) => Expanded(
+    Widget cartao(Expressao e) => Expanded(
       child: _Cartao(
-        candidata: c,
-        valor: c.valorEm(valores),
-        pico: _picos.daCandidata(c),
+        expressao: e,
+        valor: e.valorEm(valores),
+        pico: _picos.daExpressao(e),
       ),
     );
+    const expressoes = Expressao.values;
     return Column(
       children: [
-        for (var i = 0; i < candidatas.length; i += 2) ...[
+        for (var i = 0; i < expressoes.length; i += 2) ...[
           if (i > 0) const SizedBox(height: 12),
           Row(
             children: [
-              cartao(candidatas[i]),
+              cartao(expressoes[i]),
               const SizedBox(width: 12),
-              cartao(candidatas[i + 1]),
+              cartao(expressoes[i + 1]),
             ],
           ),
         ],
@@ -286,12 +287,12 @@ class _Etiqueta extends StatelessWidget {
 
 class _Cartao extends StatelessWidget {
   const _Cartao({
-    required this.candidata,
+    required this.expressao,
     required this.valor,
     required this.pico,
   });
 
-  final ExpressaoCandidata candidata;
+  final Expressao expressao;
   final double valor;
   final double pico;
 
@@ -308,27 +309,15 @@ class _Cartao extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    candidata.sinal,
-                    style: const TextStyle(
-                      color: Cores.texto,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Text(
-                    candidata.descricao,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Cores.textoSuave,
-                      fontSize: 13,
-                    ),
-                  ),
-                ],
+              child: Text(
+                expressao.descricao,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Cores.texto,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
             Text(

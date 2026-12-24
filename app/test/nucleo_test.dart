@@ -9,8 +9,8 @@ LeituraFacial _leitura(Map<String, double> valores, {bool rosto = true}) =>
     );
 
 void main() {
-  test('candidata usa a média das suas blendshapes', () {
-    final sim = candidatas.first;
+  test('expressão usa a média das suas blendshapes', () {
+    final sim = Expressao.levantarSobrancelhas;
     expect(
       sim.valorEm({
         'browInnerUp': 0.9,
@@ -28,7 +28,7 @@ void main() {
       ..registrar(_leitura({'jawOpen': 0.2}))
       ..registrar(_leitura({'jawOpen': 1}, rosto: false));
     expect(picos.daBlendshape('jawOpen'), 0.7);
-    expect(picos.daCandidata(candidatas.last), 0.7);
+    expect(picos.daExpressao(Expressao.abrirBoca), 0.7);
     picos.zerar();
     expect(picos.daBlendshape('jawOpen'), 0);
   });
