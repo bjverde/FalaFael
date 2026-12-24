@@ -4,7 +4,7 @@
 
 O funcionamento básico: qual movimento usar para cada item da tela. Os movimentos e
 os tempos abaixo são os iniciais e podem ser trocados em **Ajustes**. A tela mostra
-sempre os movimentos em uso. O manual vale para a versão 0.5.0.
+sempre os movimentos em uso. O manual vale para a versão 0.6.0.
 
 ## Os três movimentos
 
@@ -33,7 +33,7 @@ A marca verde anda sozinha. Espere ela chegar ao que você quer e faça SIM.
 | Item | Como usar com o rosto |
 |---|---|
 | Letras | Faça SIM na letra |
-| ESPAÇO | Faça SIM para começar outra palavra |
+| ESPAÇO | Faça SIM para começar outra palavra, ou use o atalho |
 | Palavra sugerida | Faça SIM para completar a palavra |
 | FALAR | Faça SIM para o app falar a frase |
 | FRASES | Aparece antes da primeira letra. Faça SIM, espere a frase e faça SIM de novo |
@@ -46,6 +46,17 @@ Os botões também funcionam com o mouse ou com o toque. Para usar o teclado, ve
 [Usar pelo teclado](../README.md#usar-pelo-teclado).
 
 A opção MENU também leva a pedir ajuda, mudar a velocidade, calibrar e desativar.
+
+## Um quarto movimento, opcional
+
+O **ATALHO** começa com o sorriso e vem desligado. Para ligar, abra
+**Ajustes > Atalho, um quarto sinal** e escolha o que ele faz:
+
+- **ESPAÇO:** coloca o espaço direto na frase, sem precisar do SIM. O NÃO, logo depois,
+  desfaz.
+- **Vogais, FALAR, FRASES ou MENU:** leva a marca verde até lá. Para escolher, faça SIM.
+
+Depois de ligar, calibre de novo, para o app aprender esse movimento.
 
 ## Depois que o app fala a frase
 

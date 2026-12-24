@@ -69,8 +69,8 @@ Para aprender a usar, veja o **[Manual](docs/manual.md)**.
 - **Escolher por grupos:** nos ajustes, dá para escolher primeiro um grupo de cinco
   letras e depois a letra. Compensa com a ordem sempre igual. Com as letras mais
   prováveis primeiro, passar uma a uma costuma ser mais rápido.
-- **Usar um atalho:** um quarto sinal, opcional, leva direto às vogais, a FALAR, às
-  FRASES ou ao MENU. Vem desligado; ligado, começa com o sorriso.
+- **Usar um atalho:** um quarto sinal, opcional, coloca o ESPAÇO direto na frase ou
+  leva às vogais, a FALAR, às FRASES ou ao MENU. Vem desligado; ligado, começa com o sorriso.
 - **Abrir o menu:** a opção MENU, no meio das letras, leva a pedir ajuda, mudar a
   velocidade, calibrar, abrir os ajustes e desativar, tudo só com o rosto.
 - **Usar frases prontas:** antes da primeira letra, a opção FRASES leva a uma lista

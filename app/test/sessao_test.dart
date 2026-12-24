@@ -367,6 +367,30 @@ void main() {
       expect(s.foraDasLetras, isFalse);
     });
 
+    test('o atalho para ESPAÇO separa as palavras sem o SIM', () {
+      final s = uso.sessao..atalho = DestinoDoAtalho.espaco;
+      s.ativar(uso.agora);
+      uso.sinal(Sinal.atalho);
+      expect(s.frase, '');
+      uso
+        ..escolher('O')
+        ..passar(const Duration(seconds: 5))
+        ..sinal(Sinal.atalho);
+      expect(s.frase, 'O ');
+      expect(s.indice, 0);
+      uso.sinal(Sinal.atalho);
+      expect(s.frase, 'O ');
+      uso.sinal(Sinal.nao);
+      expect(s.frase, 'O');
+
+      // No menu, também volta às letras.
+      uso
+        ..escolher('MENU')
+        ..sinal(Sinal.atalho);
+      expect(s.frase, 'O ');
+      expect(s.foraDasLetras, isFalse);
+    });
+
     test('o atalho para FALAR, sem frase, vai ao começo', () {
       final s = uso.sessao..atalho = DestinoDoAtalho.falar;
       s.ativar(uso.agora);

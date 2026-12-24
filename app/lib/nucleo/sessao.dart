@@ -61,9 +61,10 @@ enum TelaPedida { ajustes, calibracao }
 /// O que a varredura está percorrendo.
 enum _Lista { letras, grupo, frases, menu }
 
-/// Para onde o atalho leva a varredura.
+/// O que o atalho faz: põe o espaço na frase ou leva a varredura a outro lugar.
 enum DestinoDoAtalho {
   desligado('Desligado'),
+  espaco('ESPAÇO'),
   vogais('Vogais'),
   falar('FALAR'),
   frases('FRASES'),
@@ -236,11 +237,18 @@ class Sessao {
     }
   }
 
-  /// Leva a varredura ao destino do atalho. Quem escolhe continua sendo o SIM.
+  /// Só o espaço entra direto na frase, porque o NÃO o desfaz. Nos outros
+  /// destinos, quem escolhe continua sendo o SIM.
   void _saltar(Duration agora) {
     switch (atalho) {
       case DestinoDoAtalho.desligado:
         return;
+      case DestinoDoAtalho.espaco:
+        // Um espaço no começo ou repetido não serviria para nada.
+        if (_frase.isEmpty || _frase.endsWith(' ')) return;
+        _lista = _Lista.letras;
+        _antesDaPalavra = null;
+        _frase += ' ';
       case DestinoDoAtalho.vogais:
         _lista = _Lista.grupo;
         _grupo = _ordemDasLetras.replaceAll(RegExp('[^AEIOU]'), '');

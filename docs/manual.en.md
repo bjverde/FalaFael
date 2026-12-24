@@ -8,7 +8,7 @@
 
 The basics: which movement to use for each item on the screen. The movements and
 times below are the initial ones and can be changed in **Ajustes** (settings). The
-screen always shows the movements in use. This manual applies to version 0.5.0.
+screen always shows the movements in use. This manual applies to version 0.6.0.
 
 ## The three movements
 
@@ -38,7 +38,7 @@ The green mark moves by itself. Wait for it to reach what you want and do SIM.
 | Item | How to use it with the face |
 |---|---|
 | Letters | Do SIM on the letter |
-| ESPAÇO (space) | Do SIM to start another word |
+| ESPAÇO (space) | Do SIM to start another word, or use the shortcut |
 | Suggested word | Do SIM to complete the word |
 | FALAR (speak) | Do SIM for the app to speak the sentence |
 | FRASES (sentences) | Appears before the first letter. Do SIM, wait for the sentence and do SIM again |
@@ -52,6 +52,19 @@ The buttons also work with the mouse or by touch. To use the keyboard, see
 
 The MENU option also leads to asking for help, changing the speed, calibrating and
 deactivating.
+
+## A fourth, optional movement
+
+The **ATALHO** (shortcut) starts as a smile and is off by default. To turn it on, open
+**Ajustes > Atalho, um quarto sinal** (Settings > Shortcut, a fourth signal) and choose
+what it does:
+
+- **ESPAÇO** (space): adds the space straight to the sentence, without SIM. Doing NÃO
+  right after undoes it.
+- **Vogais** (vowels), **FALAR** (speak), **FRASES** (sentences) or **MENU:** moves the
+  green mark there. To choose, do SIM.
+
+After turning it on, calibrate again so the app learns this movement.
 
 ## After the app speaks the sentence
 
