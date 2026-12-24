@@ -190,6 +190,15 @@ class Sessao {
     _varredura.recomecar(_opcoes(), agora);
   }
 
+  /// A frase de uma pessoa não fica para a outra.
+  void trocarDePessoa(Vocabulario novo) {
+    desativar();
+    vocabulario = novo;
+    _antesDaEmergencia = EstadoDaSessao.espera;
+    _antesDaPalavra = null;
+    _frase = '';
+  }
+
   void desativar() {
     if (!ativa) return;
     _estado = EstadoDaSessao.espera;

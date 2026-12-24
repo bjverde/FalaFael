@@ -13,6 +13,7 @@ import 'cores.dart';
 import 'tela_calibracao.dart';
 import 'tela_frases.dart';
 import 'tela_painel.dart';
+import 'tela_perfis.dart';
 
 /// Ajustes de tempo e de sinais. Tudo é guardado no aparelho na hora.
 class TelaAjustes extends StatefulWidget {
@@ -44,6 +45,8 @@ class _TelaAjustesState extends State<TelaAjustes> {
 
   /// Aqui o rosto só serve para sair, para quem entrou pelo menu da varredura.
   void _aoLer(LeituraFacial leitura, Duration agora) {
+    // Com outra tela por cima, como a de frases, alguém está digitando.
+    if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
     final detector = _controlador.detector..processar(leitura, agora);
     if (_saindo || detector.mantidoPor(Sinal.talvez) < _ajustes.tempos.ativar) {
       return;
@@ -111,6 +114,16 @@ class _TelaAjustesState extends State<TelaAjustes> {
                 'Para voltar sem usar as mãos, segure: '
                 '${_ajustes.regras[Sinal.talvez]!.expressao.descricao.toLowerCase()}.',
                 style: const TextStyle(color: Cores.textoSuave, fontSize: 16),
+              ),
+              const SizedBox(height: 12),
+              _Linha(
+                rotulo: 'Perfil: ${_controlador.perfis.atual.nome}',
+                controle: FilledButton(
+                  style: estiloDeBotao,
+                  onPressed: () =>
+                      _abrir(TelaPerfis(controlador: _controlador)),
+                  child: const Text('Trocar'),
+                ),
               ),
               _titulo('Tempos'),
               _tempo(

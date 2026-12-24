@@ -402,6 +402,60 @@ void main() {
     await fechar(tester);
   });
 
+  testWidgets('perfis podem ser criados, trocados, renomeados e apagados', (
+    tester,
+  ) async {
+    c.armazenamento.guardados = const Ajustes().comTempos(
+      ativar: Ajustes.limitesDeAtivar.$1,
+    );
+    await abrir(tester, tamanho: const Size(360, 640));
+    await tester.tap(find.byIcon(Icons.settings));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trocar'));
+    await tester.pumpAndSettle();
+    Future<void> escrever(String nome) async {
+      await tester.enterText(find.byType(TextField), nome);
+      await tester.tap(find.text('Salvar'));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(find.text('Novo perfil'));
+    await tester.pumpAndSettle();
+    await escrever('pessoa 1');
+    expect(find.text('Já existe um perfil com esse nome'), findsOneWidget);
+    await escrever('Ana');
+    expect(c.controlador.perfis.atual.nome, 'Ana');
+
+    // Aqui o rosto não fecha a tela, para não atrapalhar quem digita.
+    await tester.runAsync(() async {
+      for (var i = 0; i < 32; i++) {
+        c.leitor.emitir(rosto(boca: 1));
+        await Future<void>.delayed(const Duration(milliseconds: 40));
+      }
+    });
+    await tester.pumpAndSettle();
+    expect(find.text('Perfis'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.edit).last);
+    await tester.pumpAndSettle();
+    await escrever('Bia');
+    expect(find.text('Bia'), findsOneWidget);
+
+    await tester.tap(find.text('Pessoa 1'));
+    await tester.pumpAndSettle();
+    expect(c.controlador.perfis.atual.nome, 'Pessoa 1');
+
+    await tester.tap(find.byIcon(Icons.delete).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apagar'));
+    await tester.pumpAndSettle();
+    expect(c.controlador.perfis.lista, hasLength(1));
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Perfil: Pessoa 1'), findsOneWidget);
+    await fechar(tester);
+  });
+
   testWidgets('a frase grande não parte palavras', (tester) async {
     for (final largura in [250.0, 400.0, 900.0]) {
       const frase = 'QUERO IR AO BANHEIRO';

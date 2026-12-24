@@ -97,6 +97,8 @@ face. Measurements continue in issue
 - **Choose the voice:** the Portuguese voices installed on the device, with volume,
   pitch and speed. Only voices that work without internet are listed. The call for help
   is always spoken at maximum volume.
+- **Have one profile per person:** each with their own calibration, settings, sentences
+  and words. Profiles are created, switched and deleted in the settings.
 - **Adjust:** speed, times, strength of each expression and choice of expressions.
 
 The initial expressions are raising the eyebrows (SIM), puckering the lips (NÃO) and
@@ -108,6 +110,7 @@ The version appears in the title bar. The project uses
 
 Known limitations:
 
+- There is a single detection log for all profiles.
 - Letters do not have accents or cedillas; these only appear in suggested words and
   ready-made sentences.
 - On Linux, the app does not speak.
@@ -130,12 +133,14 @@ Useful for trying the app without a camera.
 Images are processed on the computer itself: the app does not record them or send
 them over the internet.
 
-Settings, ready-made sentences and the detection log are stored only on the device.
+Profiles, settings, ready-made sentences and the detection log are stored only on the
+device.
 The log contains only numbers, dates and signal and expression names. The path
 of the log is shown under **Ajustes > Medir e testar** (Settings > Measure and test).
 
 To improve suggestions, the app also stores on the device the words that were spoken
-and how many times each was used, without the sentence or the date. The **Esquecer**
+and how many times each was used, without the sentence or the date. Each profile has its
+own list. The **Esquecer**
 (forget) button in the settings deletes this list.
 
 Google's MediaPipe library sends usage metrics to Google when there is an

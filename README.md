@@ -88,6 +88,8 @@ continuam na issue [#16](https://github.com/bjverde/FalaFael/issues/16).
 - **Escolher a voz:** as vozes em português instaladas no aparelho, com volume, tom e
   velocidade. Só entram vozes que funcionam sem internet. O pedido de ajuda é sempre
   falado no volume máximo.
+- **Ter um perfil por pessoa:** cada uma com a sua calibração, seus ajustes, suas
+  frases e suas palavras. Os perfis são criados, trocados e apagados nos ajustes.
 - **Ajustar:** velocidade, tempos, força de cada expressão e troca das expressões.
 
 As expressões iniciais são levantar as sobrancelhas (SIM), fazer bico (NÃO) e abrir a
@@ -99,6 +101,7 @@ A versão aparece na barra de título. O projeto usa
 
 Limitações conhecidas:
 
+- O registro das detecções é um só para todos os perfis.
 - As letras não têm acento nem cedilha; eles só aparecem nas palavras sugeridas e nas
   frases prontas.
 - No Linux, o app não fala.
@@ -121,12 +124,12 @@ Serve para experimentar sem câmera.
 As imagens são processadas no próprio computador: o app não as grava nem as envia
 pela internet.
 
-Os ajustes, as frases prontas e o registro das detecções ficam guardados só no
+Os perfis, os ajustes, as frases prontas e o registro das detecções ficam guardados só no
 aparelho. O registro contém apenas números, datas e nomes de sinais e expressões. O caminho do
 registro aparece em **Ajustes > Medir e testar**.
 
 Para melhorar as sugestões, o app também guarda no aparelho as palavras faladas e
-quantas vezes cada uma foi usada, sem a frase nem a data. O botão **Esquecer**, nos
+quantas vezes cada uma foi usada, sem a frase nem a data. Cada perfil tem a sua lista. O botão **Esquecer**, nos
 ajustes, apaga essa lista.
 
 A biblioteca MediaPipe, do Google, envia ao Google métricas de uso quando há

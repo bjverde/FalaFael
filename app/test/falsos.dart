@@ -9,6 +9,7 @@ import 'package:falafael/casca/voz.dart';
 import 'package:falafael/nucleo/ajustes.dart';
 import 'package:falafael/nucleo/dicionario.dart';
 import 'package:falafael/nucleo/leitura_facial.dart';
+import 'package:falafael/nucleo/perfis.dart';
 import 'package:falafael/nucleo/registro.dart';
 import 'package:falafael/nucleo/sessao.dart';
 import 'package:falafael/nucleo/voz.dart';
@@ -77,20 +78,37 @@ class SonsFalsos implements Sons {
 }
 
 class ArmazenamentoFalso implements Armazenamento {
-  Ajustes guardados = const Ajustes();
+  Perfis perfis = Perfis.iniciais;
+  final ajustesDe = <int, Ajustes>{};
+  final palavrasDe = <int, Map<String, int>>{};
+  Ajustes get guardados => ajustesDe[perfis.atual.id] ?? const Ajustes();
+  set guardados(Ajustes a) => ajustesDe[perfis.atual.id] = a;
+  Map<String, int> get palavras => palavrasDe[perfis.atual.id] ?? {};
   final anotacoes = <Anotacao>[];
-  Map<String, int> palavras = {};
   @override
-  Future<Map<String, int>> carregarPalavras() async => palavras;
+  Future<Perfis> carregarPerfis() async => perfis;
   @override
-  Future<void> salvarPalavras(Map<String, int> usos) async =>
-      palavras = Map.of(usos);
+  Future<void> salvarPerfis(Perfis novos) async => perfis = novos;
+  @override
+  Future<void> apagarDadosDoPerfil(int perfil) async {
+    ajustesDe.remove(perfil);
+    palavrasDe.remove(perfil);
+  }
+
+  @override
+  Future<Map<String, int>> carregarPalavras(int perfil) async =>
+      Map.of(palavrasDe[perfil] ?? {});
+  @override
+  Future<void> salvarPalavras(int perfil, Map<String, int> usos) async =>
+      palavrasDe[perfil] = Map.of(usos);
   @override
   Future<Dicionario> carregarDicionario() async => Dicionario.inicial;
   @override
-  Future<Ajustes> carregar() async => guardados;
+  Future<Ajustes> carregar(int perfil) async =>
+      ajustesDe[perfil] ?? const Ajustes();
   @override
-  Future<void> salvar(Ajustes ajustes) async => guardados = ajustes;
+  Future<void> salvar(int perfil, Ajustes ajustes) async =>
+      ajustesDe[perfil] = ajustes;
   @override
   Future<void> anotar(Anotacao anotacao) async => anotacoes.add(anotacao);
   @override
