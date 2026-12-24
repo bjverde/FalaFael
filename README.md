@@ -40,6 +40,7 @@ vertical (celular). Eles não mostram o app atual, e os textos são só ilustrat
 
 | Documento | O que contém |
 |---|---|
+| [Manual](docs/manual.md) | Funcionamento básico: qual movimento usar para cada item da tela |
 | [Brainstorm do projeto](docs/brainstorm.md) | Visão, arquitetura, plataformas, roadmap, ideias de interface e pesquisa de soluções existentes |
 | [Roteiro](docs/roteiro.md) | Etapas para tornar o app viável, com link para a issue de cada uma |
 | [Instruções para agentes de IA](AGENTS.md) | Regras de idioma, documentação, código e segurança que os agentes de IA seguem neste repositório |
@@ -54,6 +55,8 @@ O app já tem o caminho completo, do rosto à fala. No **primeiro teste com webc
 Windows 11, foi possível ativar o app e escrever uma frase só com o rosto. As medições
 continuam na issue [#16](https://github.com/bjverde/FalaFael/issues/16).
 
+Para aprender a usar, veja o **[Manual](docs/manual.md)**.
+
 - **Ativar:** segure a expressão de SIM por 2 segundos. Um som avisa, e a tela fica
   verde. Para desativar, segure a de TALVEZ. Sem uso por 2 minutos, o app volta a
   dormir e guarda a frase.
@@ -66,8 +69,8 @@ continuam na issue [#16](https://github.com/bjverde/FalaFael/issues/16).
 - **Escolher por grupos:** nos ajustes, dá para escolher primeiro um grupo de cinco
   letras e depois a letra. Compensa com a ordem sempre igual. Com as letras mais
   prováveis primeiro, passar uma a uma costuma ser mais rápido.
-- **Usar um atalho:** um quarto sinal, opcional, leva direto às vogais, a FALAR, às
-  FRASES ou ao MENU. Vem desligado; ligado, começa com o sorriso.
+- **Usar um atalho:** um quarto sinal, opcional, coloca o ESPAÇO direto na frase ou
+  leva às vogais, a FALAR, às FRASES ou ao MENU. Vem desligado; ligado, começa com o sorriso.
 - **Abrir o menu:** a opção MENU, no meio das letras, leva a pedir ajuda, mudar a
   velocidade, calibrar, abrir os ajustes e desativar, tudo só com o rosto.
 - **Usar frases prontas:** antes da primeira letra, a opção FRASES leva a uma lista
@@ -88,6 +91,8 @@ continuam na issue [#16](https://github.com/bjverde/FalaFael/issues/16).
 - **Escolher a voz:** as vozes em português instaladas no aparelho, com volume, tom e
   velocidade. Só entram vozes que funcionam sem internet. O pedido de ajuda é sempre
   falado no volume máximo.
+- **Ter um perfil por pessoa:** cada uma com a sua calibração, seus ajustes, suas
+  frases e suas palavras. Os perfis são criados, trocados e apagados nos ajustes.
 - **Ajustar:** velocidade, tempos, força de cada expressão e troca das expressões.
 
 As expressões iniciais são levantar as sobrancelhas (SIM), fazer bico (NÃO) e abrir a
@@ -99,6 +104,7 @@ A versão aparece na barra de título. O projeto usa
 
 Limitações conhecidas:
 
+- O registro das detecções é um só para todos os perfis.
 - As letras não têm acento nem cedilha; eles só aparecem nas palavras sugeridas e nas
   frases prontas.
 - No Linux, o app não fala.
@@ -121,13 +127,14 @@ Serve para experimentar sem câmera.
 As imagens são processadas no próprio computador: o app não as grava nem as envia
 pela internet.
 
-Os ajustes, as frases prontas e o registro das detecções ficam guardados só no
+Os perfis, os ajustes, as frases prontas e o registro das detecções ficam guardados só no
 aparelho. O registro contém apenas números, datas e nomes de sinais e expressões. O caminho do
 registro aparece em **Ajustes > Medir e testar**.
 
 Para melhorar as sugestões, o app também guarda no aparelho as palavras faladas e
-quantas vezes cada uma foi usada, sem a frase nem a data. O botão **Esquecer**, nos
-ajustes, apaga essa lista.
+quantas vezes cada uma foi usada, sem a frase nem a data. Cada perfil tem a sua lista.
+Em **Ajustes > Palavras aprendidas**, dá para ver a lista e esquecer uma palavra ou
+todas.
 
 A biblioteca MediaPipe, do Google, envia ao Google métricas de uso quando há
 internet: a tarefa usada, tempos de resposta, contagens e versões do sistema,
@@ -222,6 +229,8 @@ FalaFael/
 ├── docs/                documentação
 │   ├── brainstorm.md    visão e ideias do projeto, em português (principal)
 │   ├── brainstorm.en.md tradução para o inglês
+│   ├── manual.md        funcionamento básico, em português (principal)
+│   ├── manual.en.md     tradução para o inglês
 │   ├── roteiro.md       etapas do projeto, em português (principal)
 │   ├── roteiro.en.md    tradução para o inglês
 │   ├── imagens/         protótipos das telas e bandeiras

@@ -214,7 +214,7 @@ void main() {
       }
       expect(v.usos, hasLength(Vocabulario.maximoAprendido));
       expect(v.usos['você'], 2, reason: 'as mais usadas ficam');
-      v.esquecer();
+      v.esquecerTodas();
       expect(v.usos, isEmpty);
     });
 
@@ -364,6 +364,30 @@ void main() {
       );
       uso.escolher('I');
       expect(s.frase, 'OI');
+      expect(s.foraDasLetras, isFalse);
+    });
+
+    test('o atalho para ESPAÇO separa as palavras sem o SIM', () {
+      final s = uso.sessao..atalho = DestinoDoAtalho.espaco;
+      s.ativar(uso.agora);
+      uso.sinal(Sinal.atalho);
+      expect(s.frase, '');
+      uso
+        ..escolher('O')
+        ..passar(const Duration(seconds: 5))
+        ..sinal(Sinal.atalho);
+      expect(s.frase, 'O ');
+      expect(s.indice, 0);
+      uso.sinal(Sinal.atalho);
+      expect(s.frase, 'O ');
+      uso.sinal(Sinal.nao);
+      expect(s.frase, 'O');
+
+      // No menu, também volta às letras.
+      uso
+        ..escolher('MENU')
+        ..sinal(Sinal.atalho);
+      expect(s.frase, 'O ');
       expect(s.foraDasLetras, isFalse);
     });
 

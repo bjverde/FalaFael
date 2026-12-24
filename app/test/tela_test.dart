@@ -9,6 +9,7 @@ import 'package:falafael/tela/tela_ajustes.dart';
 import 'package:falafael/tela/tela_calibracao.dart';
 import 'package:falafael/tela/tela_frases.dart';
 import 'package:falafael/tela/tela_painel.dart';
+import 'package:falafael/tela/tela_palavras.dart';
 import 'package:falafael/tela/tela_principal.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -399,6 +400,92 @@ void main() {
     await tester.pump();
     expect(c.armazenamento.guardados.frases, ['Boa noite, tudo bem?', 'Dois']);
     expect(c.controlador.sessao.frasesProntas, c.controlador.ajustes.frases);
+    await fechar(tester);
+  });
+
+  testWidgets('perfis podem ser criados, trocados, renomeados e apagados', (
+    tester,
+  ) async {
+    c.armazenamento.guardados = const Ajustes().comTempos(
+      ativar: Ajustes.limitesDeAtivar.$1,
+    );
+    await abrir(tester, tamanho: const Size(360, 640));
+    await tester.tap(find.byIcon(Icons.settings));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trocar'));
+    await tester.pumpAndSettle();
+    Future<void> escrever(String nome) async {
+      await tester.enterText(find.byType(TextField), nome);
+      await tester.tap(find.text('Salvar'));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(find.text('Novo perfil'));
+    await tester.pumpAndSettle();
+    await escrever('pessoa 1');
+    expect(find.text('Já existe um perfil com esse nome'), findsOneWidget);
+    await escrever('Ana');
+    expect(c.controlador.perfis.atual.nome, 'Ana');
+
+    // Aqui o rosto não fecha a tela, para não atrapalhar quem digita.
+    await tester.runAsync(() async {
+      for (var i = 0; i < 32; i++) {
+        c.leitor.emitir(rosto(boca: 1));
+        await Future<void>.delayed(const Duration(milliseconds: 40));
+      }
+    });
+    await tester.pumpAndSettle();
+    expect(find.text('Perfis'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.edit).last);
+    await tester.pumpAndSettle();
+    await escrever('Bia');
+    expect(find.text('Bia'), findsOneWidget);
+
+    await tester.tap(find.text('Pessoa 1'));
+    await tester.pumpAndSettle();
+    expect(c.controlador.perfis.atual.nome, 'Pessoa 1');
+
+    await tester.tap(find.byIcon(Icons.delete).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apagar'));
+    await tester.pumpAndSettle();
+    expect(c.controlador.perfis.lista, hasLength(1));
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Perfil: Pessoa 1'), findsOneWidget);
+    await fechar(tester);
+  });
+
+  testWidgets('mostra as palavras aprendidas e esquece uma ou todas', (
+    tester,
+  ) async {
+    c.armazenamento.palavrasDe[0] = {'casa': 1, 'sede': 3, 'água': 2};
+    await abrir(
+      tester,
+      tamanho: const Size(360, 640),
+      tela: (c) => TelaPalavras(controlador: c.controlador),
+    );
+    expect(find.text('3 vezes'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('sede')).dy,
+      lessThan(tester.getTopLeft(find.text('casa')).dy),
+    );
+    await tester.tap(find.byTooltip('Esquecer água'));
+    await tester.pump();
+    expect(c.armazenamento.palavras.keys, unorderedEquals(['casa', 'sede']));
+
+    await tester.tap(find.text('Esquecer todas'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    expect(c.armazenamento.palavras, hasLength(2));
+    await tester.tap(find.text('Esquecer todas'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Esquecer todas').last);
+    await tester.pumpAndSettle();
+    expect(c.armazenamento.palavras, isEmpty);
+    expect(find.textContaining('Nenhuma palavra ainda'), findsOneWidget);
     await fechar(tester);
   });
 

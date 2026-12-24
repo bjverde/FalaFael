@@ -73,6 +73,40 @@ final estiloDeBotao = FilledButton.styleFrom(
   minimumSize: const Size(48, 48),
 );
 
+/// Para o que apaga dados.
+final estiloDePerigo = FilledButton.styleFrom(
+  backgroundColor: Cores.vermelho,
+  foregroundColor: Cores.fundo,
+  minimumSize: const Size(48, 48),
+);
+
+/// Pergunta antes de apagar algo que não tem volta.
+Future<bool> confirmar(
+  BuildContext context, {
+  required String titulo,
+  required String texto,
+  required String botao,
+}) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (contexto) => AlertDialog(
+        title: Text(titulo),
+        content: Text(texto),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(contexto),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            style: estiloDePerigo,
+            onPressed: () => Navigator.pop(contexto, true),
+            child: Text(botao),
+          ),
+        ],
+      ),
+    ) ??
+    false;
+
 class Etiqueta extends StatelessWidget {
   const Etiqueta(
     this.conteudo, {

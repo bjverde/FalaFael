@@ -44,6 +44,7 @@ are only illustrative.
 
 | Document | Contents |
 |---|---|
+| [Manual](docs/manual.en.md) | The basics: which movement to use for each item on the screen |
 | [Project brainstorm](docs/brainstorm.en.md) | Vision, architecture, platforms, roadmap, interface ideas and research on existing solutions |
 | [Roadmap](docs/roteiro.en.md) | Steps to make the app viable, with a link to the issue of each one |
 | [Instructions for AI agents](AGENTS.en.md) | Language, documentation, code and security rules that AI agents follow in this repository |
@@ -59,6 +60,8 @@ Windows 11, it was possible to activate the app and write a sentence using only 
 face. Measurements continue in issue
 [#16](https://github.com/bjverde/FalaFael/issues/16).
 
+To learn how to use it, see the **[Manual](docs/manual.en.md)**.
+
 - **Activate:** hold the SIM (yes) expression for 2 seconds. A sound plays and the
   screen turns green. To deactivate, hold the TALVEZ (maybe) one. After 2 minutes
   without use, the app goes back to sleep and keeps the sentence.
@@ -72,8 +75,8 @@ face. Measurements continue in issue
 - **Choose by groups:** the settings let the person choose a group of five letters
   first and then the letter. It pays off when the order is always the same. With the
   most likely letters first, going one by one is usually faster.
-- **Use a shortcut:** an optional fourth signal leads straight to the vowels, FALAR
-  (speak), FRASES (sentences) or the MENU. It is off by default; when turned on, it
+- **Use a shortcut:** an optional fourth signal adds the ESPAÇO (space) straight to the
+  sentence or leads to the vowels, FALAR (speak), FRASES (sentences) or the MENU. It is off by default; when turned on, it
   starts as a smile.
 - **Open the menu:** the MENU option, among the letters, leads to asking for help,
   changing the speed, calibrating, opening the settings and deactivating, all with
@@ -97,6 +100,8 @@ face. Measurements continue in issue
 - **Choose the voice:** the Portuguese voices installed on the device, with volume,
   pitch and speed. Only voices that work without internet are listed. The call for help
   is always spoken at maximum volume.
+- **Have one profile per person:** each with their own calibration, settings, sentences
+  and words. Profiles are created, switched and deleted in the settings.
 - **Adjust:** speed, times, strength of each expression and choice of expressions.
 
 The initial expressions are raising the eyebrows (SIM), puckering the lips (NÃO) and
@@ -108,6 +113,7 @@ The version appears in the title bar. The project uses
 
 Known limitations:
 
+- There is a single detection log for all profiles.
 - Letters do not have accents or cedillas; these only appear in suggested words and
   ready-made sentences.
 - On Linux, the app does not speak.
@@ -130,13 +136,15 @@ Useful for trying the app without a camera.
 Images are processed on the computer itself: the app does not record them or send
 them over the internet.
 
-Settings, ready-made sentences and the detection log are stored only on the device.
+Profiles, settings, ready-made sentences and the detection log are stored only on the
+device.
 The log contains only numbers, dates and signal and expression names. The path
 of the log is shown under **Ajustes > Medir e testar** (Settings > Measure and test).
 
 To improve suggestions, the app also stores on the device the words that were spoken
-and how many times each was used, without the sentence or the date. The **Esquecer**
-(forget) button in the settings deletes this list.
+and how many times each was used, without the sentence or the date. Each profile has its
+own list. **Ajustes > Palavras aprendidas** (Settings > Learned words) shows the list and
+lets you forget one word or all of them.
 
 Google's MediaPipe library sends usage metrics to Google when there is an
 internet connection: the task used, response times, counts and system versions,
@@ -232,6 +240,8 @@ FalaFael/
 ├── docs/                documentation
 │   ├── brainstorm.md    project vision and ideas, in Portuguese (main version)
 │   ├── brainstorm.en.md English translation
+│   ├── manual.md        the basics, in Portuguese (main version)
+│   ├── manual.en.md     English translation
 │   ├── roteiro.md       project roadmap, in Portuguese (main version)
 │   ├── roteiro.en.md    English translation
 │   ├── imagens/         (images) screen prototypes and flags

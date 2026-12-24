@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../nucleo/ajustes.dart';
 import '../nucleo/leitura_facial.dart';
 import '../nucleo/palavras.dart';
+import '../nucleo/perfis.dart';
 import '../nucleo/registro.dart';
 import '../nucleo/sessao.dart';
 import '../nucleo/sinais.dart';
@@ -33,6 +34,7 @@ class Controlador extends ChangeNotifier {
   final detector = DetectorDeSinais();
   final _relogio = Stopwatch()..start();
   Timer? _timer;
+  Perfis _perfis = Perfis.iniciais;
   Ajustes _ajustes = const Ajustes();
   LeituraFacial? _ultimaLeitura;
   Object? _ultimaImagem;
@@ -44,6 +46,7 @@ class Controlador extends ChangeNotifier {
   /// Abre a tela que a pessoa escolheu no menu da varredura.
   void Function(TelaPedida tela)? aoPedirTela;
 
+  Perfis get perfis => _perfis;
   Ajustes get ajustes => _ajustes;
   Duration get agora => _relogio.elapsed;
 
@@ -75,10 +78,9 @@ class Controlador extends ChangeNotifier {
       : _parte(Sinal.nao, Sessao.segurarParaAjuda);
 
   Future<void> iniciar() async {
-    _aplicar(await armazenamento.carregar());
-    sessao
-      ..vocabulario = Vocabulario(await armazenamento.carregarPalavras())
-      ..aoAprender = _salvarPalavras;
+    final perfis = await armazenamento.carregarPerfis();
+    await _carregarPerfil(perfis);
+    sessao.aoAprender = _salvarPalavras;
     // Demora um pouco para abrir; até lá, valem as palavras iniciais.
     unawaited(
       armazenamento.carregarDicionario().then(
@@ -92,17 +94,73 @@ class Controlador extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Só troca de pessoa com tudo já lido, para os ajustes de uma nunca serem
+  /// salvos no perfil da outra.
+  Future<void> _carregarPerfil(Perfis perfis) async {
+    final id = perfis.atual.id;
+    final ajustes = await armazenamento.carregar(id);
+    final palavras = await armazenamento.carregarPalavras(id);
+    _perfis = perfis;
+    sessao.trocarDePessoa(Vocabulario(palavras, sessao.vocabulario.dicionario));
+    _aplicar(ajustes);
+  }
+
+  Future<void> usarPerfil(int id) => _mudarPerfis((p) => p.usar(id));
+
+  /// Cria um perfil com os ajustes iniciais e passa a usá-lo.
+  Future<void> criarPerfil(String nome) => _mudarPerfis((p) {
+    final novos = p.incluir(nome);
+    return identical(novos, p) ? p : novos.usar(novos.lista.last.id);
+  });
+
+  Future<void> renomearPerfil(int id, String nome) =>
+      _mudarPerfis((p) => p.renomear(id, nome));
+
+  Future<void> apagarPerfil(int id) => _mudarPerfis((p) => p.apagar(id));
+
+  Future<void> _filaDosPerfis = Future.value();
+
+  /// Uma mudança por vez, na ordem em que foram pedidas.
+  Future<void> _mudarPerfis(Perfis Function(Perfis) mudar) =>
+      _filaDosPerfis = _filaDosPerfis.then((_) async {
+        final antes = _perfis;
+        final novos = mudar(antes);
+        if (identical(novos, antes)) return;
+        final ids = {for (final p in novos.lista) p.id};
+        final idsDeAntes = {for (final p in antes.lista) p.id};
+        // Um número já usado pode ter deixado dados de outra pessoa.
+        for (final id in ids.difference(idsDeAntes)) {
+          await armazenamento.apagarDadosDoPerfil(id);
+        }
+        if (novos.atual.id != antes.atual.id) {
+          await _carregarPerfil(novos);
+        } else {
+          _perfis = novos;
+        }
+        await armazenamento.salvarPerfis(novos);
+        for (final id in idsDeAntes.difference(ids)) {
+          await armazenamento.apagarDadosDoPerfil(id);
+        }
+        notifyListeners();
+      });
+
   void mudarAjustes(Ajustes novos) {
     _aplicar(novos);
-    unawaited(armazenamento.salvar(novos));
+    unawaited(armazenamento.salvar(_perfis.atual.id, novos));
     notifyListeners();
   }
 
-  void _salvarPalavras() =>
-      unawaited(armazenamento.salvarPalavras(sessao.vocabulario.usos));
+  void _salvarPalavras() => unawaited(
+    armazenamento.salvarPalavras(_perfis.atual.id, sessao.vocabulario.usos),
+  );
 
   void esquecerPalavras() {
-    sessao.vocabulario.esquecer();
+    sessao.vocabulario.esquecerTodas();
+    _salvarPalavras();
+  }
+
+  void esquecerPalavra(String palavra) {
+    sessao.vocabulario.esquecer(palavra);
     _salvarPalavras();
   }
 
