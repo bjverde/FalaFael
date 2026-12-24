@@ -1,0 +1,73 @@
+# Testa o app e gera a versão para Windows, para baixar e abrir sem instalar o
+# Flutter nem o Visual Studio.
+name: App
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  VERSAO_DO_FLUTTER: 3.50.4
+
+defaults:
+  run:
+    working-directory: app
+
+jobs:
+  testes:
+    name: Análise e testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.VERSAO_DO_FLUTTER }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  windows:
+    name: Versão para Windows
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.VERSAO_DO_FLUTTER }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build windows --release
+
+      # Sem estes arquivos o app não abre em um Windows que nunca teve o
+      # Visual C++ instalado.
+      - name: Incluir as bibliotecas do Visual C++
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products * -property installationPath
+          $crt = Get-ChildItem "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" -Directory |
+            Sort-Object FullName | Select-Object -Last 1
+          if (-not $crt) { throw "Bibliotecas do Visual C++ não encontradas." }
+          Copy-Item "$($crt.FullName)\*.dll" build\windows\x64\runner\Release
+          Get-ChildItem build\windows\x64\runner\Release -Recurse -File |
+            Select-Object Length, FullName | Format-Table -AutoSize
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: FalaFael-windows-x64
+          path: app/build/windows/x64/runner/Release
+          if-no-files-found: error
