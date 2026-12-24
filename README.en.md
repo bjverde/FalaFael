@@ -54,16 +54,23 @@ together.
 
 ## Current status
 
-The app now covers the whole path from face to speech, but it **has not been tested
-by a person with a webcam yet**. That test is issue
+The app now covers the whole path from face to speech. In the **first webcam test**, on
+Windows 11, it was possible to activate the app and write a sentence using only the
+face. Measurements continue in issue
 [#16](https://github.com/bjverde/FalaFael/issues/16).
 
 - **Activate:** hold the SIM (yes) expression for 2 seconds. A sound plays and the
   screen turns green. To deactivate, hold the TALVEZ (maybe) one. After 2 minutes
   without use, the app goes back to sleep and keeps the sentence.
 - **Spell:** letters go by one at a time, from the most to the least common in
-  Portuguese. SIM selects, NÃO (no) deletes and TALVEZ goes back to the start.
-  ESPAÇO (space) and FALAR (speak) appear among the letters.
+  Portuguese. ESPAÇO (space) and FALAR (speak) appear among the letters. The screen
+  shows what each expression does:
+  - **SIM** (yes) selects the option.
+  - **NÃO** (no) goes back one option; right after a choice, it undoes that choice.
+  - **TALVEZ** (maybe) speaks what has been written so far and starts over.
+- **Open the menu:** the MENU option, among the letters, leads to asking for help,
+  changing the speed, calibrating, opening the settings and deactivating, all with
+  the face alone.
 - **Use ready-made sentences:** before the first letter, the FRASES (sentences) option
   leads to a list of sentences that are spoken without spelling. The list is edited in
   the settings.
@@ -71,11 +78,22 @@ by a person with a webcam yet**. That test is issue
   accents, and learns the ones the person uses most.
 - **Speak:** the sentence is spoken aloud and shown in large letters, so the
   conversation partner can hear and read it.
-- **Emergency:** a button sounds an alarm and asks for help until someone stops it.
-- **Adjust:** calibration for each person, speed, times and choice of expressions.
+- **Ask for help:** hold NÃO for 3 seconds, even in standby, or use the emergency
+  button. An alarm sounds until someone stops it or the person holds SIM. The gesture
+  can be turned off in the settings, for example for people who drink through a straw
+  in front of the camera. It does not work if NÃO is closing the eyes, because falling
+  asleep would call someone.
+- **Calibrate:** four steps (neutral face, SIM, NÃO and TALVEZ), with the result right
+  after each one. Small movements also work, and the app suggests another expression
+  when it works better.
+- **Adjust:** speed, times, strength of each expression and choice of expressions.
 
-The initial expressions are raising the eyebrows (SIM), closing the eyes (NÃO) and
-opening the mouth (TALVEZ). The values are provisional.
+The initial expressions are raising the eyebrows (SIM), puckering the lips (NÃO) and
+opening the mouth (TALVEZ).
+
+The version appears in the title bar. The project uses
+[semantic versioning](https://semver.org/), and the number is kept in
+`app/pubspec.yaml`.
 
 Known limitations:
 
@@ -91,8 +109,8 @@ Useful for trying the app without a camera.
 | Key | What it does |
 |---|---|
 | Space or Enter | Activates the app; after that, counts as SIM (yes) |
-| N or Backspace | NÃO (no) |
-| T | TALVEZ (maybe) |
+| N or Backspace | NÃO (no): goes back one option or undoes |
+| T | TALVEZ (maybe): hears the sentence and starts over |
 | Esc | Deactivates the app or stops the alarm |
 
 ## Privacy
@@ -169,7 +187,7 @@ To build on Linux, install these libraries first:
 1. Open **Ajustes > Voz > Testar** (Settings > Voice > Test). If there is no
    Portuguese voice, the app says so; install one in the Windows speech settings.
 2. Open **Ajustes > Calibrar** (Calibrate) and follow the instructions. If a card
-   turns red, repeat or change the expression.
+   turns red, repeat, change the expression or accept the suggested one.
 3. Open **Ajustes > Medir e testar** (Measure and test) and make each expression ten
    times. Count how many were recognized.
 4. On the same screen, talk, laugh and move your head for one minute. For every
@@ -177,8 +195,9 @@ To build on Linux, install these libraries first:
 5. Close only your left eye. "Olho esq. fechado" (left eye closed) should rise more
    than the right one.
 6. Go back to the main screen, activate the app with your face and write a short
-   word.
-7. Write down the readings per second ("leituras/s"), the delay ("atraso") and the
+   word. Let a letter go by and use NÃO to go back.
+7. Ask for help by holding NÃO, and stop the alarm by holding SIM.
+8. Write down the readings per second ("leituras/s"), the delay ("atraso") and the
    mistakes ("Enganos") in issue
    [#16](https://github.com/bjverde/FalaFael/issues/16). Do not send photos or videos
    of your face.

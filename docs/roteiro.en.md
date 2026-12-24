@@ -32,6 +32,16 @@ them.
 | [#15](https://github.com/bjverde/FalaFael/issues/15) | Emergency button | Calls people nearby, even in standby |
 | [#16](https://github.com/bjverde/FalaFael/issues/16) | Test on Windows with a webcam and set the values | **Needs a person in front of the camera**; confirms whether the app is viable |
 
+## Version 0.2.0, with the outcome of the first test
+
+| Issue | Step | What it is for |
+|---|---|---|
+| [#31](https://github.com/bjverde/FalaFael/issues/31) | Show the version in the title bar | Know which version is open |
+| [#32](https://github.com/bjverde/FalaFael/issues/32) | Use puckering the lips as the default NO | Closing the eyes was too similar to the resting face |
+| [#33](https://github.com/bjverde/FalaFael/issues/33) | Reach help and settings with the face alone | Ask for help without using the hands |
+| [#34](https://github.com/bjverde/FalaFael/issues/34) | Step-by-step calibration with fine movements | Clearer, and works with small movements |
+| [#35](https://github.com/bjverde/FalaFael/issues/35) | Navigation with a way back and on-screen help | Go back to a letter that has gone by |
+
 ## After the first version
 
 The order may change depending on the outcome of issue [#16](https://github.com/bjverde/FalaFael/issues/16).
@@ -46,6 +56,7 @@ The order may change depending on the outcome of issue [#16](https://github.com/
 | [#22](https://github.com/bjverde/FalaFael/issues/22) | iPhone version | Requires a Mac or a cloud build service |
 | [#23](https://github.com/bjverde/FalaFael/issues/23) | Listen to the conversation partner and suggest replies | Transcription on the device itself |
 | [#24](https://github.com/bjverde/FalaFael/issues/24) | Fixed device for a wheelchair | Mini PC or phone with a power bank |
+| [#36](https://github.com/bjverde/FalaFael/issues/36) | Predict the next letters with an offline dictionary | Most likely letters first, without internet |
 
 ## How we work
 

@@ -50,28 +50,42 @@ atualizadas juntas.
 
 ## Estado atual
 
-O app já tem o caminho completo, do rosto à fala, mas **ainda não foi testado por
-uma pessoa com webcam**. Esse teste é a issue
-[#16](https://github.com/bjverde/FalaFael/issues/16).
+O app já tem o caminho completo, do rosto à fala. No **primeiro teste com webcam**, no
+Windows 11, foi possível ativar o app e escrever uma frase só com o rosto. As medições
+continuam na issue [#16](https://github.com/bjverde/FalaFael/issues/16).
 
 - **Ativar:** segure a expressão de SIM por 2 segundos. Um som avisa, e a tela fica
   verde. Para desativar, segure a de TALVEZ. Sem uso por 2 minutos, o app volta a
   dormir e guarda a frase.
-- **Soletrar:** as letras passam uma a uma, das mais comuns às mais raras. O SIM
-  escolhe, o NÃO apaga e o TALVEZ volta ao começo. ESPAÇO e FALAR aparecem no meio
-  das letras.
+- **Soletrar:** as letras passam uma a uma, das mais comuns às mais raras. ESPAÇO e
+  FALAR aparecem no meio das letras. A tela mostra o que cada expressão faz:
+  - **SIM** escolhe a opção.
+  - **NÃO** volta uma opção; logo depois de uma escolha, desfaz a escolha.
+  - **TALVEZ** fala o que já foi escrito e recomeça do início.
+- **Abrir o menu:** a opção MENU, no meio das letras, leva a pedir ajuda, mudar a
+  velocidade, calibrar, abrir os ajustes e desativar, tudo só com o rosto.
 - **Usar frases prontas:** antes da primeira letra, a opção FRASES leva a uma lista
   de frases que são faladas sem soletrar. A lista é editada nos ajustes.
 - **Completar palavras:** a partir de duas letras, o app sugere até duas palavras, já
   com acento, e aprende as que a pessoa mais usa.
 - **Falar:** a frase é dita em voz alta e aparece em letras grandes, para quem
   conversa ouvir e ler.
-- **Emergência:** um botão toca um alarme e pede ajuda até alguém parar.
-- **Ajustar:** calibração para cada pessoa, velocidade, tempos e escolha das
-  expressões.
+- **Pedir ajuda:** segure o NÃO por 3 segundos, mesmo com o app em espera, ou use o
+  botão de emergência. Um alarme toca até alguém parar ou até a pessoa segurar o SIM.
+  O gesto pode ser desligado nos ajustes, por exemplo para quem bebe de canudo diante
+  da câmera. Ele não funciona se o NÃO for fechar os olhos, porque dormir chamaria
+  alguém.
+- **Calibrar:** quatro etapas (rosto neutro, SIM, NÃO e TALVEZ), com o resultado logo
+  depois de cada uma. Movimentos pequenos também servem, e o app sugere outra
+  expressão quando ela funciona melhor.
+- **Ajustar:** velocidade, tempos, força de cada expressão e troca das expressões.
 
-As expressões iniciais são levantar as sobrancelhas (SIM), fechar os olhos (NÃO) e
-abrir a boca (TALVEZ). Os valores são provisórios.
+As expressões iniciais são levantar as sobrancelhas (SIM), fazer bico (NÃO) e abrir a
+boca (TALVEZ).
+
+A versão aparece na barra de título. O projeto usa
+[versionamento semântico](https://semver.org/lang/pt-BR/), e o número fica no
+`app/pubspec.yaml`.
 
 Limitações conhecidas:
 
@@ -87,8 +101,8 @@ Serve para experimentar sem câmera.
 | Tecla | O que faz |
 |---|---|
 | Espaço ou Enter | Ativa o app; depois, vale como SIM |
-| N ou Backspace | NÃO |
-| T | TALVEZ |
+| N ou Backspace | NÃO: volta uma opção ou desfaz |
+| T | TALVEZ: ouve a frase e recomeça |
 | Esc | Desativa o app ou para o alarme |
 
 ## Privacidade
@@ -167,14 +181,16 @@ Para compilar no Linux, instale antes estas bibliotecas:
 1. Abra **Ajustes > Voz > Testar**. Se não houver voz em português, o app avisa;
    instale uma nas configurações de voz do Windows.
 2. Abra **Ajustes > Calibrar** e siga as instruções. Se um cartão ficar vermelho,
-   repita ou troque a expressão.
+   repita, troque a expressão ou aceite a sugerida.
 3. Abra **Ajustes > Medir e testar** e faça cada expressão dez vezes. Conte quantas
    foram reconhecidas.
 4. Na mesma tela, fale, ria e mexa a cabeça por um minuto. A cada sinal que você não
    quis fazer, clique em **Foi sem querer**.
 5. Feche só o olho esquerdo. "Olho esq. fechado" deve subir mais que o direito.
-6. Volte à tela inicial, ative com o rosto e escreva uma palavra curta.
-7. Anote as leituras por segundo, o atraso e os enganos na issue
+6. Volte à tela inicial, ative com o rosto e escreva uma palavra curta. Deixe uma letra
+   passar e use o NÃO para voltar.
+7. Peça ajuda segurando o NÃO e pare o alarme segurando o SIM.
+8. Anote as leituras por segundo, o atraso e os enganos na issue
    [#16](https://github.com/bjverde/FalaFael/issues/16). Não envie fotos nem vídeos
    do rosto.
 
