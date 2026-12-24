@@ -10,6 +10,14 @@ fina nas mãos. O objetivo é reconhecer expressões faciais pela câmera, condu
 a varredura de letras, montar frases e falá-las em voz alta, para que a pessoa
 converse com qualquer um sem depender de um intérprete.
 
+## Vídeo de demonstração
+
+▶️ **[Assista ao vídeo de 10 segundos](docs/videos/demonstracao-conceitual.mp4)** para ter uma ideia de como o
+FalaFael deve funcionar no dia a dia.
+
+É um **vídeo conceitual gerado por inteligência artificial**: as pessoas são
+fictícias e o vídeo não mostra o app atual em funcionamento.
+
 ## Exemplos das telas
 
 Estes são **protótipos** de como o app deve ficar, na horizontal (computador) e na
@@ -107,7 +115,8 @@ FalaFael/
 ├── docs/                documentação
 │   ├── brainstorm.md    documento em português (principal)
 │   ├── brainstorm.en.md tradução para o inglês
-│   └── imagens/         protótipos das telas e bandeiras
+│   ├── imagens/         protótipos das telas e bandeiras
+│   └── videos/          vídeo de demonstração
 └── app/                 o aplicativo Flutter
     ├── pubspec.yaml     nome, versão e pacotes usados pelo app
     ├── lib/             código do app

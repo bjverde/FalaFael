@@ -402,6 +402,9 @@ Os desenhos estão em [`docs/imagens/`](imagens/). O conteúdo das telas (frase
 
 ## 9. Vídeo conceitual (divulgação)
 
+O [vídeo de demonstração](videos/demonstracao-conceitual.mp4), de 10 segundos, foi gerado
+por inteligência artificial, com personagens fictícios.
+
 ### 9.1 Ferramenta
 
 Dados de 30/11/2026:
