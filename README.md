@@ -88,6 +88,9 @@ As versões de `mediapipe_vision`, `camera` e `camera_desktop` estão fixas no
 O português do Brasil é o idioma principal da documentação. Cada documento tem
 uma tradução para o inglês, e as duas versões são atualizadas juntas.
 
+- [Brainstorm do projeto](docs/brainstorm.md): visão, arquitetura, plataformas,
+  roadmap, ideias de interface e pesquisa de soluções existentes.
+
 ## Licença
 
 [Apache 2.0](LICENSE).

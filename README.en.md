@@ -93,6 +93,9 @@ The versions of `mediapipe_vision`, `camera` and `camera_desktop` are pinned in
 Brazilian Portuguese is the main language of the documentation. Each document
 has an English translation, and both versions are updated together.
 
+- [Project brainstorm](docs/brainstorm.en.md): vision, architecture, platforms,
+  roadmap, interface ideas and research on existing solutions.
+
 ## License
 
 [Apache 2.0](LICENSE).
