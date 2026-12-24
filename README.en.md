@@ -18,6 +18,7 @@ the person can talk with anyone without depending on an interpreter.
 | Document | Contents |
 |---|---|
 | [Project brainstorm](docs/brainstorm.en.md) | Vision, architecture, platforms, roadmap, interface ideas and research on existing solutions |
+| [Instructions for AI agents](AGENTS.en.md) | Language, documentation, code and security rules that AI agents follow in this repository |
 
 Every new project document is added to this list. Brazilian Portuguese is the main
 language; each document has an English translation, and both versions are updated
@@ -93,6 +94,11 @@ FalaFael/
 ├── README.md            original of this document, in Portuguese
 ├── README.en.md         this document
 ├── LICENSE              project license
+├── AGENTS.md            instructions for AI agents, in Portuguese (main version)
+├── AGENTS.en.md         English translation of the instructions
+├── CLAUDE.md            makes Claude Code read AGENTS.md
+├── GEMINI.md            makes Gemini read AGENTS.md
+├── .gitattributes       line ending and binary file rules
 ├── docs/                documentation
 │   ├── brainstorm.md    document in Portuguese (main version)
 │   └── brainstorm.en.md English translation
