@@ -158,7 +158,7 @@ class _TelaCalibracaoState extends State<TelaCalibracao> {
     final fim = _calibracao.fase == FaseDaCalibracao.fim;
     return Row(
       children: [
-        for (final (i, etapa) in Calibracao.etapas.indexed) ...[
+        for (final (i, etapa) in _calibracao.etapas.indexed) ...[
           if (i > 0) const SizedBox(width: 8),
           Expanded(
             child: Container(
@@ -250,11 +250,12 @@ class _TelaCalibracaoState extends State<TelaCalibracao> {
   Widget _apresentacao() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const Expanded(
+      Expanded(
         child: SingleChildScrollView(
           child: Text(
-            'São quatro etapas: o rosto neutro e as expressões de SIM, NÃO e '
-            'TALVEZ, três vezes cada uma.\n\n'
+            'São ${_calibracao.etapas.length} etapas: o rosto neutro e depois '
+            '${_controlador.ajustes.regras.keys.map((s) => s.nome).join(', ')}, '
+            'três vezes cada expressão.\n\n'
             'Ao ouvir o som, faça a expressão e segure até o próximo som. O '
             'movimento pode ser pequeno: o importante é conseguir repetir.\n\n'
             'Só números são guardados, nunca imagens.',
@@ -412,7 +413,7 @@ class _TelaCalibracaoState extends State<TelaCalibracao> {
       Expanded(
         child: ListView(
           children: [
-            for (final sinal in Sinal.values)
+            for (final sinal in _controlador.ajustes.regras.keys)
               if (_calibracao.resultadoDe(sinal) case final r?)
                 _cartao(r, comCorrecoes: true),
             Wrap(

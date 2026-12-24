@@ -111,6 +111,8 @@ class Controlador extends ChangeNotifier {
     sessao.frasesProntas = novos.frases;
     sessao.sugerirPalavras = novos.sugerirPalavras;
     sessao.preverLetras = novos.preverLetras;
+    sessao.porGrupos = novos.porGrupos;
+    sessao.atalho = novos.atalho;
     sessao.tempos = novos
         .comTempos(ajudaPorGesto: novos.podePedirAjudaPorGesto)
         .tempos;
@@ -146,7 +148,7 @@ class Controlador extends ChangeNotifier {
       anotar(TipoDeRegistro.sinal, evento.sinal);
       sessao.sinal(evento.sinal, momento);
     }
-    for (final sinal in Sinal.values) {
+    for (final sinal in _ajustes.regras.keys) {
       final antes = sessao.estado;
       sessao.mantido(sinal, detector.mantidoPor(sinal), momento);
       if (sessao.estado != antes) {
@@ -155,7 +157,8 @@ class Controlador extends ChangeNotifier {
             TipoDeRegistro.fimDaAjuda,
           Sinal.sim => TipoDeRegistro.ativacao,
           Sinal.talvez => TipoDeRegistro.desativacao,
-          Sinal.nao => TipoDeRegistro.ajuda,
+          // O atalho mantido não muda o estado.
+          Sinal.nao || Sinal.atalho => TipoDeRegistro.ajuda,
         }, sinal);
       }
     }

@@ -304,6 +304,79 @@ void main() {
     expect(uso.sessao.frase, '');
   });
 
+  group('grupos e atalho', () {
+    test('escolhe o grupo e depois a letra', () {
+      final s = uso.sessao
+        ..preverLetras = false
+        ..porGrupos = true;
+      s.ativar(uso.agora);
+      expect(s.opcaoAtual.acao, Acao.grupo);
+      final grupo = s.opcaoAtual.rotulo;
+      uso.sinal(Sinal.sim);
+      expect(s.frase, '');
+      expect(s.opcoes.map((o) => o.rotulo), [...grupo.split(' '), 'VOLTAR']);
+      uso.escolher(grupo.split(' ')[1]);
+      expect(s.frase, grupo.split(' ')[1]);
+      expect(s.opcoes.map((o) => o.acao), contains(Acao.grupo));
+
+      // O NÃO, na primeira letra, sai do grupo sem apagar.
+      uso
+        ..escolher(grupo)
+        ..sinal(Sinal.nao);
+      expect(s.foraDasLetras, isFalse);
+      expect(s.frase, hasLength(1));
+    });
+
+    test('os grupos têm todas as letras, na mesma ordem', () {
+      for (final total in [1, 5, 6, 11, 26]) {
+        final letras = letrasPorFrequencia.substring(0, total);
+        final grupos = gruposDe(letras);
+        expect(grupos.join(), letras);
+        expect(grupos.length == 1 || grupos.last.length > 1, isTrue);
+      }
+    });
+
+    test('o atalho leva a cada destino sem mudar a frase', () {
+      final s = uso.sessao;
+      s.frasesProntas = ['ESTOU COM SEDE'];
+      s.ativar(uso.agora);
+      uso.escolher('O');
+
+      uso.sinal(Sinal.atalho);
+      expect(s.ultimoSinal, Sinal.sim);
+      for (final (destino, acao) in [
+        (DestinoDoAtalho.vogais, Acao.letra),
+        (DestinoDoAtalho.falar, Acao.falar),
+        (DestinoDoAtalho.frases, Acao.frasePronta),
+        (DestinoDoAtalho.menu, Acao.pedirAjuda),
+      ]) {
+        s.atalho = destino;
+        uso.sinal(Sinal.atalho);
+        expect(s.opcaoAtual.acao, acao, reason: destino.nome);
+        expect(s.frase, 'O');
+      }
+
+      s.atalho = DestinoDoAtalho.vogais;
+      uso.sinal(Sinal.atalho);
+      expect(
+        s.opcoes.map((o) => o.rotulo),
+        unorderedEquals(['A', 'E', 'I', 'O', 'U', 'VOLTAR']),
+      );
+      uso.escolher('I');
+      expect(s.frase, 'OI');
+      expect(s.foraDasLetras, isFalse);
+    });
+
+    test('o atalho para FALAR, sem frase, vai ao começo', () {
+      final s = uso.sessao..atalho = DestinoDoAtalho.falar;
+      s.ativar(uso.agora);
+      uso
+        ..passar(const Duration(seconds: 8))
+        ..sinal(Sinal.atalho);
+      expect(s.indice, 0);
+    });
+  });
+
   test('o menu pede ajuda, desativa e volta sem mexer na frase', () {
     uso.sessao.ativar(uso.agora);
     uso.escolher('O');

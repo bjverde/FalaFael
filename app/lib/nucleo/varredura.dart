@@ -1,9 +1,14 @@
 /// Opções percorridas pela varredura e a frase que vai sendo montada.
 library;
 
+import 'dart:math';
+
 /// O que acontece quando uma opção é escolhida.
 enum Acao {
   letra,
+
+  /// Abre um grupo de letras.
+  grupo,
   espaco,
   falar,
   apagar,
@@ -68,6 +73,31 @@ const opcoesDoMenu = [
 /// As ações entram depois das letras mais comuns: perto o bastante para não
 /// obrigar a esperar o alfabeto todo, sem atrasar a maioria das letras.
 const _letrasAntesDasAcoes = 6;
+const _gruposAntesDasAcoes = 2;
+
+const letrasPorGrupo = 5;
+
+/// Divide as letras em grupos, sem mudar a ordem. A última, que sobraria
+/// sozinha, fica no grupo anterior.
+List<String> gruposDe(String letras) {
+  final grupos = <String>[];
+  for (var i = 0; i < letras.length; i += letrasPorGrupo) {
+    grupos.add(letras.substring(i, min(i + letrasPorGrupo, letras.length)));
+  }
+  if (grupos.length > 1 && grupos.last.length == 1) {
+    final ultima = grupos.removeLast();
+    grupos.last += ultima;
+  }
+  return grupos;
+}
+
+Opcao _opcaoDaLetra(String l) => Opcao(Acao.letra, l, l.toLowerCase());
+
+/// As letras de um grupo ou só as vogais.
+List<Opcao> opcoesDoGrupo(String letras) => [
+  ...letras.split('').map(_opcaoDaLetra),
+  _voltar,
+];
 
 /// As [sugestoes] vêm primeiro, porque uma palavra certa poupa muitas letras.
 /// [ordemDasLetras] tem as 26, das mais para as menos prováveis.
@@ -76,25 +106,33 @@ List<Opcao> opcoesPara(
   List<String> sugestoes = const [],
   bool temFrasesProntas = false,
   String ordemDasLetras = letrasPorFrequencia,
+  bool porGrupos = false,
 }) {
-  final letras = [
-    for (final l in ordemDasLetras.split(''))
-      Opcao(Acao.letra, l, l.toLowerCase()),
-  ];
+  final letras = porGrupos
+      ? [
+          for (final g in gruposDe(ordemDasLetras))
+            Opcao(
+              Acao.grupo,
+              g.split('').join(' '),
+              g.toLowerCase().split('').join(', '),
+            ),
+        ]
+      : ordemDasLetras.split('').map(_opcaoDaLetra).toList();
+  final antes = porGrupos ? _gruposAntesDasAcoes : _letrasAntesDasAcoes;
   if (frase.trim().isEmpty) {
     return [
       if (temFrasesProntas) _frases,
-      ...letras.take(_letrasAntesDasAcoes),
+      ...letras.take(antes),
       _menu,
-      ...letras.skip(_letrasAntesDasAcoes),
+      ...letras.skip(antes),
     ];
   }
   return [
     for (final s in sugestoes) Opcao(Acao.palavra, s.toUpperCase(), s),
-    ...letras.take(_letrasAntesDasAcoes),
+    ...letras.take(antes),
     if (!frase.endsWith(' ')) _espaco,
     _falar,
-    ...letras.skip(_letrasAntesDasAcoes),
+    ...letras.skip(antes),
     _apagar,
     _menu,
   ];
@@ -122,10 +160,11 @@ class Varredura {
   int get indice => _indice;
   Opcao get atual => _opcoes[_indice];
 
-  void recomecar(List<Opcao> opcoes, Duration agora) {
-    _voltou = false;
+  /// Começa por [indice], que fica um passo a mais.
+  void recomecar(List<Opcao> opcoes, Duration agora, {int indice = 0}) {
+    _voltou = indice > 0;
     _opcoes = opcoes;
-    _indice = 0;
+    _indice = indice;
     _desde = agora;
   }
 

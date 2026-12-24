@@ -4,6 +4,8 @@
 /// ouvido sai por [Sessao.aoEmitir].
 library;
 
+import 'dart:math';
+
 import 'palavras.dart';
 import 'sinais.dart';
 import 'varredura.dart';
@@ -57,7 +59,19 @@ class MudarVelocidade extends Efeito {
 enum TelaPedida { ajustes, calibracao }
 
 /// O que a varredura está percorrendo.
-enum _Lista { letras, frases, menu }
+enum _Lista { letras, grupo, frases, menu }
+
+/// Para onde o atalho leva a varredura.
+enum DestinoDoAtalho {
+  desligado('Desligado'),
+  vogais('Vogais'),
+  falar('FALAR'),
+  frases('FRASES'),
+  menu('MENU');
+
+  const DestinoDoAtalho(this.nome);
+  final String nome;
+}
 
 class TemposDaSessao {
   const TemposDaSessao({
@@ -114,6 +128,13 @@ class Sessao {
   /// mesma, para quem prefere decorá-la.
   bool preverLetras = true;
 
+  /// Se primeiro se escolhe um grupo de letras e depois a letra.
+  bool porGrupos = false;
+  DestinoDoAtalho atalho = DestinoDoAtalho.desligado;
+
+  /// Letras do grupo aberto.
+  String _grupo = '';
+
   List<String> _frasesProntas = const [];
   _Lista _lista = _Lista.letras;
 
@@ -143,7 +164,7 @@ class Sessao {
   int get indice => _varredura.indice;
   Opcao get opcaoAtual => _varredura.atual;
 
-  /// Se a varredura está nas frases prontas ou no menu, e não nas letras.
+  /// Se a varredura está em um grupo, nas frases prontas ou no menu.
   bool get foraDasLetras => _lista != _Lista.letras;
 
   List<String> get frasesProntas => _frasesProntas;
@@ -178,6 +199,8 @@ class Sessao {
   /// Um sinal reconhecido, vindo do rosto, do teclado ou de um botão.
   void sinal(Sinal sinal, Duration agora) {
     if (!ativa) return;
+    // O teclado manda o atalho mesmo quando ele está desligado.
+    if (sinal == Sinal.atalho && atalho == DestinoDoAtalho.desligado) return;
     _ultimoSinal = sinal;
     _ultimoUso = agora;
     if (_estado == EstadoDaSessao.frase) {
@@ -188,6 +211,7 @@ class Sessao {
           novaFrase(agora);
         case Sinal.talvez:
           continuarFrase(agora);
+        case Sinal.atalho:
       }
       return;
     }
@@ -198,7 +222,34 @@ class Sessao {
         _voltar(agora);
       case Sinal.talvez:
         _ouvirERecomecar(agora);
+      case Sinal.atalho:
+        _saltar(agora);
     }
+  }
+
+  /// Leva a varredura ao destino do atalho. Quem escolhe continua sendo o SIM.
+  void _saltar(Duration agora) {
+    switch (atalho) {
+      case DestinoDoAtalho.desligado:
+        return;
+      case DestinoDoAtalho.vogais:
+        _lista = _Lista.grupo;
+        _grupo = _ordemDasLetras.replaceAll(RegExp('[^AEIOU]'), '');
+      case DestinoDoAtalho.falar:
+        _lista = _Lista.letras;
+      case DestinoDoAtalho.frases:
+        _lista = _frasesProntas.isEmpty ? _Lista.letras : _Lista.frases;
+      case DestinoDoAtalho.menu:
+        _lista = _Lista.menu;
+    }
+    final opcoes = _opcoes();
+    final falar = atalho == DestinoDoAtalho.falar
+        ? opcoes.indexWhere((o) => o.acao == Acao.falar)
+        : 0;
+    aoEmitir(const Tocar(Som.escolher));
+    // Sem nada escrito, não há FALAR: volta ao começo.
+    _varredura.recomecar(opcoes, agora, indice: max(0, falar));
+    _falarOpcao();
   }
 
   /// Expressões mantidas por mais tempo. Chamar a cada leitura do rosto.
@@ -324,7 +375,12 @@ class Sessao {
     _antesDaPalavra = null;
     switch (opcao.acao) {
       case Acao.letra:
+        _lista = _Lista.letras;
         _frase += opcao.rotulo;
+      case Acao.grupo:
+        _antesDaPalavra = antesDaPalavra;
+        _lista = _Lista.grupo;
+        _grupo = opcao.rotulo.replaceAll(' ', '');
       case Acao.espaco:
         _frase += ' ';
       case Acao.apagar:
@@ -382,7 +438,12 @@ class Sessao {
     _antesDaPalavra = null;
   }
 
+  String get _ordemDasLetras => preverLetras
+      ? vocabulario.letrasDepoisDe(_frase.split(' ').last)
+      : letrasPorFrequencia;
+
   List<Opcao> _opcoes() => switch (_lista) {
+    _Lista.grupo => opcoesDoGrupo(_grupo),
     _Lista.frases => opcoesDeFrases(_frasesProntas),
     _Lista.menu => opcoesDoMenu,
     _Lista.letras => opcoesPara(
@@ -391,9 +452,8 @@ class Sessao {
           ? vocabulario.sugerir(_frase.split(' ').last)
           : const [],
       temFrasesProntas: _frasesProntas.isNotEmpty,
-      ordemDasLetras: preverLetras
-          ? vocabulario.letrasDepoisDe(_frase.split(' ').last)
-          : letrasPorFrequencia,
+      ordemDasLetras: _ordemDasLetras,
+      porGrupos: porGrupos,
     ),
   };
 
