@@ -1,9 +1,12 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../casca/controlador.dart';
 import '../nucleo/ajustes.dart';
 import '../nucleo/leitura_facial.dart';
 import '../nucleo/sinais.dart';
+import '../nucleo/voz.dart';
 import 'componentes.dart';
 import 'cores.dart';
 import 'tela_calibracao.dart';
@@ -156,15 +159,7 @@ class _TelaAjustesState extends State<TelaAjustes> {
                   onChanged: (v) => _mudar(_ajustes.comTempos(falarLetras: v)),
                 ),
               ),
-              _Linha(
-                rotulo: _controlador.voz.aviso ?? 'Voz do aparelho',
-                controle: FilledButton(
-                  style: estiloDeBotao,
-                  onPressed: () =>
-                      _controlador.voz.falar('Olá! Esta é a minha voz.'),
-                  child: const Text('Testar'),
-                ),
-              ),
+              ..._voz(),
               _titulo('Frases e palavras'),
               _Linha(
                 rotulo: 'Frases prontas: ${_ajustes.frases.length}',
@@ -173,6 +168,14 @@ class _TelaAjustesState extends State<TelaAjustes> {
                   onPressed: () =>
                       _abrir(TelaFrases(controlador: _controlador)),
                   child: const Text('Editar'),
+                ),
+              ),
+              _Linha(
+                rotulo: 'Letras mais prováveis primeiro',
+                controle: Switch(
+                  value: _ajustes.preverLetras,
+                  activeTrackColor: Cores.verde,
+                  onChanged: (v) => _mudar(_ajustes.comPrevisao(v)),
                 ),
               ),
               _Linha(
@@ -209,6 +212,76 @@ class _TelaAjustesState extends State<TelaAjustes> {
         ),
       ),
     );
+  }
+
+  /// Muda a voz e fala uma amostra, para a pessoa ouvir a diferença.
+  void _mudarVoz(AjustesDaVoz nova) {
+    _mudar(_ajustes.comVoz(nova));
+    _ouvirAmostra();
+  }
+
+  void _ouvirAmostra() => _controlador.voz.falar('Olá! Esta é a minha voz.');
+
+  List<Widget> _voz() {
+    final voz = _ajustes.voz;
+    final vozes = _controlador.voz.vozes;
+    final escolhida = max(0, vozes.indexWhere((v) => v.nome == voz.nome));
+    void trocar(int passo) => _mudarVoz(
+      voz.copiar(nome: vozes[(escolhida + passo) % vozes.length].nome),
+    );
+    String rotulo(VozInstalada v) => [
+      v.nome.replaceFirst('Microsoft ', ''),
+      if (v.genero != GeneroDaVoz.desconhecido) v.genero.nome,
+      if (!v.doBrasil) v.idioma,
+    ].join(', ');
+    Widget nivel(
+      String rotulo,
+      double valor,
+      AjustesDaVoz Function(double) mudar,
+    ) => _Linha(
+      rotulo: rotulo,
+      controle: _Passos(
+        valor: '${(valor * 100).round()}%',
+        aoDiminuir: () => _mudarVoz(mudar(valor - 0.1)),
+        aoAumentar: () => _mudarVoz(mudar(valor + 0.1)),
+      ),
+    );
+    return [
+      if (vozes.isNotEmpty)
+        _Linha(
+          rotulo: 'Voz (${escolhida + 1} de ${vozes.length})',
+          controle: _Passos(
+            valor: rotulo(vozes[escolhida]),
+            largura: 210,
+            icones: const (Icons.chevron_left, Icons.chevron_right),
+            aoDiminuir: () => trocar(-1),
+            aoAumentar: () => trocar(1),
+          ),
+        ),
+      if (faltaVoz(vozes) case final falta?)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(
+            falta,
+            style: const TextStyle(color: Cores.textoSuave, fontSize: 15),
+          ),
+        ),
+      nivel('Volume da voz', voz.volume, (v) => voz.copiar(volume: v)),
+      nivel('Tom, do grave ao agudo', voz.tom, (v) => voz.copiar(tom: v)),
+      nivel(
+        'Velocidade da fala',
+        voz.velocidade,
+        (v) => voz.copiar(velocidade: v),
+      ),
+      _Linha(
+        rotulo: _controlador.voz.aviso ?? 'Amostra da voz',
+        controle: FilledButton(
+          style: estiloDeBotao,
+          onPressed: _ouvirAmostra,
+          child: const Text('Testar'),
+        ),
+      ),
+    ];
   }
 
   List<Widget> _sinal(Sinal sinal) {

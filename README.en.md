@@ -62,9 +62,10 @@ face. Measurements continue in issue
 - **Activate:** hold the SIM (yes) expression for 2 seconds. A sound plays and the
   screen turns green. To deactivate, hold the TALVEZ (maybe) one. After 2 minutes
   without use, the app goes back to sleep and keeps the sentence.
-- **Spell:** letters go by one at a time, from the most to the least common in
-  Portuguese. ESPAÇO (space) and FALAR (speak) appear among the letters. The screen
-  shows what each expression does:
+- **Spell:** letters go by one at a time, from the most to the least likely after what
+  has been written. ESPAÇO (space) and FALAR (speak) appear among the letters. The
+  settings can keep the order always the same. The screen shows what each expression
+  does:
   - **SIM** (yes) selects the option.
   - **NÃO** (no) goes back one option; right after a choice, it undoes that choice.
   - **TALVEZ** (maybe) speaks what has been written so far and starts over.
@@ -75,7 +76,8 @@ face. Measurements continue in issue
   leads to a list of sentences that are spoken without spelling. The list is edited in
   the settings.
 - **Complete words:** from two letters on, the app suggests up to two words, with
-  accents, and learns the ones the person uses most.
+  accents, and learns the ones the person uses most. The dictionary
+  has about 167,000 words and is stored inside the app, without using the internet.
 - **Speak:** the sentence is spoken aloud and shown in large letters, so the
   conversation partner can hear and read it.
 - **Ask for help:** hold NÃO for 3 seconds, even in standby, or use the emergency
@@ -86,6 +88,9 @@ face. Measurements continue in issue
 - **Calibrate:** four steps (neutral face, SIM, NÃO and TALVEZ), with the result right
   after each one. Small movements also work, and the app suggests another expression
   when it works better.
+- **Choose the voice:** the Portuguese voices installed on the device, with volume,
+  pitch and speed. Only voices that work without internet are listed. The call for help
+  is always spoken at maximum volume.
 - **Adjust:** speed, times, strength of each expression and choice of expressions.
 
 The initial expressions are raising the eyebrows (SIM), puckering the lips (NÃO) and
@@ -184,8 +189,10 @@ To build on Linux, install these libraries first:
 
 ## What to test
 
-1. Open **Ajustes > Voz > Testar** (Settings > Voice > Test). If there is no
-   Portuguese voice, the app says so; install one in the Windows speech settings.
+1. Open **Ajustes > Voz** (Settings > Voice) and change the voice, volume and pitch;
+   each change speaks a sample. If a Portuguese voice, male or female, is missing, the
+   app says so. To install one: Windows Settings > Time & language > Speech > Manage
+   voices.
 2. Open **Ajustes > Calibrar** (Calibrate) and follow the instructions. If a card
    turns red, repeat, change the expression or accept the suggested one.
 3. Open **Ajustes > Medir e testar** (Measure and test) and make each expression ten
@@ -230,7 +237,8 @@ FalaFael/
     │   ├── casca/       (shell) connection to the camera, voice, sounds and files
     │   └── tela/        (screen) interface
     ├── test/            automated tests
-    ├── assets/          face recognition model and sound cues
+    ├── assets/          face recognition model, dictionary and sound cues
+    ├── tool/            script that generates the dictionary
     ├── windows/         build files for Windows
     └── linux/           build files for Linux
 ```
@@ -251,3 +259,8 @@ The versions of `mediapipe_vision`, `camera` and `camera_desktop` are pinned in
 
 The `face_landmarker` model, included in `app/assets/mediapipe/`, is from Google and
 is also under the Apache 2.0 license, according to the MediaPipe documentation.
+
+The dictionary in `app/assets/dicionario/` is derived from the
+[Brazilian Portuguese dictionary of the Android keyboard](https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/refs/heads/main/dictionaries/),
+by the Android Open Source Project, under the Apache 2.0 license. It was converted by
+the script `app/tool/gerar_dicionario.dart`.

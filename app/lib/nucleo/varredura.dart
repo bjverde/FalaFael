@@ -70,13 +70,15 @@ const opcoesDoMenu = [
 const _letrasAntesDasAcoes = 6;
 
 /// As [sugestoes] vêm primeiro, porque uma palavra certa poupa muitas letras.
+/// [ordemDasLetras] tem as 26, das mais para as menos prováveis.
 List<Opcao> opcoesPara(
   String frase, {
   List<String> sugestoes = const [],
   bool temFrasesProntas = false,
+  String ordemDasLetras = letrasPorFrequencia,
 }) {
   final letras = [
-    for (final l in letrasPorFrequencia.split(''))
+    for (final l in ordemDasLetras.split(''))
       Opcao(Acao.letra, l, l.toLowerCase()),
   ];
   if (frase.trim().isEmpty) {

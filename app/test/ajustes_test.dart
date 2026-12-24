@@ -6,6 +6,7 @@ import 'package:falafael/nucleo/calibracao.dart';
 import 'package:falafael/nucleo/leitura_facial.dart';
 import 'package:falafael/nucleo/registro.dart';
 import 'package:falafael/nucleo/sinais.dart';
+import 'package:falafael/nucleo/voz.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'falsos.dart';
@@ -301,10 +302,43 @@ void main() {
     );
   });
 
-  test('voz prefere o português do Brasil', () {
-    Map<String, String> v(String l) => {'name': l, 'locale': l};
-    expect(escolherVoz([v('en-US'), v('pt-PT'), v('pt_BR')])!['name'], 'pt_BR');
-    expect(escolherVoz([v('en-US'), v('pt-PT')])!['name'], 'pt-PT');
-    expect(escolherVoz([v('en-US')]), isNull);
+  group('voz', () {
+    Map<String, String> v(String l, {String? genero, String? rede}) => {
+      'name': l,
+      'locale': l,
+      'gender': ?genero,
+      'network_required': ?rede,
+    };
+
+    test('prefere o português do Brasil e ignora as que usam internet', () {
+      List<String> nomes(List<Object?> lista) => [
+        for (final v in lerVozes(lista)) v.nome,
+      ];
+      expect(nomes([v('en-US'), v('pt-PT'), v('pt_BR')]), ['pt_BR', 'pt-PT']);
+      expect(nomes([v('pt-PT'), v('pt-BR', rede: '1')]), ['pt-PT']);
+      expect(nomes([v('en-US'), 3]), isEmpty);
+    });
+
+    test('avisa quando falta voz masculina ou feminina', () {
+      final maria = v('pt-BR', genero: 'female');
+      final daniel = v('pt-BR', genero: 'male');
+      expect(faltaVoz(lerVozes([maria])), contains('voz masculina em'));
+      expect(faltaVoz(lerVozes([maria, daniel])), isNull);
+      expect(faltaVoz(lerVozes([v('pt-BR')])), isNull);
+    });
+
+    test('ajustes respeitam os limites e voltam iguais', () {
+      var voz = const AjustesDaVoz(nome: 'Microsoft Daniel');
+      for (var i = 0; i < 20; i++) {
+        voz = voz.copiar(volume: voz.volume - 0.1, tom: voz.tom + 0.1);
+      }
+      expect((voz.volume, voz.tom), (0.1, 1.5));
+      final ajustes = const Ajustes().comVoz(voz).comSugestoes(false);
+      final lidos = Ajustes.deJson(
+        jsonDecode(jsonEncode(ajustes.paraJson())) as Map<String, dynamic>,
+      );
+      expect(lidos.voz.paraJson(), voz.paraJson());
+      expect(AjustesDaVoz.deJson({'volume': 0, 'tom': 'x'}).volume, 1);
+    });
   });
 }

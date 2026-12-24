@@ -1,13 +1,16 @@
-/// Sugestão de palavras a partir das primeiras letras.
+/// Sugestão de palavras e das próximas letras a partir do que já foi escrito.
 library;
 
 import 'dart:math';
 
-import 'palavras_iniciais.dart';
+import 'dicionario.dart';
+import 'varredura.dart';
 
-/// Junta as palavras iniciais às que a pessoa já usou.
+/// Junta o dicionário às palavras que a pessoa já usou.
 class Vocabulario {
-  Vocabulario([Map<String, int> usos = const {}]) : _usos = Map.of(usos);
+  Vocabulario([Map<String, int> usos = const {}, Dicionario? dicionario])
+    : _usos = Map.of(usos),
+      dicionario = dicionario ?? Dicionario.inicial;
 
   /// Com uma letra só, quase todo palpite estaria errado.
   static const letrasMinimas = 2;
@@ -15,12 +18,16 @@ class Vocabulario {
   /// Acima disso, as palavras menos usadas são esquecidas.
   static const maximoAprendido = 500;
 
-  static final _posicoes = {
-    for (var i = 0; i < palavrasIniciais.length; i++) palavrasIniciais[i]: i,
-  };
+  /// Quanto vale cada uso da pessoa, em relação a toda a língua. Com isso, uma
+  /// palavra dita algumas vezes já conta como uma das mais comuns.
+  static const _pesoDoUso = 0.001;
+
   static final _palavra = RegExp(r'^[a-zà-ÿ]{2,30}$');
 
   final Map<String, int> _usos;
+
+  /// Pode ser trocado por um maior depois que o app já abriu.
+  Dicionario dicionario;
 
   /// Quantas vezes cada palavra foi falada.
   Map<String, int> get usos => Map.unmodifiable(_usos);
@@ -28,29 +35,53 @@ class Vocabulario {
   /// Palavras que começam com [inicio], com ou sem acento. As mais usadas pela
   /// pessoa vêm antes.
   List<String> sugerir(String inicio, {int maximo = 2}) {
-    final procurado = semAcento(inicio.toLowerCase());
+    final digitado = inicio.toLowerCase();
+    final procurado = semAcento(digitado);
     if (procurado.length < letrasMinimas) return const [];
-    final achadas = [
-      for (final p in {..._usos.keys, ...palavrasIniciais})
-        if (semAcento(p).startsWith(procurado) && p != inicio.toLowerCase()) p,
-    ];
-    int posicao(String p) => _posicoes[p] ?? palavrasIniciais.length;
-    achadas.sort((a, b) {
-      final porUso = (_usos[b] ?? 0).compareTo(_usos[a] ?? 0);
-      return porUso != 0 ? porUso : posicao(a).compareTo(posicao(b));
+    final usadas = [
+      for (final p in _usos.keys)
+        if (semAcento(p).startsWith(procurado)) p,
+    ]..sort((a, b) => _usos[b]!.compareTo(_usos[a]!));
+    return {
+      ...usadas,
+      // Uma a mais, porque a própria palavra digitada pode estar na lista.
+      ...dicionario.comecamCom(procurado, maximo: maximo + 1),
+    }.where((p) => p != digitado).take(maximo).toList();
+  }
+
+  /// Todas as letras, das mais para as menos prováveis depois de [inicio], que é
+  /// o começo da palavra atual. As que nunca aparecem ficam no fim, na ordem
+  /// comum, para a pessoa ainda poder escrever nomes.
+  String letrasDepoisDe(String inicio) {
+    final trecho = semAcento(inicio.toLowerCase());
+    final pesos = {
+      for (final l in letrasPorFrequencia.toLowerCase().split(''))
+        l: dicionario.pesoDe('$trecho$l'),
+    };
+    _usos.forEach((palavra, vezes) {
+      final chave = semAcento(palavra);
+      if (chave.length <= trecho.length || !chave.startsWith(trecho)) return;
+      pesos.update(
+        chave[trecho.length],
+        (p) => p + vezes * _pesoDoUso * dicionario.pesoTotal,
+        ifAbsent: () => 0,
+      );
     });
-    return achadas.take(maximo).toList();
+    final ordem = letrasPorFrequencia.toLowerCase();
+    final letras = ordem.split('')
+      ..sort((a, b) {
+        final porPeso = pesos[b]!.compareTo(pesos[a]!);
+        return porPeso != 0
+            ? porPeso
+            : ordem.indexOf(a).compareTo(ordem.indexOf(b));
+      });
+    return letras.join().toUpperCase();
   }
 
   void aprender(String frase) {
     for (final palavra in frase.toLowerCase().split(RegExp(r'\s+'))) {
       // Sem acento e já conhecida com acento: conta para a forma certa.
-      final certa = _posicoes.containsKey(palavra)
-          ? palavra
-          : palavrasIniciais.firstWhere(
-              (p) => semAcento(p) == palavra,
-              orElse: () => palavra,
-            );
+      final certa = dicionario.formaCerta(palavra) ?? palavra;
       if (!_palavra.hasMatch(certa)) continue;
       _usos[certa] = (_usos[certa] ?? 0) + 1;
     }
@@ -63,15 +94,4 @@ class Vocabulario {
   }
 
   void esquecer() => _usos.clear();
-}
-
-String semAcento(String texto) {
-  const com = 'áàâãäéèêëíìîïóòôõöúùûüç';
-  const sem = 'aaaaaeeeeiiiiooooouuuuc';
-  final saida = StringBuffer();
-  for (final letra in texto.split('')) {
-    final i = com.indexOf(letra);
-    saida.write(i < 0 ? letra : sem[i]);
-  }
-  return saida.toString();
 }

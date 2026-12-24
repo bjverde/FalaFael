@@ -30,8 +30,11 @@ sealed class Efeito {
 }
 
 class Falar extends Efeito {
-  const Falar(this.texto);
+  const Falar(this.texto, {this.alto = false});
   final String texto;
+
+  /// No volume máximo, seja qual for o ajuste.
+  final bool alto;
 }
 
 class Tocar extends Efeito {
@@ -106,6 +109,10 @@ class Sessao {
   final Varredura _varredura;
   Vocabulario vocabulario;
   bool sugerirPalavras = true;
+
+  /// Se as letras mais prováveis vêm primeiro. Desligado, a ordem é sempre a
+  /// mesma, para quem prefere decorá-la.
+  bool preverLetras = true;
 
   List<String> _frasesProntas = const [];
   _Lista _lista = _Lista.letras;
@@ -384,6 +391,9 @@ class Sessao {
           ? vocabulario.sugerir(_frase.split(' ').last)
           : const [],
       temFrasesProntas: _frasesProntas.isNotEmpty,
+      ordemDasLetras: preverLetras
+          ? vocabulario.letrasDepoisDe(_frase.split(' ').last)
+          : letrasPorFrequencia,
     ),
   };
 
@@ -399,6 +409,6 @@ class Sessao {
   void _chamar(Duration agora) {
     _ultimoAlarme = agora;
     aoEmitir(const Tocar(Som.alarme));
-    aoEmitir(const Falar(pedidoDeAjuda));
+    aoEmitir(const Falar(pedidoDeAjuda, alto: true));
   }
 }

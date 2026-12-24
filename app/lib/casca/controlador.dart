@@ -79,6 +79,12 @@ class Controlador extends ChangeNotifier {
     sessao
       ..vocabulario = Vocabulario(await armazenamento.carregarPalavras())
       ..aoAprender = _salvarPalavras;
+    // Demora um pouco para abrir; até lá, valem as palavras iniciais.
+    unawaited(
+      armazenamento.carregarDicionario().then(
+        (d) => sessao.vocabulario.dicionario = d,
+      ),
+    );
     leitor.addListener(_aoLer);
     unawaited(leitor.iniciar());
     _timer = Timer.periodic(const Duration(milliseconds: 50), (_) => _tique());
@@ -104,10 +110,12 @@ class Controlador extends ChangeNotifier {
     _ajustes = novos;
     sessao.frasesProntas = novos.frases;
     sessao.sugerirPalavras = novos.sugerirPalavras;
+    sessao.preverLetras = novos.preverLetras;
     sessao.tempos = novos
         .comTempos(ajudaPorGesto: novos.podePedirAjudaPorGesto)
         .tempos;
     detector.regras = novos.regras;
+    voz.ajustes = novos.voz;
   }
 
   /// Entrega as leituras a outra tela até [devolverLeituras].
@@ -196,8 +204,8 @@ class Controlador extends ChangeNotifier {
 
   void _emitir(Efeito efeito) {
     switch (efeito) {
-      case Falar(:final texto):
-        unawaited(voz.falar(texto));
+      case Falar(:final texto, :final alto):
+        unawaited(voz.falar(texto, alto: alto));
       case Tocar(:final som):
         unawaited(sons.tocar(som));
       case AbrirTela(:final tela):

@@ -1,3 +1,4 @@
+import 'package:falafael/nucleo/dicionario.dart';
 import 'package:falafael/nucleo/palavras.dart';
 import 'package:falafael/nucleo/palavras_iniciais.dart';
 import 'package:falafael/nucleo/sessao.dart';
@@ -217,6 +218,45 @@ void main() {
       expect(v.usos, isEmpty);
     });
 
+    test('as letras mais prováveis vêm primeiro, e todas continuam lá', () {
+      final v = Vocabulario(
+        {},
+        Dicionario({'água': 50, 'agora': 30, 'azul': 9}),
+      );
+      expect(v.letrasDepoisDe('a'), startsWith('GZAE'));
+      expect(v.letrasDepoisDe('AG'), startsWith('UOA'));
+      expect(v.letrasDepoisDe('ág'), startsWith('UOA'));
+      expect(v.letrasDepoisDe('xx'), letrasPorFrequencia);
+      expect(v.letrasDepoisDe('a').split('').toSet(), hasLength(26));
+      for (var i = 0; i < 1000; i++) {
+        v.aprender('azedo');
+      }
+      expect(v.letrasDepoisDe('a'), startsWith('ZG'), reason: 'aprende');
+    });
+
+    test('a ordem das letras pode ficar fixa', () {
+      uso.sessao
+        ..preverLetras = false
+        ..ativar(uso.agora);
+      uso.escolher('Q');
+      expect(uso.sessao.opcoes.first.rotulo, 'A');
+      uso.sessao.desativar();
+      uso.sessao
+        ..preverLetras = true
+        ..ativar(uso.agora);
+      expect(uso.sessao.opcoes.first.rotulo, 'U');
+    });
+
+    test('o dicionário lê o texto e acha a forma com acento', () {
+      final d = Dicionario.deTexto('# nota\nesta 5\nestá 9\nruim x\n\nestou 7');
+      expect(d.tamanho, 3);
+      expect(d.formaCerta('esta'), 'esta');
+      expect(Dicionario({'está': 9}).formaCerta('esta'), 'está');
+      expect(d.formaCerta('est'), isNull);
+      expect(d.comecamCom('est', maximo: 2), ['está', 'estou']);
+      expect(d.pesoDe('est'), 21);
+    });
+
     test('a lista inicial não tem palavra repetida nem maiúscula', () {
       expect(palavrasIniciais.toSet(), hasLength(palavrasIniciais.length));
       expect(
@@ -231,7 +271,11 @@ void main() {
     uso.passar(const Duration(seconds: 8));
     uso.sinal(Sinal.talvez);
     expect(uso.sessao.indice, 0);
-    expect(uso.falas.last, 'a', reason: 'ainda não há frase');
+    expect(
+      uso.falas.last,
+      uso.sessao.opcaoAtual.pronuncia,
+      reason: 'ainda não há frase',
+    );
     uso.escolher('O');
     uso.escolher('I');
     uso.passar(const Duration(seconds: 8));

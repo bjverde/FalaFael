@@ -26,6 +26,7 @@ app/assets/mediapipe/manifest.json  !binary !diff !merge text eol=lf
 *.jpeg      binary
 *.gif       binary
 *.ico       binary
+*.gz        binary
 *.webp      binary
 *.pdf       binary
 *.zip       binary
