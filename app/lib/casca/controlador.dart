@@ -1,0 +1,180 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../nucleo/ajustes.dart';
+import '../nucleo/leitura_facial.dart';
+import '../nucleo/registro.dart';
+import '../nucleo/sessao.dart';
+import '../nucleo/sinais.dart';
+import 'armazenamento.dart';
+import 'leitor_facial.dart';
+import 'sons.dart';
+import 'voz.dart';
+
+typedef TelaQueLe = void Function(LeituraFacial leitura, Duration agora);
+
+/// Liga a câmera, a voz, os sons e o armazenamento às regras do núcleo.
+class Controlador extends ChangeNotifier {
+  Controlador({
+    required this.leitor,
+    required this.voz,
+    required this.sons,
+    required this.armazenamento,
+  });
+
+  final LeitorFacial leitor;
+  final Voz voz;
+  final Sons sons;
+  final Armazenamento armazenamento;
+
+  late final Sessao sessao = Sessao(aoEmitir: _emitir);
+  final detector = DetectorDeSinais();
+  final _relogio = Stopwatch()..start();
+  Timer? _timer;
+  Ajustes _ajustes = const Ajustes();
+  LeituraFacial? _ultimaLeitura;
+  Object? _ultimaImagem;
+
+  /// Telas de ajuste abertas. A de cima recebe as leituras e a sessão fica
+  /// parada. Assim, um teste não ativa o app por baixo.
+  final _outrasTelas = <TelaQueLe>[];
+
+  Ajustes get ajustes => _ajustes;
+  Duration get agora => _relogio.elapsed;
+
+  bool get rostoDetectado => leitor.leitura?.rostoDetectado ?? false;
+  bool get _rostoPerdido =>
+      leitor.estado == EstadoLeitor.lendo && !rostoDetectado;
+
+  /// De 0 a 1: quanto falta para a expressão atual valer.
+  double get progressoDoGesto {
+    double parte(Sinal s, Duration total) =>
+        (detector.mantidoPor(s).inMilliseconds / total.inMilliseconds).clamp(
+          0.0,
+          1.0,
+        );
+    if (sessao.estado == EstadoDaSessao.espera) {
+      return parte(Sinal.sim, _ajustes.tempos.ativar);
+    }
+    return parte(Sinal.sim, _ajustes.regras[Sinal.sim]!.permanencia);
+  }
+
+  Future<void> iniciar() async {
+    _aplicar(await armazenamento.carregar());
+    leitor.addListener(_aoLer);
+    unawaited(leitor.iniciar());
+    _timer = Timer.periodic(const Duration(milliseconds: 50), (_) => _tique());
+    await voz.preparar();
+    notifyListeners();
+  }
+
+  void mudarAjustes(Ajustes novos) {
+    _aplicar(novos);
+    unawaited(armazenamento.salvar(novos));
+    notifyListeners();
+  }
+
+  void _aplicar(Ajustes novos) {
+    _ajustes = novos;
+    sessao.tempos = novos.tempos;
+    detector.regras = novos.regras;
+  }
+
+  /// Entrega as leituras a outra tela até [devolverLeituras].
+  void emprestarLeituras(TelaQueLe tela) {
+    sessao.desativar();
+    _outrasTelas.add(tela);
+  }
+
+  void devolverLeituras(TelaQueLe tela) => _outrasTelas.remove(tela);
+
+  void _aoLer() {
+    final leitura = leitor.leitura;
+    if (leitura != null && !identical(leitura, _ultimaLeitura)) {
+      if (_outrasTelas.isNotEmpty) {
+        _outrasTelas.last(leitura, agora);
+      } else {
+        _interpretar(leitura);
+      }
+    }
+    _ultimaLeitura = leitura;
+    notifyListeners();
+  }
+
+  void _interpretar(LeituraFacial leitura) {
+    final momento = agora;
+    final evento = detector.processar(leitura, momento);
+    if (evento != null && sessao.ativa) {
+      anotar(TipoDeRegistro.sinal, evento.sinal);
+      sessao.sinal(evento.sinal, momento);
+    }
+    for (final sinal in Sinal.values) {
+      final antes = sessao.ativa;
+      sessao.mantido(sinal, detector.mantidoPor(sinal), momento);
+      if (sessao.ativa != antes) {
+        anotar(
+          antes ? TipoDeRegistro.desativacao : TipoDeRegistro.ativacao,
+          sinal,
+        );
+      }
+    }
+  }
+
+  Anotacao anotar(TipoDeRegistro tipo, Sinal sinal, {bool emTeste = false}) {
+    final anotacao = Anotacao(
+      momento: DateTime.now(),
+      tipo: tipo,
+      sinal: sinal,
+      regra: _ajustes.regras[sinal]!,
+      valor: detector.valor(sinal),
+      emTeste: emTeste,
+    );
+    unawaited(armazenamento.anotar(anotacao));
+    return anotacao;
+  }
+
+  void _tique() {
+    sessao.tique(agora, rostoPerdido: _rostoPerdido);
+    _avisarSeMudou();
+  }
+
+  /// Sinal vindo do teclado. Em espera, o SIM ativa direto.
+  void sinalDoTeclado(Sinal sinal) {
+    if (sessao.estado == EstadoDaSessao.espera) {
+      if (sinal == Sinal.sim) sessao.ativar(agora);
+    } else {
+      sessao.sinal(sinal, agora);
+    }
+    notifyListeners();
+  }
+
+  /// Executa uma ação de botão da sessão e atualiza a tela.
+  void agir(void Function(Sessao sessao, Duration agora) acao) {
+    acao(sessao, agora);
+    notifyListeners();
+  }
+
+  void _avisarSeMudou() {
+    final imagem = (sessao.estado, sessao.indice, sessao.frase);
+    if (imagem == _ultimaImagem) return;
+    _ultimaImagem = imagem;
+    notifyListeners();
+  }
+
+  void _emitir(Efeito efeito) {
+    switch (efeito) {
+      case Falar(:final texto):
+        unawaited(voz.falar(texto));
+      case Tocar(:final som):
+        unawaited(sons.tocar(som));
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    leitor.removeListener(_aoLer);
+    super.dispose();
+  }
+}

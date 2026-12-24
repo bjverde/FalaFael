@@ -1,0 +1,299 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../casca/controlador.dart';
+import '../nucleo/ajustes.dart';
+import '../nucleo/leitura_facial.dart';
+import '../nucleo/sinais.dart';
+import 'componentes.dart';
+import 'cores.dart';
+import 'tela_calibracao.dart';
+import 'tela_painel.dart';
+
+/// Ajustes de tempo e de sinais. Tudo é guardado no aparelho na hora.
+class TelaAjustes extends StatefulWidget {
+  const TelaAjustes({super.key, required this.controlador});
+
+  final Controlador controlador;
+
+  @override
+  State<TelaAjustes> createState() => _TelaAjustesState();
+}
+
+class _TelaAjustesState extends State<TelaAjustes> {
+  Controlador get _controlador => widget.controlador;
+  Ajustes get _ajustes => _controlador.ajustes;
+
+  @override
+  void initState() {
+    super.initState();
+    _controlador.emprestarLeituras(_ignorar);
+  }
+
+  @override
+  void dispose() {
+    _controlador.devolverLeituras(_ignorar);
+    super.dispose();
+  }
+
+  void _ignorar(LeituraFacial leitura, Duration agora) {}
+
+  void _mudar(Ajustes novos) =>
+      setState(() => _controlador.mudarAjustes(novos));
+
+  Future<void> _abrir(Widget tela) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => tela),
+    );
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tempos = _ajustes.tempos;
+    return Scaffold(
+      backgroundColor: Cores.fundo,
+      appBar: AppBar(
+        backgroundColor: Cores.painel,
+        foregroundColor: Cores.texto,
+        toolbarHeight: 72,
+        title: const Text('Ajustes'),
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 800),
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              SizedBox(
+                height: 96,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: BotaoGrande(
+                        icone: Icons.face,
+                        rotulo: 'Calibrar',
+                        fundo: Cores.verde,
+                        texto: Cores.fundo,
+                        aoTocar: () =>
+                            _abrir(TelaCalibracao(controlador: _controlador)),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: BotaoGrande(
+                        icone: Icons.bar_chart,
+                        rotulo: 'Medir e testar',
+                        aoTocar: () =>
+                            _abrir(TelaPainel(controlador: _controlador)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              _titulo('Tempos'),
+              _tempo(
+                'Tempo em cada letra',
+                tempos.passo,
+                const Duration(milliseconds: 250),
+                Ajustes.limitesDoPasso,
+                (d) => _ajustes.comTempos(passo: d),
+              ),
+              _tempo(
+                'Segurar para ativar ou desativar',
+                tempos.ativar,
+                const Duration(milliseconds: 500),
+                Ajustes.limitesDeAtivar,
+                (d) => _ajustes.comTempos(ativar: d),
+              ),
+              _tempo(
+                'Dormir sem uso depois de',
+                tempos.dormir,
+                const Duration(seconds: 30),
+                Ajustes.limitesDeDormir,
+                (d) => _ajustes.comTempos(dormir: d),
+              ),
+              _titulo('Voz'),
+              _Linha(
+                rotulo: 'Falar cada letra da varredura',
+                controle: Switch(
+                  value: tempos.falarLetras,
+                  activeTrackColor: Cores.verde,
+                  onChanged: (v) => _mudar(_ajustes.comTempos(falarLetras: v)),
+                ),
+              ),
+              _Linha(
+                rotulo: _controlador.voz.aviso ?? 'Voz do aparelho',
+                controle: FilledButton(
+                  style: estiloDeBotao,
+                  onPressed: () =>
+                      _controlador.voz.falar('Olá! Esta é a minha voz.'),
+                  child: const Text('Testar'),
+                ),
+              ),
+              for (final sinal in Sinal.values) ..._sinal(sinal),
+              const SizedBox(height: 24),
+              Align(
+                child: TextButton(
+                  style: TextButton.styleFrom(foregroundColor: Cores.vermelho),
+                  onPressed: () => _mudar(const Ajustes()),
+                  child: const Text('Voltar tudo ao valor inicial'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _sinal(Sinal sinal) {
+    final regra = _ajustes.regras[sinal]!;
+    return [
+      _titulo('Sinal ${sinal.nome}'),
+      _Linha(
+        rotulo: 'Expressão',
+        controle: _Passos(
+          valor: regra.expressao.descricao,
+          largura: 210,
+          icones: const (Icons.chevron_left, Icons.chevron_right),
+          aoDiminuir: () =>
+              _mudar(_ajustes.comProximaExpressao(sinal, voltar: true)),
+          aoAumentar: () => _mudar(_ajustes.comProximaExpressao(sinal)),
+        ),
+      ),
+      _Linha(
+        rotulo: 'Força necessária (0 a 100)',
+        controle: _Passos(
+          valor: (regra.limiar * 100).round().toString(),
+          aoDiminuir: () =>
+              _mudar(_ajustes.comLimiar(sinal, regra.limiar - 0.05)),
+          aoAumentar: () =>
+              _mudar(_ajustes.comLimiar(sinal, regra.limiar + 0.05)),
+        ),
+      ),
+      _tempo(
+        'Tempo mantendo a expressão',
+        regra.permanencia,
+        const Duration(milliseconds: 100),
+        Ajustes.limitesDaPermanencia,
+        (d) => _ajustes.comRegra(sinal, regra.copiar(permanencia: d)),
+      ),
+    ];
+  }
+
+  Widget _tempo(
+    String rotulo,
+    Duration valor,
+    Duration passo,
+    (Duration, Duration) limites,
+    Ajustes Function(Duration) aplicar,
+  ) {
+    void ir(Duration novo) {
+      if (novo >= limites.$1 && novo <= limites.$2) _mudar(aplicar(novo));
+    }
+
+    final segundos = (valor.inMilliseconds / 1000)
+        .toStringAsFixed(2)
+        .replaceFirst(RegExp(r'\.?0+$'), '')
+        .replaceAll('.', ',');
+    return _Linha(
+      rotulo: rotulo,
+      controle: _Passos(
+        valor: '$segundos s',
+        aoDiminuir: () => ir(valor - passo),
+        aoAumentar: () => ir(valor + passo),
+      ),
+    );
+  }
+
+  Widget _titulo(String texto) => Padding(
+    padding: const EdgeInsets.only(top: 24, bottom: 8),
+    child: Text(
+      texto,
+      style: const TextStyle(
+        color: Cores.verde,
+        fontSize: 20,
+        fontWeight: FontWeight.bold,
+      ),
+    ),
+  );
+}
+
+class _Linha extends StatelessWidget {
+  const _Linha({required this.rotulo, required this.controle});
+
+  final String rotulo;
+  final Widget controle;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.only(bottom: 8),
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: Cores.painel,
+      borderRadius: BorderRadius.circular(16),
+    ),
+    // Em tela estreita, o controle desce para a linha de baixo.
+    child: Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 12,
+      runSpacing: 8,
+      children: [
+        Text(rotulo, style: const TextStyle(color: Cores.texto, fontSize: 17)),
+        controle,
+      ],
+    ),
+  );
+}
+
+class _Passos extends StatelessWidget {
+  const _Passos({
+    required this.valor,
+    required this.aoDiminuir,
+    required this.aoAumentar,
+    this.largura = 84,
+    this.icones = const (Icons.remove, Icons.add),
+  });
+
+  final String valor;
+  final VoidCallback aoDiminuir;
+  final VoidCallback aoAumentar;
+  final double largura;
+  final (IconData, IconData) icones;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget botao(IconData icone, VoidCallback acao, String dica) =>
+        IconButton.filled(
+          tooltip: dica,
+          style: IconButton.styleFrom(
+            backgroundColor: Cores.fundo,
+            foregroundColor: Cores.texto,
+            minimumSize: const Size(52, 52),
+          ),
+          onPressed: acao,
+          icon: Icon(icone),
+        );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        botao(icones.$1, aoDiminuir, 'Anterior'),
+        SizedBox(
+          width: largura,
+          child: Text(
+            valor,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Cores.texto,
+              fontSize: 17,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+        botao(icones.$2, aoAumentar, 'Próximo'),
+      ],
+    );
+  }
+}
