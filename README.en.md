@@ -69,6 +69,12 @@ face. Measurements continue in issue
   - **SIM** (yes) selects the option.
   - **NÃO** (no) goes back one option; right after a choice, it undoes that choice.
   - **TALVEZ** (maybe) speaks what has been written so far and starts over.
+- **Choose by groups:** the settings let the person choose a group of five letters
+  first and then the letter. It pays off when the order is always the same. With the
+  most likely letters first, going one by one is usually faster.
+- **Use a shortcut:** an optional fourth signal leads straight to the vowels, FALAR
+  (speak), FRASES (sentences) or the MENU. It is off by default; when turned on, it
+  starts as a smile.
 - **Open the menu:** the MENU option, among the letters, leads to asking for help,
   changing the speed, calibrating, opening the settings and deactivating, all with
   the face alone.
@@ -85,8 +91,8 @@ face. Measurements continue in issue
   can be turned off in the settings, for example for people who drink through a straw
   in front of the camera. It does not work if NÃO is closing the eyes, because falling
   asleep would call someone.
-- **Calibrate:** four steps (neutral face, SIM, NÃO and TALVEZ), with the result right
-  after each one. Small movements also work, and the app suggests another expression
+- **Calibrate:** four steps (neutral face, SIM, NÃO and TALVEZ), or five with the
+  shortcut turned on, with the result right after each one. Small movements also work, and the app suggests another expression
   when it works better.
 - **Choose the voice:** the Portuguese voices installed on the device, with volume,
   pitch and speed. Only voices that work without internet are listed. The call for help
@@ -116,6 +122,7 @@ Useful for trying the app without a camera.
 | Space or Enter | Activates the app; after that, counts as SIM (yes) |
 | N or Backspace | NÃO (no): goes back one option or undoes |
 | T | TALVEZ (maybe): hears the sentence and starts over |
+| A | Shortcut (ATALHO), when it is turned on in the settings |
 | Esc | Deactivates the app or stops the alarm |
 
 ## Privacy

@@ -57,10 +57,11 @@ class ResultadoDoSinal {
 class Calibracao {
   Calibracao(Map<Sinal, RegraDeSinal> regras)
     : _anteriores = Map.of(regras),
-      _regras = Map.of(regras);
+      _regras = Map.of(regras),
+      etapas = [null, ...regras.keys];
 
   /// `null` é o rosto neutro.
-  static const List<Sinal?> etapas = [null, ...Sinal.values];
+  final List<Sinal?> etapas;
   static const repeticoes = 3;
   static const tempoDePreparo = Duration(seconds: 3);
   static const tempoDeGravacao = Duration(seconds: 3);
@@ -197,14 +198,20 @@ class Calibracao {
 
   /// Expressões que nenhum outro sinal usa, nem voltaria a usar se a calibração
   /// dele não desse certo.
-  Set<Expressao> _livresPara(Sinal sinal) =>
-      Expressao.values.toSet()..removeAll([
-        for (final outro in Sinal.values)
-          if (outro != sinal) ...[
-            _regras[outro]!.expressao,
-            _anteriores[outro]!.expressao,
-          ],
-      ]);
+  /// Com quatro sinais, pode não sobrar outra: a do próprio sinal vale sempre.
+  Set<Expressao> _livresPara(Sinal sinal) {
+    final dosOutros = {
+      for (final outro in _regras.keys)
+        if (outro != sinal) ...[
+          _regras[outro]!.expressao,
+          _anteriores[outro]!.expressao,
+        ],
+    };
+    return {
+      _regras[sinal]!.expressao,
+      ...Expressao.values.toSet().difference(dosOutros),
+    };
+  }
 
   /// Os ajustes com as regras calibradas. Um sinal que não deu certo mantém a
   /// regra que já tinha.
@@ -217,7 +224,7 @@ class Calibracao {
 
   void _calcular() {
     if (!concluida(null)) return;
-    final prontos = Sinal.values.where(concluida).toList();
+    final prontos = _regras.keys.where(concluida).toList();
     final novas = {
       for (final s in prontos) s: _regraPara(s, _regras[s]!.expressao),
     };

@@ -58,6 +58,7 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
       LogicalKeyboardKey.space || LogicalKeyboardKey.enter => Sinal.sim,
       LogicalKeyboardKey.backspace || LogicalKeyboardKey.keyN => Sinal.nao,
       LogicalKeyboardKey.keyT => Sinal.talvez,
+      LogicalKeyboardKey.keyA => Sinal.atalho,
       _ => null,
     };
     if (sinal == null) return KeyEventResult.ignored;
@@ -248,7 +249,7 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
         flex: 5,
         child: Column(
           children: [
-            Expanded(flex: 5, child: _varredura(visiveis: 7)),
+            Expanded(flex: 5, child: _varredura(visiveis: 7, emPe: false)),
             const SizedBox(height: _espaco),
             Expanded(flex: 2, child: _fraseEmMontagem()),
           ],
@@ -297,7 +298,7 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
         ),
       ),
       const SizedBox(height: _espaco),
-      Expanded(child: _varredura(visiveis: 6)),
+      Expanded(child: _varredura(visiveis: 6, emPe: true)),
       const SizedBox(height: _espaco),
       SizedBox(height: 110, child: _fraseEmMontagem()),
       const SizedBox(height: _espaco),
@@ -319,11 +320,16 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
   String get _ultimoSinal =>
       'Último sinal: ${_sessao.ultimoSinal?.nome ?? 'nenhum'}';
 
-  Widget _varredura({required int visiveis}) {
+  Widget _varredura({required int visiveis, required bool emPe}) {
     final opcoes = _sessao.opcoes;
     final atual = _sessao.opcaoAtual;
     // Frases não caberiam em casas estreitas.
-    visiveis = min(_sessao.foraDasLetras ? 3 : visiveis, opcoes.length);
+    visiveis = min(
+      _sessao.foraDasLetras && atual.acao != Acao.letra || _sessao.porGrupos
+          ? 3
+          : visiveis,
+      opcoes.length,
+    );
     // A atual fica em segundo lugar, com uma antes e as próximas depois.
     final inicio = max(0, min(_sessao.indice - 1, opcoes.length - visiveis));
     return _Painel(
@@ -367,14 +373,14 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
             ],
           ),
           const SizedBox(height: 8),
-          _oQueFazer(),
+          _oQueFazer(emPe),
         ],
       ),
     );
   }
 
   /// O que cada expressão faz agora.
-  Widget _oQueFazer() {
+  Widget _oQueFazer(bool emPe) {
     final ouvir = !_sessao.foraDasLetras && _sessao.frase.trim().isNotEmpty;
     final acaoDoNao = !_sessao.naoDesfaz
         ? 'voltar'
@@ -402,16 +408,25 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
         ],
       ),
     );
-    return Row(
+    Widget linha(List<Widget> sinais) => Row(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        sinal(Sinal.sim, 'escolher'),
-        const SizedBox(width: 8),
-        sinal(Sinal.nao, acaoDoNao),
-        const SizedBox(width: 8),
-        sinal(Sinal.talvez, ouvir ? 'ouvir' : 'recomeçar'),
-      ],
+      spacing: 8,
+      children: sinais,
     );
+    final sinais = [
+      sinal(Sinal.sim, 'escolher'),
+      sinal(Sinal.nao, acaoDoNao),
+      sinal(Sinal.talvez, ouvir ? 'ouvir' : 'recomeçar'),
+      if (_sessao.atalho != DestinoDoAtalho.desligado)
+        sinal(Sinal.atalho, _sessao.atalho.nome.toLowerCase()),
+    ];
+    // Em pé, quatro na mesma linha ficariam pequenos demais para ler.
+    return emPe && sinais.length > 3
+        ? Column(
+            spacing: 4,
+            children: [linha(sinais.sublist(0, 2)), linha(sinais.sublist(2))],
+          )
+        : linha(sinais);
   }
 
   Widget _casa(Opcao opcao, bool atual) => Container(

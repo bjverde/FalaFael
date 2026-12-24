@@ -110,6 +110,21 @@ void main() {
       await fechar(tester);
     });
 
+    testWidgets('grupos e atalho cabem na tela $nome', (tester) async {
+      c.armazenamento.guardados = const Ajustes()
+          .comGrupos(true)
+          .comAtalho(DestinoDoAtalho.vogais);
+      await abrir(tester, tamanho: tamanho);
+      await tester.tap(find.text('Ativar'));
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
+      await tester.pump();
+      expect(find.text('Último sinal: ATALHO'), findsOneWidget);
+      expect(find.text('ATALHO: vogais'), findsOneWidget);
+      expect(c.controlador.sessao.opcoes, hasLength(6));
+      await fechar(tester);
+    });
+
     testWidgets('ajustes, medição e calibração cabem na tela $nome', (
       tester,
     ) async {

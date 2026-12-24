@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../casca/controlador.dart';
 import '../nucleo/ajustes.dart';
 import '../nucleo/leitura_facial.dart';
+import '../nucleo/sessao.dart';
 import '../nucleo/sinais.dart';
 import '../nucleo/voz.dart';
 import 'componentes.dart';
@@ -179,6 +180,24 @@ class _TelaAjustesState extends State<TelaAjustes> {
                 ),
               ),
               _Linha(
+                rotulo: 'Escolher o grupo e depois a letra',
+                controle: Switch(
+                  value: _ajustes.porGrupos,
+                  activeTrackColor: Cores.verde,
+                  onChanged: (v) => _mudar(_ajustes.comGrupos(v)),
+                ),
+              ),
+              _Linha(
+                rotulo: 'Atalho, um quarto sinal',
+                controle: _Passos(
+                  valor: _ajustes.atalho.nome,
+                  largura: 120,
+                  icones: const (Icons.chevron_left, Icons.chevron_right),
+                  aoDiminuir: () => _mudarAtalho(-1),
+                  aoAumentar: () => _mudarAtalho(1),
+                ),
+              ),
+              _Linha(
                 rotulo: 'Sugerir palavras',
                 controle: Switch(
                   value: _ajustes.sugerirPalavras,
@@ -196,7 +215,7 @@ class _TelaAjustesState extends State<TelaAjustes> {
                   child: const Text('Esquecer'),
                 ),
               ),
-              for (final sinal in Sinal.values) ..._sinal(sinal),
+              for (final sinal in _ajustes.regras.keys) ..._sinal(sinal),
               const SizedBox(height: 24),
               Align(
                 child: TextButton(
@@ -212,6 +231,12 @@ class _TelaAjustesState extends State<TelaAjustes> {
         ),
       ),
     );
+  }
+
+  void _mudarAtalho(int passo) {
+    const todos = DestinoDoAtalho.values;
+    final novo = todos[(_ajustes.atalho.index + passo) % todos.length];
+    _mudar(_ajustes.comAtalho(novo));
   }
 
   /// Muda a voz e fala uma amostra, para a pessoa ouvir a diferença.

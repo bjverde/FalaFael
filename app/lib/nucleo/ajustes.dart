@@ -24,6 +24,8 @@ class Ajustes {
     this.frases = frasesIniciais,
     this.sugerirPalavras = true,
     this.preverLetras = true,
+    this.porGrupos = false,
+    this.atalho = DestinoDoAtalho.desligado,
     this.voz = const AjustesDaVoz(),
   });
 
@@ -33,7 +35,7 @@ class Ajustes {
     const inicial = TemposDaSessao();
     final regrasLidas = json['regras'];
     final regras = <Sinal, RegraDeSinal>{};
-    for (final sinal in Sinal.values) {
+    for (final sinal in regrasIniciais.keys) {
       final lida = regrasLidas is Map ? regrasLidas[sinal.name] : null;
       regras[sinal] = _regraDeJson(lida, regrasIniciais[sinal]!);
     }
@@ -43,6 +45,13 @@ class Ajustes {
         regras[Sinal.sim]!.expressao != Expressao.fazerBico &&
         regras[Sinal.talvez]!.expressao != Expressao.fazerBico) {
       regras[Sinal.nao] = regrasIniciais[Sinal.nao]!;
+    }
+    final atalho =
+        DestinoDoAtalho.values.asNameMap()[json['atalho']] ??
+        DestinoDoAtalho.desligado;
+    if (atalho != DestinoDoAtalho.desligado) {
+      final lida = regrasLidas is Map ? regrasLidas[Sinal.atalho.name] : null;
+      regras[Sinal.atalho] = _regraDeJson(lida, _atalhoLivre(regras));
     }
     final frases = json['frases'];
     final expressoes = {for (final r in regras.values) r.expressao};
@@ -59,9 +68,7 @@ class Ajustes {
             : inicial.ajudaPorGesto,
       ),
       // Dois sinais com a mesma expressão não teriam como ser separados.
-      regras: expressoes.length == Sinal.values.length
-          ? regras
-          : regrasIniciais,
+      regras: expressoes.length == regras.length ? regras : regrasIniciais,
       frases: frases is List
           ? limparFrases(frases.whereType<String>())
           : frasesIniciais,
@@ -69,6 +76,10 @@ class Ajustes {
           json['sugerirPalavras'] is! bool || json['sugerirPalavras'] as bool,
       preverLetras:
           json['preverLetras'] is! bool || json['preverLetras'] as bool,
+      porGrupos: json['porGrupos'] == true,
+      atalho: expressoes.length == regras.length
+          ? atalho
+          : DestinoDoAtalho.desligado,
       voz: AjustesDaVoz.deJson(json['voz']),
     );
   }
@@ -95,6 +106,12 @@ class Ajustes {
   final List<String> frases;
   final bool sugerirPalavras;
   final bool preverLetras;
+
+  /// Se primeiro se escolhe um grupo de letras e depois a letra.
+  final bool porGrupos;
+
+  /// Para onde vai o quarto sinal. A regra dele só existe quando está ligado.
+  final DestinoDoAtalho atalho;
   final AjustesDaVoz voz;
 
   static const maximoDeFrases = 30;
@@ -118,6 +135,8 @@ class Ajustes {
     frases: limparFrases(novas),
     sugerirPalavras: sugerirPalavras,
     preverLetras: preverLetras,
+    porGrupos: porGrupos,
+    atalho: atalho,
     voz: voz,
   );
 
@@ -127,6 +146,8 @@ class Ajustes {
     frases: frases,
     sugerirPalavras: ligadas,
     preverLetras: preverLetras,
+    porGrupos: porGrupos,
+    atalho: atalho,
     voz: voz,
   );
 
@@ -136,8 +157,47 @@ class Ajustes {
     frases: frases,
     sugerirPalavras: sugerirPalavras,
     preverLetras: ligada,
+    porGrupos: porGrupos,
+    atalho: atalho,
     voz: voz,
   );
+
+  Ajustes comGrupos(bool ligados) => Ajustes(
+    tempos: tempos,
+    regras: regras,
+    frases: frases,
+    sugerirPalavras: sugerirPalavras,
+    preverLetras: preverLetras,
+    porGrupos: ligados,
+    atalho: atalho,
+    voz: voz,
+  );
+
+  Ajustes comAtalho(DestinoDoAtalho novo) => Ajustes(
+    tempos: tempos,
+    regras: {
+      for (final s in regrasIniciais.keys) s: regras[s]!,
+      if (novo != DestinoDoAtalho.desligado)
+        Sinal.atalho: regras[Sinal.atalho] ?? _atalhoLivre(regras),
+    },
+    frases: frases,
+    sugerirPalavras: sugerirPalavras,
+    preverLetras: preverLetras,
+    porGrupos: porGrupos,
+    atalho: novo,
+    voz: voz,
+  );
+
+  /// A regra inicial do atalho, com uma expressão que os outros não usam.
+  static RegraDeSinal _atalhoLivre(Map<Sinal, RegraDeSinal> regras) {
+    final emUso = {for (final r in regras.values) r.expressao};
+    return regraDoAtalho.copiar(
+      expressao: [
+        regraDoAtalho.expressao,
+        ...Expressao.values,
+      ].firstWhere((e) => !emUso.contains(e)),
+    );
+  }
 
   Ajustes comVoz(AjustesDaVoz nova) => Ajustes(
     tempos: tempos,
@@ -145,6 +205,8 @@ class Ajustes {
     frases: frases,
     sugerirPalavras: sugerirPalavras,
     preverLetras: preverLetras,
+    porGrupos: porGrupos,
+    atalho: atalho,
     voz: nova,
   );
 
@@ -159,6 +221,8 @@ class Ajustes {
     frases: frases,
     sugerirPalavras: sugerirPalavras,
     preverLetras: preverLetras,
+    porGrupos: porGrupos,
+    atalho: atalho,
     voz: voz,
     tempos: TemposDaSessao(
       passo: passo ?? tempos.passo,
@@ -190,6 +254,8 @@ class Ajustes {
     frases: frases,
     sugerirPalavras: sugerirPalavras,
     preverLetras: preverLetras,
+    porGrupos: porGrupos,
+    atalho: atalho,
     voz: voz,
   );
 
@@ -235,6 +301,8 @@ class Ajustes {
     'frases': frases,
     'sugerirPalavras': sugerirPalavras,
     'preverLetras': preverLetras,
+    'porGrupos': porGrupos,
+    'atalho': atalho.name,
     'voz': voz.paraJson(),
     'regras': {
       for (final MapEntry(:key, :value) in regras.entries)

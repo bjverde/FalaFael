@@ -63,6 +63,11 @@ continuam na issue [#16](https://github.com/bjverde/FalaFael/issues/16).
   - **SIM** escolhe a opção.
   - **NÃO** volta uma opção; logo depois de uma escolha, desfaz a escolha.
   - **TALVEZ** fala o que já foi escrito e recomeça do início.
+- **Escolher por grupos:** nos ajustes, dá para escolher primeiro um grupo de cinco
+  letras e depois a letra. Compensa com a ordem sempre igual. Com as letras mais
+  prováveis primeiro, passar uma a uma costuma ser mais rápido.
+- **Usar um atalho:** um quarto sinal, opcional, leva direto às vogais, a FALAR, às
+  FRASES ou ao MENU. Vem desligado; ligado, começa com o sorriso.
 - **Abrir o menu:** a opção MENU, no meio das letras, leva a pedir ajuda, mudar a
   velocidade, calibrar, abrir os ajustes e desativar, tudo só com o rosto.
 - **Usar frases prontas:** antes da primeira letra, a opção FRASES leva a uma lista
@@ -77,8 +82,8 @@ continuam na issue [#16](https://github.com/bjverde/FalaFael/issues/16).
   O gesto pode ser desligado nos ajustes, por exemplo para quem bebe de canudo diante
   da câmera. Ele não funciona se o NÃO for fechar os olhos, porque dormir chamaria
   alguém.
-- **Calibrar:** quatro etapas (rosto neutro, SIM, NÃO e TALVEZ), com o resultado logo
-  depois de cada uma. Movimentos pequenos também servem, e o app sugere outra
+- **Calibrar:** quatro etapas (rosto neutro, SIM, NÃO e TALVEZ), ou cinco com o
+  atalho ligado, com o resultado logo depois de cada uma. Movimentos pequenos também servem, e o app sugere outra
   expressão quando ela funciona melhor.
 - **Escolher a voz:** as vozes em português instaladas no aparelho, com volume, tom e
   velocidade. Só entram vozes que funcionam sem internet. O pedido de ajuda é sempre
@@ -108,6 +113,7 @@ Serve para experimentar sem câmera.
 | Espaço ou Enter | Ativa o app; depois, vale como SIM |
 | N ou Backspace | NÃO: volta uma opção ou desfaz |
 | T | TALVEZ: ouve a frase e recomeça |
+| A | Atalho, quando está ligado nos ajustes |
 | Esc | Desativa o app ou para o alarme |
 
 ## Privacidade

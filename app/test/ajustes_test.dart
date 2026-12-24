@@ -1,3 +1,5 @@
+import 'package:falafael/nucleo/sessao.dart';
+
 import 'dart:convert';
 
 import 'package:falafael/casca/voz.dart';
@@ -110,9 +112,45 @@ void main() {
         expect(r.soltura, lessThan(r.limiar));
       }
     });
+
+    test('o atalho ganha uma expressão livre e volta depois de guardado', () {
+      final ajustes = const Ajustes()
+          .comRegra(
+            Sinal.sim,
+            regrasIniciais[Sinal.sim]!.copiar(expressao: Expressao.sorrir),
+          )
+          .comGrupos(true)
+          .comAtalho(DestinoDoAtalho.vogais);
+      expect(
+        ajustes.regras.values.map((r) => r.expressao).toSet(),
+        hasLength(4),
+      );
+      final lidos = Ajustes.deJson(
+        jsonDecode(jsonEncode(ajustes.paraJson())) as Map<String, dynamic>,
+      );
+      expect(lidos.paraJson(), ajustes.paraJson());
+      expect(lidos.porGrupos, isTrue);
+      expect(lidos.atalho, DestinoDoAtalho.vogais);
+      expect(
+        lidos.comAtalho(DestinoDoAtalho.desligado).regras.keys,
+        regrasIniciais.keys,
+      );
+    });
   });
 
   group('calibração', () {
+    test('com o atalho, são cinco etapas e a troca de expressão termina', () {
+      final ajustes = const Ajustes().comAtalho(DestinoDoAtalho.menu);
+      final calibracao = Calibracao(ajustes.regras);
+      expect(calibracao.etapas, [null, ...Sinal.values]);
+      for (var i = 0; i < 12; i++) {
+        final sinal = Sinal.values[i % 4];
+        calibracao.trocarExpressao(sinal);
+        final emUso = calibracao.aplicarEm(ajustes).regras.values;
+        expect(emUso.map((r) => r.expressao).toSet(), hasLength(4));
+      }
+    });
+
     test('o limiar fica entre o repouso e a expressão da pessoa', () {
       final calibracao = _calibrar(
         (sinal, ms) => rosto(
@@ -123,7 +161,7 @@ void main() {
         ),
       );
       final ajustes = calibracao.aplicarEm(const Ajustes());
-      for (final sinal in Sinal.values) {
+      for (final sinal in regrasIniciais.keys) {
         final r = calibracao.resultadoDe(sinal)!;
         expect(r.bom, isTrue, reason: sinal.nome);
         expect(r.movimentoFino, isFalse);
@@ -215,12 +253,12 @@ void main() {
         calibracao.trocarExpressao(sinal);
         _continuar(calibracao, (_, _) => rosto(testa: 0.1));
         final usadas = {
-          for (final s in Sinal.values)
+          for (final s in regrasIniciais.keys)
             calibracao.resultadoDe(s)!.expressaoUsada,
         };
         expect(usadas, hasLength(3));
         // Se este não der certo, ele volta à expressão que tinha.
-        for (final outro in Sinal.values) {
+        for (final outro in regrasIniciais.keys) {
           if (outro == sinal) continue;
           expect(
             calibracao.resultadoDe(sinal)!.expressaoUsada,
@@ -255,7 +293,7 @@ void main() {
       calibracao.refazer(Sinal.nao);
       expect(calibracao.sinal, Sinal.nao);
       _continuar(calibracao, fazer);
-      for (final s in Sinal.values) {
+      for (final s in regrasIniciais.keys) {
         expect(calibracao.resultadoDe(s)!.bom, isTrue, reason: s.nome);
       }
     });

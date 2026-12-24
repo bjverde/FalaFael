@@ -11,7 +11,10 @@ import 'leitura_facial.dart';
 enum Sinal {
   sim('SIM'),
   nao('NÃO'),
-  talvez('TALVEZ');
+  talvez('TALVEZ'),
+
+  /// Opcional: só existe para quem o liga nos ajustes.
+  atalho('ATALHO');
 
   const Sinal(this.nome);
 
@@ -76,6 +79,15 @@ const regrasIniciais = {
   ),
 };
 
+/// Ponto de partida do atalho. Um sorriso sem querer só muda a varredura de
+/// lugar, sem escrever nem apagar.
+const regraDoAtalho = RegraDeSinal(
+  expressao: Expressao.sorrir,
+  limiar: 0.5,
+  soltura: 0.35,
+  permanencia: Duration(milliseconds: 600),
+);
+
 /// Um sinal reconhecido.
 class EventoDeSinal {
   const EventoDeSinal(this.sinal, this.valor);
@@ -132,8 +144,7 @@ class DetectorDeSinais {
       if (!leitura.rostoDetectado) return null;
     }
 
-    for (final sinal in Sinal.values) {
-      final regra = _regras[sinal]!;
+    for (final MapEntry(key: sinal, value: regra) in _regras.entries) {
       _estados[sinal]!.atualizar(
         regra,
         regra.expressao.valorEm(leitura.valores),
@@ -143,7 +154,7 @@ class DetectorDeSinais {
 
     // Com duas expressões ao mesmo tempo, vale a mais forte.
     Sinal? maisForte;
-    for (final sinal in Sinal.values) {
+    for (final sinal in _regras.keys) {
       if (_estados[sinal]!.inicio == null) continue;
       if (maisForte == null || _forca(sinal) > _forca(maisForte)) {
         maisForte = sinal;
