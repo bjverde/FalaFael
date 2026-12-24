@@ -1,3 +1,5 @@
+import 'package:falafael/nucleo/palavras.dart';
+import 'package:falafael/nucleo/palavras_iniciais.dart';
 import 'package:falafael/nucleo/sessao.dart';
 import 'package:falafael/nucleo/sinais.dart';
 import 'package:falafael/nucleo/varredura.dart';
@@ -111,6 +113,117 @@ void main() {
     expect(uso.sessao.frase, 'E');
     uso.escolher('APAGAR');
     expect(uso.sessao.frase, '');
+  });
+
+  group('frases prontas', () {
+    setUp(() {
+      uso.sessao
+        ..frasesProntas = ['Estou com sede', 'Não']
+        ..ativar(uso.agora);
+    });
+
+    test('são a primeira opção e falam sem soletrar', () {
+      expect(uso.sessao.opcaoAtual.rotulo, 'FRASES');
+      uso.sinal(Sinal.sim);
+      expect(uso.sessao.escolhendoFrase, isTrue);
+      uso.escolher('NÃO');
+      expect(uso.sessao.estado, EstadoDaSessao.frase);
+      expect(uso.falas.last, 'não');
+      uso.sinal(Sinal.nao);
+      expect(uso.sessao.frase, '');
+      expect(uso.sessao.opcaoAtual.rotulo, 'FRASES');
+    });
+
+    test('NÃO e VOLTAR saem da lista sem falar', () {
+      uso.sinal(Sinal.sim);
+      uso.sinal(Sinal.nao);
+      expect(uso.sessao.escolhendoFrase, isFalse);
+      uso.escolher('FRASES');
+      uso.escolher('VOLTAR');
+      expect(uso.sessao.escolhendoFrase, isFalse);
+      expect(uso.sessao.estado, EstadoDaSessao.soletrando);
+    });
+
+    test('cada frase fica o dobro do tempo de uma letra', () {
+      uso.sinal(Sinal.sim);
+      uso.passar(const Duration(milliseconds: 4500));
+      expect(uso.sessao.indice, 1);
+      uso.passar(const Duration(milliseconds: 2900));
+      expect(uso.sessao.indice, 1);
+      uso.passar(const Duration(milliseconds: 100));
+      expect(uso.sessao.indice, 2);
+    });
+
+    test('somem depois que a frase começa', () {
+      uso.escolher('O');
+      expect(uso.sessao.opcoes.where((o) => o.acao == Acao.frases), isEmpty);
+    });
+  });
+
+  group('sugestões', () {
+    test('completam a palavra, com acento, e o NÃO desfaz de uma vez', () {
+      uso.sessao.ativar(uso.agora);
+      for (final o in ['O', 'I', 'ESPAÇO', 'A', 'G']) {
+        uso.escolher(o);
+      }
+      expect(uso.sessao.opcaoAtual.acao, Acao.palavra);
+      uso.escolher('ÁGUA');
+      expect(uso.sessao.frase, 'OI ÁGUA ');
+      uso.sinal(Sinal.nao);
+      expect(uso.sessao.frase, 'OI AG');
+      uso.escolher('ÁGUA');
+      uso.escolher('S');
+      uso.sinal(Sinal.nao);
+      uso.sinal(Sinal.nao);
+      expect(uso.sessao.frase, 'OI ÁGUA');
+    });
+
+    test('podem ser desligadas', () {
+      uso.sessao
+        ..sugerirPalavras = false
+        ..ativar(uso.agora);
+      uso.escolher('A');
+      uso.escolher('G');
+      expect(uso.sessao.opcoes.where((o) => o.acao == Acao.palavra), isEmpty);
+    });
+
+    test('aprendem com as frases faladas', () {
+      var avisos = 0;
+      uso.sessao
+        ..aoAprender = (() => avisos++)
+        ..ativar(uso.agora);
+      for (final o in ['A', 'G', 'O', 'FALAR']) {
+        uso.escolher(o);
+      }
+      expect(avisos, 1);
+      expect(uso.sessao.vocabulario.sugerir('ag').first, 'ago');
+    });
+
+    test('vocabulário ignora acento, conta a forma certa e tem limite', () {
+      final v = Vocabulario()..aprender('voce voce CAFÉ x 123');
+      expect(v.usos, {'você': 2, 'café': 1});
+      expect(v.sugerir('VO').first, 'você');
+      expect(v.sugerir('v'), isEmpty);
+      expect(v.sugerir('zzz'), isEmpty);
+      String nome(int i) => String.fromCharCodes([
+        for (final n in [i ~/ 676, i ~/ 26 % 26, i % 26]) 97 + n,
+      ]);
+      for (var i = 0; i < 600; i++) {
+        v.aprender('q${nome(i)}');
+      }
+      expect(v.usos, hasLength(Vocabulario.maximoAprendido));
+      expect(v.usos['você'], 2, reason: 'as mais usadas ficam');
+      v.esquecer();
+      expect(v.usos, isEmpty);
+    });
+
+    test('a lista inicial não tem palavra repetida nem maiúscula', () {
+      expect(palavrasIniciais.toSet(), hasLength(palavrasIniciais.length));
+      expect(
+        palavrasIniciais.where((p) => p != p.toLowerCase() || p.contains(' ')),
+        isEmpty,
+      );
+    });
   });
 
   test('TALVEZ volta ao começo da varredura', () {

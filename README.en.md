@@ -61,6 +61,11 @@ by a person with a webcam yet**. That test is issue
 - **Spell:** letters go by one at a time, from the most to the least common in
   Portuguese. SIM selects, NÃO (no) deletes and TALVEZ goes back to the start.
   ESPAÇO (space) and FALAR (speak) appear among the letters.
+- **Use ready-made sentences:** before the first letter, the FRASES (sentences) option
+  leads to a list of sentences that are spoken without spelling. The list is edited in
+  the settings.
+- **Complete words:** from two letters on, the app suggests up to two words, with
+  accents, and learns the ones the person uses most.
 - **Speak:** the sentence is spoken aloud and shown in large letters, so the
   conversation partner can hear and read it.
 - **Emergency:** a button sounds an alarm and asks for help until someone stops it.
@@ -71,7 +76,8 @@ opening the mouth (TALVEZ). The values are provisional.
 
 Known limitations:
 
-- Letters do not have accents or cedillas yet.
+- Letters do not have accents or cedillas; these only appear in suggested words and
+  ready-made sentences.
 - On Linux, the app does not speak.
 - The interface is only available in Portuguese.
 
@@ -91,9 +97,13 @@ Useful for trying the app without a camera.
 Images are processed on the computer itself: the app does not record them or send
 them over the internet.
 
-Settings and the detection log are stored only on the device and contain only
-numbers, dates and signal and expression names. The sentence being built is not recorded. The path
+Settings, ready-made sentences and the detection log are stored only on the device.
+The log contains only numbers, dates and signal and expression names. The path
 of the log is shown under **Ajustes > Medir e testar** (Settings > Measure and test).
+
+To improve suggestions, the app also stores on the device the words that were spoken
+and how many times each was used, without the sentence or the date. The **Esquecer**
+(forget) button in the settings deletes this list.
 
 Google's MediaPipe library sends usage metrics to Google when there is an
 internet connection: the task used, response times, counts and system versions,

@@ -287,6 +287,9 @@ class TelaPrincipal extends StatelessWidget {
 
   Widget _varredura({required int visiveis}) {
     final opcoes = _sessao.opcoes;
+    final atual = _sessao.opcaoAtual;
+    // Frases não caberiam em casas estreitas.
+    visiveis = min(_sessao.escolhendoFrase ? 3 : visiveis, opcoes.length);
     // A atual fica em segundo lugar, com uma antes e as próximas depois.
     final inicio = max(0, min(_sessao.indice - 1, opcoes.length - visiveis));
     return _Painel(
@@ -294,7 +297,7 @@ class TelaPrincipal extends StatelessWidget {
         children: [
           Expanded(
             child: AspectRatio(
-              aspectRatio: _sessao.opcaoAtual.acao == Acao.letra ? 1 : 2,
+              aspectRatio: atual.acao == Acao.letra ? 1 : 2,
               child: Container(
                 key: const Key('opcao-atual'),
                 padding: const EdgeInsets.all(12),
@@ -302,17 +305,21 @@ class TelaPrincipal extends StatelessWidget {
                   color: Cores.verde,
                   borderRadius: BorderRadius.circular(28),
                 ),
-                child: FittedBox(
-                  child: Text(
-                    _sessao.opcaoAtual.rotulo,
-                    style: const TextStyle(
-                      color: Cores.fundo,
-                      fontSize: 200,
-                      height: 1,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
+                child: atual.acao == Acao.frasePronta
+                    ? Center(
+                        child: TextoAjustado(atual.rotulo, cor: Cores.fundo),
+                      )
+                    : FittedBox(
+                        child: Text(
+                          atual.rotulo,
+                          style: const TextStyle(
+                            color: Cores.fundo,
+                            fontSize: 200,
+                            height: 1,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
               ),
             ),
           ),

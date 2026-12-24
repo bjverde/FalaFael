@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../nucleo/ajustes.dart';
 import '../nucleo/leitura_facial.dart';
+import '../nucleo/palavras.dart';
 import '../nucleo/registro.dart';
 import '../nucleo/sessao.dart';
 import '../nucleo/sinais.dart';
@@ -62,6 +63,9 @@ class Controlador extends ChangeNotifier {
 
   Future<void> iniciar() async {
     _aplicar(await armazenamento.carregar());
+    sessao
+      ..vocabulario = Vocabulario(await armazenamento.carregarPalavras())
+      ..aoAprender = _salvarPalavras;
     leitor.addListener(_aoLer);
     unawaited(leitor.iniciar());
     _timer = Timer.periodic(const Duration(milliseconds: 50), (_) => _tique());
@@ -75,8 +79,18 @@ class Controlador extends ChangeNotifier {
     notifyListeners();
   }
 
+  void _salvarPalavras() =>
+      unawaited(armazenamento.salvarPalavras(sessao.vocabulario.usos));
+
+  void esquecerPalavras() {
+    sessao.vocabulario.esquecer();
+    _salvarPalavras();
+  }
+
   void _aplicar(Ajustes novos) {
     _ajustes = novos;
+    sessao.frasesProntas = novos.frases;
+    sessao.sugerirPalavras = novos.sugerirPalavras;
     sessao.tempos = novos.tempos;
     detector.regras = novos.regras;
   }

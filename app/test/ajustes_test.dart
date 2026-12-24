@@ -32,7 +32,10 @@ void main() {
             falarLetras: false,
           )
           .comProximaExpressao(Sinal.nao)
-          .comLimiar(Sinal.sim, 0.6);
+          .comLimiar(Sinal.sim, 0.6)
+          .comFrases([' Oi ', 'oi', '', 'Tudo bem?', 'x' * 200])
+          .comSugestoes(false);
+      expect(ajustes.frases, ['Oi', 'Tudo bem?']);
       final lidos = Ajustes.deJson(
         jsonDecode(jsonEncode(ajustes.paraJson())) as Map<String, dynamic>,
       );

@@ -5,10 +5,23 @@ import 'leitura_facial.dart';
 import 'sessao.dart';
 import 'sinais.dart';
 
+const frasesIniciais = [
+  'Sim',
+  'Não',
+  'Estou com sede',
+  'Estou com fome',
+  'Quero ir ao banheiro',
+  'Estou com dor',
+  'Me chama alguém',
+  'Estou desconfortável',
+];
+
 class Ajustes {
   const Ajustes({
     this.tempos = const TemposDaSessao(),
     this.regras = regrasIniciais,
+    this.frases = frasesIniciais,
+    this.sugerirPalavras = true,
   });
 
   /// Lê o que [paraJson] gravou. O que faltar ou estiver fora dos limites volta
@@ -21,6 +34,7 @@ class Ajustes {
       final lida = regrasLidas is Map ? regrasLidas[sinal.name] : null;
       regras[sinal] = _regraDeJson(lida, regrasIniciais[sinal]!);
     }
+    final frases = json['frases'];
     final expressoes = {for (final r in regras.values) r.expressao};
     return Ajustes(
       tempos: TemposDaSessao(
@@ -35,6 +49,11 @@ class Ajustes {
       regras: expressoes.length == Sinal.values.length
           ? regras
           : regrasIniciais,
+      frases: frases is List
+          ? limparFrases(frases.whereType<String>())
+          : frasesIniciais,
+      sugerirPalavras:
+          json['sugerirPalavras'] is! bool || json['sugerirPalavras'] as bool,
     );
   }
 
@@ -56,6 +75,39 @@ class Ajustes {
   final TemposDaSessao tempos;
   final Map<Sinal, RegraDeSinal> regras;
 
+  /// Frases faladas sem soletrar, na ordem em que a varredura passa por elas.
+  final List<String> frases;
+  final bool sugerirPalavras;
+
+  static const maximoDeFrases = 30;
+  static const tamanhoDaFrase = 80;
+
+  /// Tira as frases vazias e as repetidas e corta o que passar dos limites.
+  static List<String> limparFrases(Iterable<String> frases) {
+    final vistas = <String>{};
+    return [
+      for (final f in frases.map((f) => f.trim()))
+        if (f.isNotEmpty &&
+            f.length <= tamanhoDaFrase &&
+            vistas.add(f.toLowerCase()))
+          f,
+    ].take(maximoDeFrases).toList();
+  }
+
+  Ajustes comFrases(Iterable<String> novas) => Ajustes(
+    tempos: tempos,
+    regras: regras,
+    frases: limparFrases(novas),
+    sugerirPalavras: sugerirPalavras,
+  );
+
+  Ajustes comSugestoes(bool ligadas) => Ajustes(
+    tempos: tempos,
+    regras: regras,
+    frases: frases,
+    sugerirPalavras: ligadas,
+  );
+
   Ajustes comTempos({
     Duration? passo,
     Duration? ativar,
@@ -63,6 +115,8 @@ class Ajustes {
     bool? falarLetras,
   }) => Ajustes(
     regras: regras,
+    frases: frases,
+    sugerirPalavras: sugerirPalavras,
     tempos: TemposDaSessao(
       passo: passo ?? tempos.passo,
       ativar: ativar ?? tempos.ativar,
@@ -71,8 +125,12 @@ class Ajustes {
     ),
   );
 
-  Ajustes comRegra(Sinal sinal, RegraDeSinal regra) =>
-      Ajustes(tempos: tempos, regras: {...regras, sinal: regra});
+  Ajustes comRegra(Sinal sinal, RegraDeSinal regra) => Ajustes(
+    tempos: tempos,
+    regras: {...regras, sinal: regra},
+    frases: frases,
+    sugerirPalavras: sugerirPalavras,
+  );
 
   /// Muda o limiar e leva a soltura junto, na mesma proporção.
   Ajustes comLimiar(Sinal sinal, double limiar) {
@@ -108,6 +166,8 @@ class Ajustes {
     'ativar': tempos.ativar.inMilliseconds,
     'dormir': tempos.dormir.inMilliseconds,
     'falarLetras': tempos.falarLetras,
+    'frases': frases,
+    'sugerirPalavras': sugerirPalavras,
     'regras': {
       for (final MapEntry(:key, :value) in regras.entries)
         key.name: {

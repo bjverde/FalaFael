@@ -176,6 +176,7 @@ class TextoAjustado extends StatelessWidget {
     this.minimo = 18,
     this.alinhamento = TextAlign.center,
     this.comCursor = false,
+    this.cor = Cores.texto,
   });
 
   final String texto;
@@ -183,12 +184,33 @@ class TextoAjustado extends StatelessWidget {
   final double minimo;
   final TextAlign alinhamento;
   final bool comCursor;
+  final Color cor;
+
+  /// Tamanho em que a palavra mais larga ocupa a linha toda.
+  double _limiteDaPalavra(BuildContext context, BoxConstraints espaco) {
+    const referencia = 100.0;
+    var maisLarga = 1.0;
+    for (final palavra in texto.split(' ')) {
+      final pintor = TextPainter(
+        text: TextSpan(
+          text: comCursor ? '$palavra|' : palavra,
+          style: DefaultTextStyle.of(context).style
+              .copyWith(fontSize: referencia, fontWeight: FontWeight.bold),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      maisLarga = max(maisLarga, pintor.width);
+      pintor.dispose();
+    }
+    // A folga cobre os arredondamentos da fonte.
+    return espaco.maxWidth / maisLarga * referencia * 0.97;
+  }
 
   @override
   Widget build(BuildContext context) {
     TextSpan trecho(double tamanho) => TextSpan(
       style: DefaultTextStyle.of(context).style.copyWith(
-        color: Cores.texto,
+        color: cor,
         fontSize: tamanho,
         height: 1.15,
         fontWeight: FontWeight.bold,
@@ -209,15 +231,13 @@ class TextoAjustado extends StatelessWidget {
             text: trecho(tamanho),
             textDirection: TextDirection.ltr,
           )..layout(maxWidth: espaco.maxWidth);
-          final ok =
-              pintor.height <= espaco.maxHeight &&
-              pintor.minIntrinsicWidth <= espaco.maxWidth;
+          final ok = pintor.height <= espaco.maxHeight;
           pintor.dispose();
           return ok;
         }
 
         var menor = minimo;
-        var maior = max(minimo, maximo);
+        var maior = max(minimo, min(maximo, _limiteDaPalavra(context, espaco)));
         while (maior - menor > 1) {
           final meio = (menor + maior) / 2;
           cabe(meio) ? menor = meio : maior = meio;

@@ -4,6 +4,7 @@
 /// ouvido sai por [Sessao.aoEmitir].
 library;
 
+import 'palavras.dart';
 import 'sinais.dart';
 import 'varredura.dart';
 
@@ -62,15 +63,30 @@ class TemposDaSessao {
 class Sessao {
   Sessao({
     required this.aoEmitir,
+    Vocabulario? vocabulario,
     TemposDaSessao tempos = const TemposDaSessao(),
-  }) : _tempos = tempos,
+  }) : vocabulario = vocabulario ?? Vocabulario(),
+       _tempos = tempos,
        _varredura = Varredura(passo: tempos.passo);
 
   static const pedidoDeAjuda = 'Preciso de ajuda!';
   static const intervaloDoAlarme = Duration(seconds: 4);
 
   final void Function(Efeito) aoEmitir;
+
+  /// Chamado quando o vocabulário muda e precisa ser guardado.
+  void Function()? aoAprender;
   final Varredura _varredura;
+  Vocabulario vocabulario;
+  bool sugerirPalavras = true;
+
+  List<String> _frasesProntas = const [];
+  bool _escolhendoFrase = false;
+
+  /// Como a frase estava antes da última palavra sugerida, para um engano ser
+  /// desfeito de uma vez, e não letra por letra.
+  String? _antesDaPalavra;
+
   TemposDaSessao _tempos;
 
   EstadoDaSessao _estado = EstadoDaSessao.espera;
@@ -89,6 +105,15 @@ class Sessao {
   int get indice => _varredura.indice;
   Opcao get opcaoAtual => _varredura.atual;
 
+  /// Se a varredura está na lista de frases prontas.
+  bool get escolhendoFrase => _escolhendoFrase;
+
+  List<String> get frasesProntas => _frasesProntas;
+  set frasesProntas(List<String> novas) {
+    _frasesProntas = List.unmodifiable(novas);
+    _escolhendoFrase = false;
+  }
+
   TemposDaSessao get tempos => _tempos;
   set tempos(TemposDaSessao novos) {
     _tempos = novos;
@@ -102,7 +127,8 @@ class Sessao {
     _ultimoUso = agora;
     _ultimoSinal = null;
     aoEmitir(const Tocar(Som.ativar));
-    _varredura.recomecar(_frase, agora);
+    _escolhendoFrase = false;
+    _varredura.recomecar(_opcoes(), agora);
   }
 
   void desativar() {
@@ -170,8 +196,11 @@ class Sessao {
   void apagar(Duration agora) {
     if (_estado != EstadoDaSessao.soletrando) return;
     _ultimoUso = agora;
-    if (_frase.isNotEmpty) {
-      _frase = _frase.substring(0, _frase.length - 1);
+    if (_escolhendoFrase) {
+      _escolhendoFrase = false;
+      aoEmitir(const Tocar(Som.escolher));
+    } else if (_frase.isNotEmpty) {
+      _tirarUltima();
       aoEmitir(const Tocar(Som.escolher));
     }
     _recomecar(agora);
@@ -186,6 +215,7 @@ class Sessao {
   void novaFrase(Duration agora) {
     if (_estado != EstadoDaSessao.frase) return;
     _frase = '';
+    _antesDaPalavra = null;
     continuarFrase(agora);
   }
 
@@ -213,14 +243,33 @@ class Sessao {
   void _escolher(Duration agora) {
     final opcao = _varredura.atual;
     aoEmitir(const Tocar(Som.escolher));
+    final antesDaPalavra = _antesDaPalavra;
+    _antesDaPalavra = null;
     switch (opcao.acao) {
       case Acao.letra:
         _frase += opcao.rotulo;
       case Acao.espaco:
         _frase += ' ';
       case Acao.apagar:
-        _frase = _frase.substring(0, _frase.length - 1);
+        _antesDaPalavra = antesDaPalavra;
+        _tirarUltima();
+      case Acao.palavra:
+        _antesDaPalavra = _frase;
+        final inicio = _frase.lastIndexOf(' ') + 1;
+        _frase = '${_frase.substring(0, inicio)}${opcao.rotulo} ';
+      case Acao.frases:
+        _escolhendoFrase = true;
+      case Acao.voltar:
+        _escolhendoFrase = false;
+      case Acao.frasePronta:
+        _escolhendoFrase = false;
+        _frase = opcao.rotulo;
+        _estado = EstadoDaSessao.frase;
+        repetir(agora);
+        return;
       case Acao.falar:
+        vocabulario.aprender(_frase);
+        aoAprender?.call();
         _estado = EstadoDaSessao.frase;
         repetir(agora);
         return;
@@ -228,8 +277,23 @@ class Sessao {
     _recomecar(agora);
   }
 
+  void _tirarUltima() {
+    _frase = _antesDaPalavra ?? _frase.substring(0, _frase.length - 1);
+    _antesDaPalavra = null;
+  }
+
+  List<Opcao> _opcoes() => _escolhendoFrase
+      ? opcoesDeFrases(_frasesProntas)
+      : opcoesPara(
+          _frase,
+          sugestoes: sugerirPalavras
+              ? vocabulario.sugerir(_frase.split(' ').last)
+              : const [],
+          temFrasesProntas: _frasesProntas.isNotEmpty,
+        );
+
   void _recomecar(Duration agora) {
-    _varredura.recomecar(_frase, agora);
+    _varredura.recomecar(_opcoes(), agora);
     _falarOpcao();
   }
 

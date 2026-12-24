@@ -7,6 +7,7 @@ import '../nucleo/sinais.dart';
 import 'componentes.dart';
 import 'cores.dart';
 import 'tela_calibracao.dart';
+import 'tela_frases.dart';
 import 'tela_painel.dart';
 
 /// Ajustes de tempo e de sinais. Tudo é guardado no aparelho na hora.
@@ -131,13 +132,43 @@ class _TelaAjustesState extends State<TelaAjustes> {
                   child: const Text('Testar'),
                 ),
               ),
+              _titulo('Frases e palavras'),
+              _Linha(
+                rotulo: 'Frases prontas: ${_ajustes.frases.length}',
+                controle: FilledButton(
+                  style: estiloDeBotao,
+                  onPressed: () =>
+                      _abrir(TelaFrases(controlador: _controlador)),
+                  child: const Text('Editar'),
+                ),
+              ),
+              _Linha(
+                rotulo: 'Sugerir palavras',
+                controle: Switch(
+                  value: _ajustes.sugerirPalavras,
+                  activeTrackColor: Cores.verde,
+                  onChanged: (v) => _mudar(_ajustes.comSugestoes(v)),
+                ),
+              ),
+              _Linha(
+                rotulo:
+                    'Palavras aprendidas: '
+                    '${_controlador.sessao.vocabulario.usos.length}',
+                controle: FilledButton(
+                  style: estiloDeBotao,
+                  onPressed: () => setState(_controlador.esquecerPalavras),
+                  child: const Text('Esquecer'),
+                ),
+              ),
               for (final sinal in Sinal.values) ..._sinal(sinal),
               const SizedBox(height: 24),
               Align(
                 child: TextButton(
                   style: TextButton.styleFrom(foregroundColor: Cores.vermelho),
-                  onPressed: () => _mudar(const Ajustes()),
-                  child: const Text('Voltar tudo ao valor inicial'),
+                  // As frases foram escritas pela pessoa, então ficam.
+                  onPressed: () =>
+                      _mudar(const Ajustes().comFrases(_ajustes.frases)),
+                  child: const Text('Voltar os ajustes ao valor inicial'),
                 ),
               ),
             ],
