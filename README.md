@@ -12,8 +12,13 @@ converse com qualquer um sem depender de um intérprete.
 
 ## Vídeo de demonstração
 
-▶️ **[Assista ao vídeo de 10 segundos](docs/videos/demonstracao-conceitual.mp4)** para ter uma ideia de como o
-FalaFael deve funcionar no dia a dia.
+Uma ideia de como o FalaFael deve funcionar no dia a dia. A prévia abaixo não tem
+som.
+
+<img src="docs/videos/demonstracao-conceitual.webp" width="640" alt="Prévia do vídeo: uma pessoa em cadeira de rodas usa expressões do rosto para escrever QUERO ÁGUA em um celular preso à cadeira, e outra pessoa lhe entrega um copo de água. No fim aparece a frase: Cada expressão, uma palavra.">
+
+▶️ **[Baixar o vídeo com som](docs/videos/demonstracao-conceitual.mp4?raw=true)**
+(MP4, 10 segundos, 3,9 MB)
 
 É um **vídeo conceitual gerado por inteligência artificial**: as pessoas são
 fictícias e o vídeo não mostra o app atual em funcionamento.
