@@ -10,6 +10,16 @@ fina nas mãos. O objetivo é reconhecer expressões faciais pela câmera, condu
 a varredura de letras, montar frases e falá-las em voz alta, para que a pessoa
 converse com qualquer um sem depender de um intérprete.
 
+## Documentos
+
+| Documento | O que contém |
+|---|---|
+| [Brainstorm do projeto](docs/brainstorm.md) | Visão, arquitetura, plataformas, roadmap, ideias de interface e pesquisa de soluções existentes |
+
+Todo documento novo do projeto entra nesta lista. O português do Brasil é o idioma
+principal; cada documento tem uma tradução para o inglês, e as duas versões são
+atualizadas juntas.
+
 ## Estado atual
 
 O projeto está no começo. Este é o primeiro marco da prova de conceito: um app
@@ -71,30 +81,38 @@ que estejam usando a webcam.
 4. Feche só o olho esquerdo. "Olho esq. fechado" deve subir mais que o direito.
 5. Anote também as leituras por segundo e o atraso.
 
-## Organização
+## Estrutura de pastas
 
-- `docs/`: documentação, em português e em inglês.
-- `app/`: o aplicativo Flutter. Os comandos `flutter` são rodados dentro desta
-  pasta.
-  - `lib/nucleo/`: Dart puro, sem câmera nem tela.
-  - `lib/casca/`: webcam e MediaPipe.
-  - `lib/tela/`: interface.
-  - `test/`: testes automáticos, rodados com `flutter test`.
-  - `assets/`: modelo de reconhecimento facial.
-  - `windows/` e `linux/`: arquivos de compilação de cada plataforma.
+```text
+FalaFael/
+├── README.md            este documento
+├── README.en.md         tradução deste documento para o inglês
+├── LICENSE              licença do projeto
+├── docs/                documentação
+│   ├── brainstorm.md    documento em português (principal)
+│   └── brainstorm.en.md tradução para o inglês
+└── app/                 o aplicativo Flutter
+    ├── pubspec.yaml     nome, versão e pacotes usados pelo app
+    ├── lib/             código do app
+    │   ├── main.dart    ponto de partida
+    │   ├── nucleo/      regras do app em Dart puro, sem câmera nem tela
+    │   ├── casca/       ligação com a webcam e o MediaPipe
+    │   └── tela/        interface
+    ├── test/            testes automáticos
+    ├── assets/          modelo de reconhecimento facial
+    ├── windows/         arquivos de compilação para Windows
+    └── linux/           arquivos de compilação para Linux
+```
 
-O código usa nomes em português.
+- **Documentação:** cada documento em `docs/` tem dois arquivos, `nome.md` em
+  português e `nome.en.md` em inglês.
+- **Código:** o `nucleo/` não depende da câmera nem da tela, para poder ser testado
+  sozinho e reaproveitado em outras plataformas. O código usa nomes em português.
+- **Comandos:** os comandos `flutter` são rodados dentro de `app/`. Para rodar os
+  testes, use `flutter test`.
 
 As versões de `mediapipe_vision`, `camera` e `camera_desktop` estão fixas no
 `app/pubspec.yaml` porque esses pacotes mudam com frequência.
-
-## Documentação
-
-O português do Brasil é o idioma principal da documentação. Cada documento tem
-uma tradução para o inglês, e as duas versões são atualizadas juntas.
-
-- [Brainstorm do projeto](docs/brainstorm.md): visão, arquitetura, plataformas,
-  roadmap, ideias de interface e pesquisa de soluções existentes.
 
 ## Licença
 
