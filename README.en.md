@@ -86,6 +86,9 @@ face. Measurements continue in issue
 - **Calibrate:** four steps (neutral face, SIM, NÃO and TALVEZ), with the result right
   after each one. Small movements also work, and the app suggests another expression
   when it works better.
+- **Choose the voice:** the Portuguese voices installed on the device, with volume,
+  pitch and speed. Only voices that work without internet are listed. The call for help
+  is always spoken at maximum volume.
 - **Adjust:** speed, times, strength of each expression and choice of expressions.
 
 The initial expressions are raising the eyebrows (SIM), puckering the lips (NÃO) and
@@ -184,8 +187,10 @@ To build on Linux, install these libraries first:
 
 ## What to test
 
-1. Open **Ajustes > Voz > Testar** (Settings > Voice > Test). If there is no
-   Portuguese voice, the app says so; install one in the Windows speech settings.
+1. Open **Ajustes > Voz** (Settings > Voice) and change the voice, volume and pitch;
+   each change speaks a sample. If a Portuguese voice, male or female, is missing, the
+   app says so. To install one: Windows Settings > Time & language > Speech > Manage
+   voices.
 2. Open **Ajustes > Calibrar** (Calibrate) and follow the instructions. If a card
    turns red, repeat, change the expression or accept the suggested one.
 3. Open **Ajustes > Medir e testar** (Measure and test) and make each expression ten

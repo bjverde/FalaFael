@@ -30,8 +30,11 @@ sealed class Efeito {
 }
 
 class Falar extends Efeito {
-  const Falar(this.texto);
+  const Falar(this.texto, {this.alto = false});
   final String texto;
+
+  /// No volume máximo, seja qual for o ajuste.
+  final bool alto;
 }
 
 class Tocar extends Efeito {
@@ -399,6 +402,6 @@ class Sessao {
   void _chamar(Duration agora) {
     _ultimoAlarme = agora;
     aoEmitir(const Tocar(Som.alarme));
-    aoEmitir(const Falar(pedidoDeAjuda));
+    aoEmitir(const Falar(pedidoDeAjuda, alto: true));
   }
 }

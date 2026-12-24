@@ -5,6 +5,7 @@ import 'package:falafael/nucleo/registro.dart';
 import 'package:falafael/nucleo/sessao.dart';
 import 'package:falafael/nucleo/sinais.dart';
 import 'package:falafael/tela/componentes.dart';
+import 'package:falafael/tela/tela_ajustes.dart';
 import 'package:falafael/tela/tela_calibracao.dart';
 import 'package:falafael/tela/tela_frases.dart';
 import 'package:falafael/tela/tela_painel.dart';
@@ -273,6 +274,36 @@ void main() {
     c.controlador.sinalDoTeclado(Sinal.sim);
     await tester.pumpAndSettle();
     expect(find.textContaining('Gravação 1 de 1'), findsOneWidget);
+    await fechar(tester);
+  });
+
+  testWidgets('a voz é trocada nos ajustes, com amostra e volume próprio', (
+    tester,
+  ) async {
+    await abrir(
+      tester,
+      tamanho: const Size(1280, 3000),
+      tela: (c) => TelaAjustes(controlador: c.controlador),
+    );
+    expect(find.text('Maria, feminina'), findsOneWidget);
+    final linha = find.ancestor(
+      of: find.text('Maria, feminina'),
+      matching: find.byType(Row),
+    );
+    await tester.tap(
+      find.descendant(
+        of: linha.first,
+        matching: find.byIcon(Icons.chevron_right),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Daniel, masculina'), findsOneWidget);
+    expect(c.armazenamento.guardados.voz.nome, 'Microsoft Daniel');
+    expect(c.voz.ajustes.nome, 'Microsoft Daniel');
+    expect(c.voz.falas, ['Olá! Esta é a minha voz.']);
+
+    c.controlador.agir((s, agora) => s.pedirAjuda(agora));
+    expect(c.voz.altas, [Sessao.pedidoDeAjuda]);
     await fechar(tester);
   });
 

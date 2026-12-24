@@ -108,6 +108,7 @@ class Controlador extends ChangeNotifier {
         .comTempos(ajudaPorGesto: novos.podePedirAjudaPorGesto)
         .tempos;
     detector.regras = novos.regras;
+    voz.ajustes = novos.voz;
   }
 
   /// Entrega as leituras a outra tela até [devolverLeituras].
@@ -196,8 +197,8 @@ class Controlador extends ChangeNotifier {
 
   void _emitir(Efeito efeito) {
     switch (efeito) {
-      case Falar(:final texto):
-        unawaited(voz.falar(texto));
+      case Falar(:final texto, :final alto):
+        unawaited(voz.falar(texto, alto: alto));
       case Tocar(:final som):
         unawaited(sons.tocar(som));
       case AbrirTela(:final tela):

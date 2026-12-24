@@ -78,6 +78,9 @@ continuam na issue [#16](https://github.com/bjverde/FalaFael/issues/16).
 - **Calibrar:** quatro etapas (rosto neutro, SIM, NÃO e TALVEZ), com o resultado logo
   depois de cada uma. Movimentos pequenos também servem, e o app sugere outra
   expressão quando ela funciona melhor.
+- **Escolher a voz:** as vozes em português instaladas no aparelho, com volume, tom e
+  velocidade. Só entram vozes que funcionam sem internet. O pedido de ajuda é sempre
+  falado no volume máximo.
 - **Ajustar:** velocidade, tempos, força de cada expressão e troca das expressões.
 
 As expressões iniciais são levantar as sobrancelhas (SIM), fazer bico (NÃO) e abrir a
@@ -178,8 +181,9 @@ Para compilar no Linux, instale antes estas bibliotecas:
 
 ## O que testar
 
-1. Abra **Ajustes > Voz > Testar**. Se não houver voz em português, o app avisa;
-   instale uma nas configurações de voz do Windows.
+1. Abra **Ajustes > Voz** e troque a voz, o volume e o tom; cada mudança fala uma
+   amostra. Se faltar voz em português, masculina ou feminina, o app avisa. Para
+   instalar: Configurações do Windows > Hora e idioma > Fala > Gerenciar vozes.
 2. Abra **Ajustes > Calibrar** e siga as instruções. Se um cartão ficar vermelho,
    repita, troque a expressão ou aceite a sugerida.
 3. Abra **Ajustes > Medir e testar** e faça cada expressão dez vezes. Conte quantas

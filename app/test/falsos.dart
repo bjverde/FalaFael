@@ -10,6 +10,7 @@ import 'package:falafael/nucleo/ajustes.dart';
 import 'package:falafael/nucleo/leitura_facial.dart';
 import 'package:falafael/nucleo/registro.dart';
 import 'package:falafael/nucleo/sessao.dart';
+import 'package:falafael/nucleo/voz.dart';
 import 'package:flutter/widgets.dart';
 
 class LeitorFalso extends LeitorFacial {
@@ -44,9 +45,28 @@ class VozFalsa implements Voz {
   @override
   String? aviso;
   @override
+  List<VozInstalada> vozes = const [
+    VozInstalada(
+      nome: 'Microsoft Maria',
+      idioma: 'pt-BR',
+      genero: GeneroDaVoz.feminina,
+    ),
+    VozInstalada(
+      nome: 'Microsoft Daniel',
+      idioma: 'pt-BR',
+      genero: GeneroDaVoz.masculina,
+    ),
+  ];
+  @override
+  AjustesDaVoz ajustes = const AjustesDaVoz();
+  final altas = <String>[];
+  @override
   Future<void> preparar() async {}
   @override
-  Future<void> falar(String texto) async => falas.add(texto);
+  Future<void> falar(String texto, {bool alto = false}) async {
+    falas.add(texto);
+    if (alto) altas.add(texto);
+  }
 }
 
 class SonsFalsos implements Sons {

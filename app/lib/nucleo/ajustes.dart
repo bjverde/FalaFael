@@ -4,6 +4,7 @@ library;
 import 'leitura_facial.dart';
 import 'sessao.dart';
 import 'sinais.dart';
+import 'voz.dart';
 
 const frasesIniciais = [
   'Sim',
@@ -22,6 +23,7 @@ class Ajustes {
     this.regras = regrasIniciais,
     this.frases = frasesIniciais,
     this.sugerirPalavras = true,
+    this.voz = const AjustesDaVoz(),
   });
 
   /// Lê o que [paraJson] gravou. O que faltar ou estiver fora dos limites volta
@@ -64,6 +66,7 @@ class Ajustes {
           : frasesIniciais,
       sugerirPalavras:
           json['sugerirPalavras'] is! bool || json['sugerirPalavras'] as bool,
+      voz: AjustesDaVoz.deJson(json['voz']),
     );
   }
 
@@ -88,6 +91,7 @@ class Ajustes {
   /// Frases faladas sem soletrar, na ordem em que a varredura passa por elas.
   final List<String> frases;
   final bool sugerirPalavras;
+  final AjustesDaVoz voz;
 
   static const maximoDeFrases = 30;
   static const tamanhoDaFrase = 80;
@@ -109,6 +113,7 @@ class Ajustes {
     regras: regras,
     frases: limparFrases(novas),
     sugerirPalavras: sugerirPalavras,
+    voz: voz,
   );
 
   Ajustes comSugestoes(bool ligadas) => Ajustes(
@@ -116,6 +121,15 @@ class Ajustes {
     regras: regras,
     frases: frases,
     sugerirPalavras: ligadas,
+    voz: voz,
+  );
+
+  Ajustes comVoz(AjustesDaVoz nova) => Ajustes(
+    tempos: tempos,
+    regras: regras,
+    frases: frases,
+    sugerirPalavras: sugerirPalavras,
+    voz: nova,
   );
 
   Ajustes comTempos({
@@ -128,6 +142,7 @@ class Ajustes {
     regras: regras,
     frases: frases,
     sugerirPalavras: sugerirPalavras,
+    voz: voz,
     tempos: TemposDaSessao(
       passo: passo ?? tempos.passo,
       ativar: ativar ?? tempos.ativar,
@@ -157,6 +172,7 @@ class Ajustes {
     regras: {...regras, sinal: regra},
     frases: frases,
     sugerirPalavras: sugerirPalavras,
+    voz: voz,
   );
 
   /// Quanto o limiar muda de cada vez. Nos valores baixos, dos movimentos finos,
@@ -200,6 +216,7 @@ class Ajustes {
     'ajudaPorGesto': tempos.ajudaPorGesto,
     'frases': frases,
     'sugerirPalavras': sugerirPalavras,
+    'voz': voz.paraJson(),
     'regras': {
       for (final MapEntry(:key, :value) in regras.entries)
         key.name: {
