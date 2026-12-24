@@ -136,7 +136,9 @@ void main() {
   }
 
   testWidgets('o rosto ativa o app e escolhe a letra', (tester) async {
-    c.armazenamento.guardados = const Ajustes().comFrases(const []);
+    c.armazenamento.guardados = const Ajustes()
+        .comFrases(const [])
+        .comPrevisao(false);
     await abrir(tester);
     Future<void> fazer(LeituraFacial Function() leitura, int ms) =>
         tester.runAsync(() async {

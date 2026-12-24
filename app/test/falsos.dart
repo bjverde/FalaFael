@@ -7,6 +7,7 @@ import 'package:falafael/casca/leitor_facial.dart';
 import 'package:falafael/casca/sons.dart';
 import 'package:falafael/casca/voz.dart';
 import 'package:falafael/nucleo/ajustes.dart';
+import 'package:falafael/nucleo/dicionario.dart';
 import 'package:falafael/nucleo/leitura_facial.dart';
 import 'package:falafael/nucleo/registro.dart';
 import 'package:falafael/nucleo/sessao.dart';
@@ -84,6 +85,8 @@ class ArmazenamentoFalso implements Armazenamento {
   @override
   Future<void> salvarPalavras(Map<String, int> usos) async =>
       palavras = Map.of(usos);
+  @override
+  Future<Dicionario> carregarDicionario() async => Dicionario.inicial;
   @override
   Future<Ajustes> carregar() async => guardados;
   @override

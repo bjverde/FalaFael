@@ -57,8 +57,9 @@ continuam na issue [#16](https://github.com/bjverde/FalaFael/issues/16).
 - **Ativar:** segure a expressão de SIM por 2 segundos. Um som avisa, e a tela fica
   verde. Para desativar, segure a de TALVEZ. Sem uso por 2 minutos, o app volta a
   dormir e guarda a frase.
-- **Soletrar:** as letras passam uma a uma, das mais comuns às mais raras. ESPAÇO e
-  FALAR aparecem no meio das letras. A tela mostra o que cada expressão faz:
+- **Soletrar:** as letras passam uma a uma, das mais às menos prováveis depois do
+  que já foi escrito. ESPAÇO e FALAR aparecem no meio das letras. Nos ajustes, dá para
+  manter a ordem sempre igual. A tela mostra o que cada expressão faz:
   - **SIM** escolhe a opção.
   - **NÃO** volta uma opção; logo depois de uma escolha, desfaz a escolha.
   - **TALVEZ** fala o que já foi escrito e recomeça do início.
@@ -67,7 +68,8 @@ continuam na issue [#16](https://github.com/bjverde/FalaFael/issues/16).
 - **Usar frases prontas:** antes da primeira letra, a opção FRASES leva a uma lista
   de frases que são faladas sem soletrar. A lista é editada nos ajustes.
 - **Completar palavras:** a partir de duas letras, o app sugere até duas palavras, já
-  com acento, e aprende as que a pessoa mais usa.
+  com acento, e aprende as que a pessoa mais usa. O dicionário tem cerca de 167 mil
+  palavras e fica dentro do app, sem usar a internet.
 - **Falar:** a frase é dita em voz alta e aparece em letras grandes, para quem
   conversa ouvir e ler.
 - **Pedir ajuda:** segure o NÃO por 3 segundos, mesmo com o app em espera, ou use o
@@ -226,7 +228,8 @@ FalaFael/
     │   ├── casca/       ligação com a câmera, a voz, os sons e os arquivos
     │   └── tela/        interface
     ├── test/            testes automáticos
-    ├── assets/          modelo de reconhecimento facial e sons de aviso
+    ├── assets/          modelo de reconhecimento facial, dicionário e sons de aviso
+    ├── tool/            script que gera o dicionário
     ├── windows/         arquivos de compilação para Windows
     └── linux/           arquivos de compilação para Linux
 ```
@@ -247,3 +250,8 @@ As versões de `mediapipe_vision`, `camera` e `camera_desktop` estão fixas no
 
 O modelo `face_landmarker`, incluído em `app/assets/mediapipe/`, é do Google e
 também usa a licença Apache 2.0, segundo a documentação do MediaPipe.
+
+O dicionário em `app/assets/dicionario/` é derivado do
+[dicionário em português do Brasil do teclado do Android](https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/refs/heads/main/dictionaries/),
+do Android Open Source Project, com licença Apache 2.0. Ele foi convertido pelo script
+`app/tool/gerar_dicionario.dart`.

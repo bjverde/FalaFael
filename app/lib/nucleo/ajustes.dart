@@ -23,6 +23,7 @@ class Ajustes {
     this.regras = regrasIniciais,
     this.frases = frasesIniciais,
     this.sugerirPalavras = true,
+    this.preverLetras = true,
     this.voz = const AjustesDaVoz(),
   });
 
@@ -66,6 +67,8 @@ class Ajustes {
           : frasesIniciais,
       sugerirPalavras:
           json['sugerirPalavras'] is! bool || json['sugerirPalavras'] as bool,
+      preverLetras:
+          json['preverLetras'] is! bool || json['preverLetras'] as bool,
       voz: AjustesDaVoz.deJson(json['voz']),
     );
   }
@@ -91,6 +94,7 @@ class Ajustes {
   /// Frases faladas sem soletrar, na ordem em que a varredura passa por elas.
   final List<String> frases;
   final bool sugerirPalavras;
+  final bool preverLetras;
   final AjustesDaVoz voz;
 
   static const maximoDeFrases = 30;
@@ -113,6 +117,7 @@ class Ajustes {
     regras: regras,
     frases: limparFrases(novas),
     sugerirPalavras: sugerirPalavras,
+    preverLetras: preverLetras,
     voz: voz,
   );
 
@@ -121,6 +126,16 @@ class Ajustes {
     regras: regras,
     frases: frases,
     sugerirPalavras: ligadas,
+    preverLetras: preverLetras,
+    voz: voz,
+  );
+
+  Ajustes comPrevisao(bool ligada) => Ajustes(
+    tempos: tempos,
+    regras: regras,
+    frases: frases,
+    sugerirPalavras: sugerirPalavras,
+    preverLetras: ligada,
     voz: voz,
   );
 
@@ -129,6 +144,7 @@ class Ajustes {
     regras: regras,
     frases: frases,
     sugerirPalavras: sugerirPalavras,
+    preverLetras: preverLetras,
     voz: nova,
   );
 
@@ -142,6 +158,7 @@ class Ajustes {
     regras: regras,
     frases: frases,
     sugerirPalavras: sugerirPalavras,
+    preverLetras: preverLetras,
     voz: voz,
     tempos: TemposDaSessao(
       passo: passo ?? tempos.passo,
@@ -172,6 +189,7 @@ class Ajustes {
     regras: {...regras, sinal: regra},
     frases: frases,
     sugerirPalavras: sugerirPalavras,
+    preverLetras: preverLetras,
     voz: voz,
   );
 
@@ -216,6 +234,7 @@ class Ajustes {
     'ajudaPorGesto': tempos.ajudaPorGesto,
     'frases': frases,
     'sugerirPalavras': sugerirPalavras,
+    'preverLetras': preverLetras,
     'voz': voz.paraJson(),
     'regras': {
       for (final MapEntry(:key, :value) in regras.entries)

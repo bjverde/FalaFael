@@ -110,6 +110,10 @@ class Sessao {
   Vocabulario vocabulario;
   bool sugerirPalavras = true;
 
+  /// Se as letras mais prováveis vêm primeiro. Desligado, a ordem é sempre a
+  /// mesma, para quem prefere decorá-la.
+  bool preverLetras = true;
+
   List<String> _frasesProntas = const [];
   _Lista _lista = _Lista.letras;
 
@@ -387,6 +391,9 @@ class Sessao {
           ? vocabulario.sugerir(_frase.split(' ').last)
           : const [],
       temFrasesProntas: _frasesProntas.isNotEmpty,
+      ordemDasLetras: preverLetras
+          ? vocabulario.letrasDepoisDe(_frase.split(' ').last)
+          : letrasPorFrequencia,
     ),
   };
 

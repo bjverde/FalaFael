@@ -62,9 +62,10 @@ face. Measurements continue in issue
 - **Activate:** hold the SIM (yes) expression for 2 seconds. A sound plays and the
   screen turns green. To deactivate, hold the TALVEZ (maybe) one. After 2 minutes
   without use, the app goes back to sleep and keeps the sentence.
-- **Spell:** letters go by one at a time, from the most to the least common in
-  Portuguese. ESPAÇO (space) and FALAR (speak) appear among the letters. The screen
-  shows what each expression does:
+- **Spell:** letters go by one at a time, from the most to the least likely after what
+  has been written. ESPAÇO (space) and FALAR (speak) appear among the letters. The
+  settings can keep the order always the same. The screen shows what each expression
+  does:
   - **SIM** (yes) selects the option.
   - **NÃO** (no) goes back one option; right after a choice, it undoes that choice.
   - **TALVEZ** (maybe) speaks what has been written so far and starts over.
@@ -75,7 +76,8 @@ face. Measurements continue in issue
   leads to a list of sentences that are spoken without spelling. The list is edited in
   the settings.
 - **Complete words:** from two letters on, the app suggests up to two words, with
-  accents, and learns the ones the person uses most.
+  accents, and learns the ones the person uses most. The dictionary
+  has about 167,000 words and is stored inside the app, without using the internet.
 - **Speak:** the sentence is spoken aloud and shown in large letters, so the
   conversation partner can hear and read it.
 - **Ask for help:** hold NÃO for 3 seconds, even in standby, or use the emergency
@@ -235,7 +237,8 @@ FalaFael/
     │   ├── casca/       (shell) connection to the camera, voice, sounds and files
     │   └── tela/        (screen) interface
     ├── test/            automated tests
-    ├── assets/          face recognition model and sound cues
+    ├── assets/          face recognition model, dictionary and sound cues
+    ├── tool/            script that generates the dictionary
     ├── windows/         build files for Windows
     └── linux/           build files for Linux
 ```
@@ -256,3 +259,8 @@ The versions of `mediapipe_vision`, `camera` and `camera_desktop` are pinned in
 
 The `face_landmarker` model, included in `app/assets/mediapipe/`, is from Google and
 is also under the Apache 2.0 license, according to the MediaPipe documentation.
+
+The dictionary in `app/assets/dicionario/` is derived from the
+[Brazilian Portuguese dictionary of the Android keyboard](https://android.googlesource.com/platform/packages/inputmethods/LatinIME/+/refs/heads/main/dictionaries/),
+by the Android Open Source Project, under the Apache 2.0 license. It was converted by
+the script `app/tool/gerar_dicionario.dart`.

@@ -171,6 +171,14 @@ class _TelaAjustesState extends State<TelaAjustes> {
                 ),
               ),
               _Linha(
+                rotulo: 'Letras mais prováveis primeiro',
+                controle: Switch(
+                  value: _ajustes.preverLetras,
+                  activeTrackColor: Cores.verde,
+                  onChanged: (v) => _mudar(_ajustes.comPrevisao(v)),
+                ),
+              ),
+              _Linha(
                 rotulo: 'Sugerir palavras',
                 controle: Switch(
                   value: _ajustes.sugerirPalavras,

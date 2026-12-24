@@ -79,6 +79,12 @@ class Controlador extends ChangeNotifier {
     sessao
       ..vocabulario = Vocabulario(await armazenamento.carregarPalavras())
       ..aoAprender = _salvarPalavras;
+    // Demora um pouco para abrir; até lá, valem as palavras iniciais.
+    unawaited(
+      armazenamento.carregarDicionario().then(
+        (d) => sessao.vocabulario.dicionario = d,
+      ),
+    );
     leitor.addListener(_aoLer);
     unawaited(leitor.iniciar());
     _timer = Timer.periodic(const Duration(milliseconds: 50), (_) => _tique());
@@ -104,6 +110,7 @@ class Controlador extends ChangeNotifier {
     _ajustes = novos;
     sessao.frasesProntas = novos.frases;
     sessao.sugerirPalavras = novos.sugerirPalavras;
+    sessao.preverLetras = novos.preverLetras;
     sessao.tempos = novos
         .comTempos(ajudaPorGesto: novos.podePedirAjudaPorGesto)
         .tempos;
