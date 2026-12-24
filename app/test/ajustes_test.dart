@@ -64,6 +64,24 @@ void main() {
       );
     });
 
+    test('o NÃO antigo, de fechar os olhos, vira fazer bico', () {
+      final antigos = const Ajustes()
+          .comRegra(
+            Sinal.nao,
+            regrasIniciais[Sinal.nao]!.copiar(expressao: Expressao.fecharOlhos),
+          )
+          .comLimiar(Sinal.sim, 0.24);
+      final json = antigos.paraJson();
+      expect(
+        Ajustes.deJson(json).regras[Sinal.nao]!.expressao,
+        Expressao.fecharOlhos,
+        reason: 'na versão 2, foi a pessoa que escolheu',
+      );
+      final lidos = Ajustes.deJson({...json, 'versao': 1});
+      expect(lidos.regras[Sinal.nao], same(regrasIniciais[Sinal.nao]));
+      expect(lidos.regras[Sinal.sim]!.limiar, closeTo(0.24, 0.001));
+    });
+
     test('trocar a expressão pula as que já estão em uso', () {
       var ajustes = const Ajustes();
       final vistas = <Expressao>{};
@@ -73,7 +91,7 @@ void main() {
       }
       expect(vistas, hasLength(4));
       expect(vistas, isNot(contains(Expressao.abrirBoca)));
-      expect(vistas, isNot(contains(Expressao.fecharOlhos)));
+      expect(vistas, isNot(contains(Expressao.fazerBico)));
     });
 
     test('o limiar respeita os limites e fica acima da soltura', () {
@@ -93,7 +111,7 @@ void main() {
         (sinal, ms) => rosto(
           sobrancelhas: sinal == Sinal.sim ? 0.3 : 0.05,
           // Uma piscada por segundo não estraga o repouso.
-          olhos: sinal == Sinal.nao || ms % 1000 < 90 ? 0.7 : 0.1,
+          bico: sinal == Sinal.nao || ms % 1000 < 90 ? 0.7 : 0.1,
           boca: sinal == Sinal.talvez ? 0.5 : 0.01,
         ),
       );
@@ -112,7 +130,7 @@ void main() {
     test('expressão igual ao repouso mantém a regra anterior', () {
       final calibracao = _calibrar(
         (sinal, _) => rosto(
-          olhos: sinal == Sinal.nao ? 0.7 : 0.1,
+          bico: sinal == Sinal.nao ? 0.7 : 0.1,
           boca: sinal == Sinal.talvez ? 0.5 : 0,
         ),
       );
@@ -127,7 +145,7 @@ void main() {
       final calibracao = _calibrar(
         (sinal, _) => rosto(
           sobrancelhas: sinal == Sinal.sim || sinal == Sinal.talvez ? 0.8 : 0,
-          olhos: sinal == Sinal.nao ? 0.7 : 0.1,
+          bico: sinal == Sinal.nao ? 0.7 : 0.1,
           boca: sinal == Sinal.talvez ? 0.5 : 0,
         ),
       );

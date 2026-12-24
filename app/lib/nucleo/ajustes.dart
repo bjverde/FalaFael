@@ -34,6 +34,13 @@ class Ajustes {
       final lida = regrasLidas is Map ? regrasLidas[sinal.name] : null;
       regras[sinal] = _regraDeJson(lida, regrasIniciais[sinal]!);
     }
+    // Até a versão 1, o NÃO inicial era fechar os olhos.
+    if (json['versao'] == 1 &&
+        regras[Sinal.nao]!.expressao == Expressao.fecharOlhos &&
+        regras[Sinal.sim]!.expressao != Expressao.fazerBico &&
+        regras[Sinal.talvez]!.expressao != Expressao.fazerBico) {
+      regras[Sinal.nao] = regrasIniciais[Sinal.nao]!;
+    }
     final frases = json['frases'];
     final expressoes = {for (final r in regras.values) r.expressao};
     return Ajustes(
@@ -161,7 +168,7 @@ class Ajustes {
   }
 
   Map<String, dynamic> paraJson() => {
-    'versao': 1,
+    'versao': 2,
     'passo': tempos.passo.inMilliseconds,
     'ativar': tempos.ativar.inMilliseconds,
     'dormir': tempos.dormir.inMilliseconds,

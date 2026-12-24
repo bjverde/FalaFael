@@ -92,6 +92,7 @@ LeituraFacial rosto({
   double olhos = 0,
   double boca = 0,
   double testa = 0,
+  double bico = 0,
 }) => LeituraFacial(
   rostoDetectado: true,
   valores: {
@@ -103,6 +104,7 @@ LeituraFacial rosto({
     'jawOpen': boca,
     'browDownLeft': testa,
     'browDownRight': testa,
+    'mouthPucker': bico,
   },
   latencia: const Duration(milliseconds: 20),
 );
