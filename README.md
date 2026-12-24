@@ -15,6 +15,7 @@ converse com qualquer um sem depender de um intérprete.
 | Documento | O que contém |
 |---|---|
 | [Brainstorm do projeto](docs/brainstorm.md) | Visão, arquitetura, plataformas, roadmap, ideias de interface e pesquisa de soluções existentes |
+| [Roteiro](docs/roteiro.md) | Etapas para tornar o app viável, com link para a issue de cada uma |
 | [Instruções para agentes de IA](AGENTS.md) | Regras de idioma, documentação, código e segurança que os agentes de IA seguem neste repositório |
 
 Todo documento novo do projeto entra nesta lista. O português do Brasil é o idioma
@@ -44,6 +45,24 @@ nunca as imagens. O pacote não oferece opção para desligar esse envio. O
 reconhecimento funciona sem internet. Detalhes em
 [Privacy and licenses](https://github.com/google/flutter-mediapipe/blob/main/doc/privacy_and_licenses.md)
 (em inglês).
+
+## Baixar e abrir no Windows
+
+Não é preciso instalar o Flutter nem o Visual Studio. É preciso ter uma conta no
+GitHub.
+
+1. Entre no GitHub e abra as
+   [compilações do app](https://github.com/bjverde/FalaFael/actions/workflows/app.yml).
+2. Abra a compilação mais recente com a marca verde.
+3. No fim da página, em **Artifacts**, baixe **FalaFael-windows-x64**.
+4. Clique com o botão direito no arquivo baixado, escolha **Extrair Tudo** e abra
+   `falafael.exe` na pasta extraída. Os outros arquivos precisam ficar junto dele.
+
+O app ainda não tem assinatura digital, então o Windows pode mostrar um aviso. Se
+você baixou o arquivo desta página, clique em **Mais informações** e em
+**Executar assim mesmo**. Cada arquivo fica disponível por até 90 dias.
+
+As duas próximas seções são só para quem vai programar.
 
 ## Preparar o Windows (só na primeira vez)
 
@@ -94,9 +113,12 @@ FalaFael/
 ├── CLAUDE.md            faz o Claude Code ler o AGENTS.md
 ├── GEMINI.md            faz o Gemini ler o AGENTS.md
 ├── .gitattributes       regras de fim de linha e de arquivos binários
+├── .github/workflows/   testes automáticos e compilação para Windows no GitHub
 ├── docs/                documentação
-│   ├── brainstorm.md    documento em português (principal)
-│   └── brainstorm.en.md tradução para o inglês
+│   ├── brainstorm.md    visão e ideias do projeto, em português (principal)
+│   ├── brainstorm.en.md tradução para o inglês
+│   ├── roteiro.md       etapas do projeto, em português (principal)
+│   └── roteiro.en.md    tradução para o inglês
 └── app/                 o aplicativo Flutter
     ├── pubspec.yaml     nome, versão e pacotes usados pelo app
     ├── lib/             código do app
