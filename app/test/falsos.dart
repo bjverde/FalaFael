@@ -58,6 +58,12 @@ class SonsFalsos implements Sons {
 class ArmazenamentoFalso implements Armazenamento {
   Ajustes guardados = const Ajustes();
   final anotacoes = <Anotacao>[];
+  Map<String, int> palavras = {};
+  @override
+  Future<Map<String, int>> carregarPalavras() async => palavras;
+  @override
+  Future<void> salvarPalavras(Map<String, int> usos) async =>
+      palavras = Map.of(usos);
   @override
   Future<Ajustes> carregar() async => guardados;
   @override

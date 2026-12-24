@@ -57,6 +57,10 @@ uma pessoa com webcam**. Esse teste é a issue
 - **Soletrar:** as letras passam uma a uma, das mais comuns às mais raras. O SIM
   escolhe, o NÃO apaga e o TALVEZ volta ao começo. ESPAÇO e FALAR aparecem no meio
   das letras.
+- **Usar frases prontas:** antes da primeira letra, a opção FRASES leva a uma lista
+  de frases que são faladas sem soletrar. A lista é editada nos ajustes.
+- **Completar palavras:** a partir de duas letras, o app sugere até duas palavras, já
+  com acento, e aprende as que a pessoa mais usa.
 - **Falar:** a frase é dita em voz alta e aparece em letras grandes, para quem
   conversa ouvir e ler.
 - **Emergência:** um botão toca um alarme e pede ajuda até alguém parar.
@@ -68,7 +72,8 @@ abrir a boca (TALVEZ). Os valores são provisórios.
 
 Limitações conhecidas:
 
-- As letras ainda não têm acento nem cedilha.
+- As letras não têm acento nem cedilha; eles só aparecem nas palavras sugeridas e nas
+  frases prontas.
 - No Linux, o app não fala.
 - A interface está apenas em português.
 
@@ -88,9 +93,13 @@ Serve para experimentar sem câmera.
 As imagens são processadas no próprio computador: o app não as grava nem as envia
 pela internet.
 
-Os ajustes e o registro das detecções ficam guardados só no aparelho e contêm apenas
-números, datas e nomes de sinais e expressões. A frase montada não é gravada. O caminho do
+Os ajustes, as frases prontas e o registro das detecções ficam guardados só no
+aparelho. O registro contém apenas números, datas e nomes de sinais e expressões. O caminho do
 registro aparece em **Ajustes > Medir e testar**.
+
+Para melhorar as sugestões, o app também guarda no aparelho as palavras faladas e
+quantas vezes cada uma foi usada, sem a frase nem a data. O botão **Esquecer**, nos
+ajustes, apaga essa lista.
 
 A biblioteca MediaPipe, do Google, envia ao Google métricas de uso quando há
 internet: a tarefa usada, tempos de resposta, contagens e versões do sistema,

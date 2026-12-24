@@ -1,11 +1,15 @@
 import 'package:falafael/casca/leitor_facial.dart';
+import 'package:falafael/nucleo/ajustes.dart';
 import 'package:falafael/nucleo/leitura_facial.dart';
 import 'package:falafael/nucleo/registro.dart';
 import 'package:falafael/nucleo/sessao.dart';
 import 'package:falafael/nucleo/sinais.dart';
+import 'package:falafael/tela/componentes.dart';
 import 'package:falafael/tela/tela_calibracao.dart';
+import 'package:falafael/tela/tela_frases.dart';
 import 'package:falafael/tela/tela_painel.dart';
 import 'package:falafael/tela/tela_principal.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,6 +38,14 @@ void main() {
     await tester.pump();
   }
 
+  /// Simula a passagem do tempo, um passo por vez, até a opção aparecer.
+  void irAte(String rotulo) {
+    for (var s = 60; c.controlador.sessao.opcaoAtual.rotulo != rotulo; s += 3) {
+      if (s > 110) fail('$rotulo não apareceu.');
+      c.controlador.agir((sessao, _) => sessao.tique(Duration(seconds: s)));
+    }
+  }
+
   /// Encerra o relógio do app, que os testes não deixam ficar pendente.
   Future<void> fechar(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
@@ -58,22 +70,20 @@ void main() {
 
       await tester.sendKeyEvent(LogicalKeyboardKey.space);
       await tester.pump();
+      expect(find.text('ESTOU COM SEDE'), findsOneWidget);
+      await tester.tap(find.text('Apagar'));
+      irAte('A');
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pump();
       expect(c.controlador.sessao.frase, 'A');
       expect(find.text('Último sinal: SIM'), findsOneWidget);
       await tester.tap(find.text('Apagar'));
       await tester.pump();
       expect(c.controlador.sessao.frase, '');
 
+      irAte('A');
       await tester.sendKeyEvent(LogicalKeyboardKey.space);
-      // Simula a passagem do tempo, um passo por vez.
-      for (
-        var s = 60;
-        c.controlador.sessao.opcaoAtual.rotulo != 'FALAR';
-        s += 3
-      ) {
-        if (s > 110) fail('FALAR não apareceu.');
-        c.controlador.agir((sessao, _) => sessao.tique(Duration(seconds: s)));
-      }
+      irAte('FALAR');
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pump();
@@ -125,6 +135,7 @@ void main() {
   }
 
   testWidgets('o rosto ativa o app e escolhe a letra', (tester) async {
+    c.armazenamento.guardados = const Ajustes().comFrases(const []);
     await abrir(tester);
     Future<void> fazer(LeituraFacial Function() leitura, int ms) =>
         tester.runAsync(() async {
@@ -217,6 +228,55 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     expect(c.controlador.sessao.ativa, isTrue);
     await fechar(tester);
+  });
+
+  testWidgets('frases prontas podem ser incluídas, movidas e tiradas', (
+    tester,
+  ) async {
+    c.armazenamento.guardados = const Ajustes().comFrases(['Um', 'Dois']);
+    await abrir(
+      tester,
+      tamanho: const Size(360, 640),
+      tela: (c) => TelaFrases(controlador: c.controlador),
+    );
+    await tester.enterText(find.byType(TextField), 'Boa noite, tudo bem?');
+    await tester.tap(find.text('Incluir'));
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.arrow_upward).last);
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.delete).first);
+    await tester.pump();
+    expect(c.armazenamento.guardados.frases, ['Boa noite, tudo bem?', 'Dois']);
+    expect(c.controlador.sessao.frasesProntas, c.controlador.ajustes.frases);
+    await fechar(tester);
+  });
+
+  testWidgets('a frase grande não parte palavras', (tester) async {
+    for (final largura in [250.0, 400.0, 900.0]) {
+      const frase = 'QUERO IR AO BANHEIRO';
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Center(
+            child: SizedBox(
+              width: largura,
+              height: 300,
+              child: const TextoAjustado(frase),
+            ),
+          ),
+        ),
+      );
+      final texto = tester.renderObject<RenderParagraph>(
+        find.byType(RichText).last,
+      );
+      final inicio = frase.indexOf('BANHEIRO');
+      expect(
+        texto.getBoxesForSelection(
+          TextSelection(baseOffset: inicio, extentOffset: frase.length),
+        ),
+        hasLength(1),
+        reason: 'largura $largura',
+      );
+    }
   });
 
   testWidgets('calibração sem rosto avisa', (tester) async {

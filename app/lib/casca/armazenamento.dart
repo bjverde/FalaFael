@@ -12,6 +12,10 @@ import '../nucleo/registro.dart';
 abstract class Armazenamento {
   Future<Ajustes> carregar();
   Future<void> salvar(Ajustes ajustes);
+
+  /// Palavras já usadas e quantas vezes.
+  Future<Map<String, int>> carregarPalavras();
+  Future<void> salvarPalavras(Map<String, int> usos);
   Future<void> anotar(Anotacao anotacao);
 
   /// Caminho do registro de detecções, quando houver.
@@ -21,6 +25,7 @@ abstract class Armazenamento {
 /// Guarda tudo no próprio aparelho.
 class ArmazenamentoLocal implements Armazenamento {
   static const _chave = 'ajustes';
+  static const _chaveDasPalavras = 'palavras';
   Future<void> _fila = Future.value();
 
   @override
@@ -44,6 +49,30 @@ class ArmazenamentoLocal implements Armazenamento {
       );
     } catch (e) {
       debugPrint('Não consegui salvar os ajustes: $e');
+    }
+  }
+
+  @override
+  Future<Map<String, int>> carregarPalavras() async {
+    try {
+      final texto = await SharedPreferencesAsync().getString(_chaveDasPalavras);
+      if (texto == null) return {};
+      return (jsonDecode(texto) as Map<String, dynamic>).cast<String, int>();
+    } catch (e) {
+      debugPrint('Palavras ilegíveis, começando de novo: $e');
+      return {};
+    }
+  }
+
+  @override
+  Future<void> salvarPalavras(Map<String, int> usos) async {
+    try {
+      await SharedPreferencesAsync().setString(
+        _chaveDasPalavras,
+        jsonEncode(usos),
+      );
+    } catch (e) {
+      debugPrint('Não consegui salvar as palavras: $e');
     }
   }
 
