@@ -360,10 +360,10 @@ sol, já que o aparelho pode ser usado ao ar livre.
 
 ### 8.7 Protótipos visuais (versão 1)
 
-Os desenhos ainda não estão no repositório. O conteúdo das telas (frase
+Os desenhos estão em [`docs/imagens/`](imagens/). O conteúdo das telas (frase
 "QUERO ÁG", sugestão "água", botões "Ajustes" e "Apagar") é só ilustrativo.
 
-**Tela 1: horizontal, em espera** (960×600)
+**[Tela 1: horizontal, em espera](imagens/tela-1-horizontal-espera.png)** (960×600)
 
 - Borda da tela cinza (`#44475A`), fundo `#282A36`.
 - Centro: câmera grande com o rosto do usuário.
@@ -372,7 +372,7 @@ Os desenhos ainda não estão no repositório. O conteúdo das telas (frase
   mínimo 96 px de altura.
 - Faixa de baixo: "Para ativar: [gesto a definir]" e explicação do gesto.
 
-**Tela 2: horizontal, ativado** (960×600)
+**[Tela 2: horizontal, ativado](imagens/tela-2-horizontal-ativado.png)** (960×600)
 
 - Borda da tela e moldura da câmera em verde `#50FA7B`.
 - Câmera com selo "LENDO EXPRESSÕES" e "Último sinal: SIM".
@@ -384,14 +384,14 @@ Os desenhos ainda não estão no repositório. O conteúdo das telas (frase
   já aplica o princípio da seção 8.6, e a horizontal deve ser refeita da mesma
   forma.
 
-**Tela 3: vertical, em espera** (390×844)
+**[Tela 3: vertical, em espera](imagens/tela-3-vertical-espera.png)** (390×844)
 
 - Topo: status "EM ESPERA" e indicador "Rosto detectado".
 - Centro: câmera ocupando quase toda a tela.
 - Abaixo: "Para ativar: [gesto a definir]".
 - Base: botão "Ativar" largo (contorno verde) e botão "SOS" vermelho.
 
-**Tela 4: vertical, ativado** (390×844)
+**[Tela 4: vertical, ativado](imagens/tela-4-vertical-ativado.png)** (390×844)
 
 - Borda verde em toda a tela.
 - Topo: miniatura do rosto (perto da câmera frontal), status "OUVINDO" em verde,
@@ -401,6 +401,9 @@ Os desenhos ainda não estão no repositório. O conteúdo das telas (frase
 - Base: três botões grandes lado a lado, "Desativar", "Apagar" e "SOS".
 
 ## 9. Vídeo conceitual (divulgação)
+
+O [vídeo de demonstração](videos/demonstracao-conceitual.mp4), de 10 segundos, foi gerado
+por inteligência artificial, com personagens fictícios.
 
 ### 9.1 Ferramenta
 
