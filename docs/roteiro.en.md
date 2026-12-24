@@ -60,6 +60,7 @@ The order may change depending on the outcome of issue [#16](https://github.com/
 | [#36](https://github.com/bjverde/FalaFael/issues/36) | Predict the next letters with an offline dictionary | Most likely letters first, without internet |
 | [#39](https://github.com/bjverde/FalaFael/issues/39) | Choose the voice: male, female and pitch | A voice that represents the person, without internet |
 | [#40](https://github.com/bjverde/FalaFael/issues/40) | Adjust the voice volume | Turn it up and down in the settings |
+| [#44](https://github.com/bjverde/FalaFael/issues/44) | Manual of the basics | Know which movement to use for each item on the screen |
 
 ## How we work
 

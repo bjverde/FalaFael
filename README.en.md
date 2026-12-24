@@ -44,6 +44,7 @@ are only illustrative.
 
 | Document | Contents |
 |---|---|
+| [Manual](docs/manual.en.md) | The basics: which movement to use for each item on the screen |
 | [Project brainstorm](docs/brainstorm.en.md) | Vision, architecture, platforms, roadmap, interface ideas and research on existing solutions |
 | [Roadmap](docs/roteiro.en.md) | Steps to make the app viable, with a link to the issue of each one |
 | [Instructions for AI agents](AGENTS.en.md) | Language, documentation, code and security rules that AI agents follow in this repository |
@@ -58,6 +59,8 @@ The app now covers the whole path from face to speech. In the **first webcam tes
 Windows 11, it was possible to activate the app and write a sentence using only the
 face. Measurements continue in issue
 [#16](https://github.com/bjverde/FalaFael/issues/16).
+
+To learn how to use it, see the **[Manual](docs/manual.en.md)**.
 
 - **Activate:** hold the SIM (yes) expression for 2 seconds. A sound plays and the
   screen turns green. To deactivate, hold the TALVEZ (maybe) one. After 2 minutes
@@ -237,6 +240,8 @@ FalaFael/
 ├── docs/                documentation
 │   ├── brainstorm.md    project vision and ideas, in Portuguese (main version)
 │   ├── brainstorm.en.md English translation
+│   ├── manual.md        the basics, in Portuguese (main version)
+│   ├── manual.en.md     English translation
 │   ├── roteiro.md       project roadmap, in Portuguese (main version)
 │   ├── roteiro.en.md    English translation
 │   ├── imagens/         (images) screen prototypes and flags

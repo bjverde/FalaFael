@@ -40,6 +40,7 @@ vertical (celular). Eles não mostram o app atual, e os textos são só ilustrat
 
 | Documento | O que contém |
 |---|---|
+| [Manual](docs/manual.md) | Funcionamento básico: qual movimento usar para cada item da tela |
 | [Brainstorm do projeto](docs/brainstorm.md) | Visão, arquitetura, plataformas, roadmap, ideias de interface e pesquisa de soluções existentes |
 | [Roteiro](docs/roteiro.md) | Etapas para tornar o app viável, com link para a issue de cada uma |
 | [Instruções para agentes de IA](AGENTS.md) | Regras de idioma, documentação, código e segurança que os agentes de IA seguem neste repositório |
@@ -53,6 +54,8 @@ atualizadas juntas.
 O app já tem o caminho completo, do rosto à fala. No **primeiro teste com webcam**, no
 Windows 11, foi possível ativar o app e escrever uma frase só com o rosto. As medições
 continuam na issue [#16](https://github.com/bjverde/FalaFael/issues/16).
+
+Para aprender a usar, veja o **[Manual](docs/manual.md)**.
 
 - **Ativar:** segure a expressão de SIM por 2 segundos. Um som avisa, e a tela fica
   verde. Para desativar, segure a de TALVEZ. Sem uso por 2 minutos, o app volta a
@@ -225,6 +228,8 @@ FalaFael/
 ├── docs/                documentação
 │   ├── brainstorm.md    visão e ideias do projeto, em português (principal)
 │   ├── brainstorm.en.md tradução para o inglês
+│   ├── manual.md        funcionamento básico, em português (principal)
+│   ├── manual.en.md     tradução para o inglês
 │   ├── roteiro.md       etapas do projeto, em português (principal)
 │   ├── roteiro.en.md    tradução para o inglês
 │   ├── imagens/         protótipos das telas e bandeiras

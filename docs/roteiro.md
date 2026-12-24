@@ -55,6 +55,7 @@ A ordem pode mudar conforme o resultado da issue [#16](https://github.com/bjverd
 | [#36](https://github.com/bjverde/FalaFael/issues/36) | Prever as próximas letras com um dicionário offline | Letras mais prováveis primeiro, sem internet |
 | [#39](https://github.com/bjverde/FalaFael/issues/39) | Escolher a voz: masculina, feminina e tom | Uma voz que represente a pessoa, sem internet |
 | [#40](https://github.com/bjverde/FalaFael/issues/40) | Ajustar o volume da voz | Aumentar e diminuir nos ajustes |
+| [#44](https://github.com/bjverde/FalaFael/issues/44) | Manual do funcionamento básico | Saber qual movimento usar em cada item da tela |
 
 ## Como trabalhamos
 
