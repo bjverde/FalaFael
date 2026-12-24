@@ -13,6 +13,9 @@ control of their hands. The goal is to recognize facial expressions through the
 camera, run the letter scanning, build sentences and speak them aloud, so that
 the person can talk with anyone without depending on an interpreter.
 
+🤖 Project created using **vibe coding** with
+[Claude Code](https://claude.com/claude-code) and [Gemini](https://gemini.google.com/).
+
 ## Demo video
 
 An idea of how FalaFael should work in everyday life. The preview below has no
