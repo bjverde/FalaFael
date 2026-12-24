@@ -66,6 +66,12 @@ what it does:
 
 After turning it on, calibrate again so the app learns this movement.
 
+## Learned words
+
+The app first suggests the words the person speaks most. In **Ajustes > Palavras
+aprendidas** (Settings > Learned words), tap **Ver** (view) to check the list and forget
+one word or all of them.
+
 ## After the app speaks the sentence
 
 - **SIM:** repeats the sentence.

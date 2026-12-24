@@ -143,8 +143,8 @@ of the log is shown under **Ajustes > Medir e testar** (Settings > Measure and t
 
 To improve suggestions, the app also stores on the device the words that were spoken
 and how many times each was used, without the sentence or the date. Each profile has its
-own list. The **Esquecer**
-(forget) button in the settings deletes this list.
+own list. **Ajustes > Palavras aprendidas** (Settings > Learned words) shows the list and
+lets you forget one word or all of them.
 
 Google's MediaPipe library sends usage metrics to Google when there is an
 internet connection: the task used, response times, counts and system versions,

@@ -214,7 +214,7 @@ void main() {
       }
       expect(v.usos, hasLength(Vocabulario.maximoAprendido));
       expect(v.usos['você'], 2, reason: 'as mais usadas ficam');
-      v.esquecer();
+      v.esquecerTodas();
       expect(v.usos, isEmpty);
     });
 

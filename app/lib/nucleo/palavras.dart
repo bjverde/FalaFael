@@ -93,5 +93,7 @@ class Vocabulario {
         .forEach(_usos.remove);
   }
 
-  void esquecer() => _usos.clear();
+  void esquecer(String palavra) => _usos.remove(palavra);
+
+  void esquecerTodas() => _usos.clear();
 }

@@ -13,6 +13,7 @@ import 'cores.dart';
 import 'tela_calibracao.dart';
 import 'tela_frases.dart';
 import 'tela_painel.dart';
+import 'tela_palavras.dart';
 import 'tela_perfis.dart';
 
 /// Ajustes de tempo e de sinais. Tudo é guardado no aparelho na hora.
@@ -224,8 +225,9 @@ class _TelaAjustesState extends State<TelaAjustes> {
                     '${_controlador.sessao.vocabulario.usos.length}',
                 controle: FilledButton(
                   style: estiloDeBotao,
-                  onPressed: () => setState(_controlador.esquecerPalavras),
-                  child: const Text('Esquecer'),
+                  onPressed: () =>
+                      _abrir(TelaPalavras(controlador: _controlador)),
+                  child: const Text('Ver'),
                 ),
               ),
               for (final sinal in _ajustes.regras.keys) ..._sinal(sinal),

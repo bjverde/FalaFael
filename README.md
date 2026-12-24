@@ -132,8 +132,9 @@ aparelho. O registro contém apenas números, datas e nomes de sinais e express�
 registro aparece em **Ajustes > Medir e testar**.
 
 Para melhorar as sugestões, o app também guarda no aparelho as palavras faladas e
-quantas vezes cada uma foi usada, sem a frase nem a data. Cada perfil tem a sua lista. O botão **Esquecer**, nos
-ajustes, apaga essa lista.
+quantas vezes cada uma foi usada, sem a frase nem a data. Cada perfil tem a sua lista.
+Em **Ajustes > Palavras aprendidas**, dá para ver a lista e esquecer uma palavra ou
+todas.
 
 A biblioteca MediaPipe, do Google, envia ao Google métricas de uso quando há
 internet: a tarefa usada, tempos de resposta, contagens e versões do sistema,

@@ -155,7 +155,12 @@ class Controlador extends ChangeNotifier {
   );
 
   void esquecerPalavras() {
-    sessao.vocabulario.esquecer();
+    sessao.vocabulario.esquecerTodas();
+    _salvarPalavras();
+  }
+
+  void esquecerPalavra(String palavra) {
+    sessao.vocabulario.esquecer(palavra);
     _salvarPalavras();
   }
 

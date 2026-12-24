@@ -9,6 +9,7 @@ import 'package:falafael/tela/tela_ajustes.dart';
 import 'package:falafael/tela/tela_calibracao.dart';
 import 'package:falafael/tela/tela_frases.dart';
 import 'package:falafael/tela/tela_painel.dart';
+import 'package:falafael/tela/tela_palavras.dart';
 import 'package:falafael/tela/tela_principal.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -453,6 +454,38 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(find.text('Perfil: Pessoa 1'), findsOneWidget);
+    await fechar(tester);
+  });
+
+  testWidgets('mostra as palavras aprendidas e esquece uma ou todas', (
+    tester,
+  ) async {
+    c.armazenamento.palavrasDe[0] = {'casa': 1, 'sede': 3, 'água': 2};
+    await abrir(
+      tester,
+      tamanho: const Size(360, 640),
+      tela: (c) => TelaPalavras(controlador: c.controlador),
+    );
+    expect(find.text('3 vezes'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('sede')).dy,
+      lessThan(tester.getTopLeft(find.text('casa')).dy),
+    );
+    await tester.tap(find.byTooltip('Esquecer água'));
+    await tester.pump();
+    expect(c.armazenamento.palavras.keys, unorderedEquals(['casa', 'sede']));
+
+    await tester.tap(find.text('Esquecer todas'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    expect(c.armazenamento.palavras, hasLength(2));
+    await tester.tap(find.text('Esquecer todas'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Esquecer todas').last);
+    await tester.pumpAndSettle();
+    expect(c.armazenamento.palavras, isEmpty);
+    expect(find.textContaining('Nenhuma palavra ainda'), findsOneWidget);
     await fechar(tester);
   });
 

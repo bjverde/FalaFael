@@ -58,6 +58,11 @@ O **ATALHO** começa com o sorriso e vem desligado. Para ligar, abra
 
 Depois de ligar, calibre de novo, para o app aprender esse movimento.
 
+## Palavras aprendidas
+
+O app sugere primeiro as palavras que a pessoa mais fala. Em **Ajustes > Palavras
+aprendidas**, toque em **Ver** para conferir a lista e esquecer uma palavra ou todas.
+
 ## Depois que o app fala a frase
 
 - **SIM:** repete a frase.

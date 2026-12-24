@@ -45,27 +45,15 @@ class _TelaPerfisState extends State<TelaPerfis> {
       );
 
   Future<void> _apagar(Perfil p) async {
-    final sim = await showDialog<bool>(
-      context: context,
-      builder: (contexto) => AlertDialog(
-        title: Text('Apagar ${p.nome}?'),
-        content: const Text(
+    final sim = await confirmar(
+      context,
+      titulo: 'Apagar ${p.nome}?',
+      texto:
           'A calibração, os ajustes, as frases e as palavras aprendidas deste '
           'perfil serão apagados. Não dá para desfazer.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(contexto),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(contexto, true),
-            child: const Text('Apagar'),
-          ),
-        ],
-      ),
+      botao: 'Apagar',
     );
-    if (sim ?? false) await _fazer(_controlador.apagarPerfil(p.id));
+    if (sim) await _fazer(_controlador.apagarPerfil(p.id));
   }
 
   @override
