@@ -68,9 +68,9 @@ When you receive the command to close the version:
    the body, list the number and title of every issue in the version. Give the pull
    request the same title.
 4. When that commit reaches `main`, GitHub creates the `vx.y.z` tag on it and a
-   release with the same name, the changes from the changelog and the number of every
-   issue (`.github/workflows/versao.yml`). Do not create them by hand; check that they
-   came out right.
+   release with the same name (`.github/workflows/versao.yml`). The text has the
+   changes from the changelog and every closed issue cited in the commits since the
+   previous version. Do not create them by hand; check that they came out right.
 5. Close the milestone.
 
 ## Good practices
