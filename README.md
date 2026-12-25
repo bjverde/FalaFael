@@ -43,7 +43,8 @@ vertical (celular). Eles não mostram o app atual, e os textos são só ilustrat
 | [Manual](docs/manual.md) | Funcionamento básico: qual movimento usar para cada item da tela |
 | [Brainstorm do projeto](docs/brainstorm.md) | Visão, arquitetura, plataformas, roadmap, ideias de interface e pesquisa de soluções existentes |
 | [Roteiro](docs/roteiro.md) | Etapas para tornar o app viável, com link para a issue de cada uma |
-| [Instruções para agentes de IA](AGENTS.md) | Regras de idioma, documentação, código e segurança que os agentes de IA seguem neste repositório |
+| [Changelog](CHANGELOG.md) | O que mudou em cada versão, com link para as issues |
+| [Instruções para agentes de IA](AGENTS.md) | Regras de idioma, documentação, código, versões e segurança que os agentes de IA seguem neste repositório |
 
 Todo documento novo do projeto entra nesta lista. O português do Brasil é o idioma
 principal; cada documento tem uma tradução para o inglês, e as duas versões são
@@ -220,12 +221,15 @@ FalaFael/
 ├── README.md            este documento
 ├── README.en.md         tradução deste documento para o inglês
 ├── LICENSE              licença do projeto
+├── CHANGELOG.md         o que mudou em cada versão, em português (principal)
+├── CHANGELOG.en.md      tradução para o inglês
 ├── AGENTS.md            instruções para agentes de IA
 ├── AGENTS.en.md         tradução das instruções para o inglês
 ├── CLAUDE.md            faz o Claude Code ler o AGENTS.md
 ├── GEMINI.md            faz o Gemini ler o AGENTS.md
 ├── .gitattributes       regras de fim de linha e de arquivos binários
-├── .github/workflows/   testes automáticos e compilação para Windows no GitHub
+├── .github/workflows/   testes, compilação para Windows e publicação das versões no GitHub
+├── .github/scripts/     script que cria a tag e a release de uma versão
 ├── docs/                documentação
 │   ├── brainstorm.md    visão e ideias do projeto, em português (principal)
 │   ├── brainstorm.en.md tradução para o inglês
