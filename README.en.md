@@ -239,7 +239,8 @@ FalaFael/
 ├── CLAUDE.md            makes Claude Code read AGENTS.md
 ├── GEMINI.md            makes Gemini read AGENTS.md
 ├── .gitattributes       line ending and binary file rules
-├── .github/workflows/   automated tests and Windows build on GitHub
+├── .github/workflows/   tests, Windows build and publishing of versions on GitHub
+├── .github/scripts/     script that creates the tag and release of a version
 ├── docs/                documentation
 │   ├── brainstorm.md    project vision and ideas, in Portuguese (main version)
 │   ├── brainstorm.en.md English translation

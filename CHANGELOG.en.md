@@ -12,6 +12,7 @@ to the issue.
 ## Unreleased
 
 - Project rules for versions and changelog ([#47](https://github.com/bjverde/FalaFael/issues/47))
+- Tag and release created by GitHub when a version is closed ([#49](https://github.com/bjverde/FalaFael/issues/49))
 
 ## 0.6.0 - 2026-12-24
 

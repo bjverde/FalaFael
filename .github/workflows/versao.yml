@@ -1,0 +1,29 @@
+# Cria a tag e a release quando o commit que fecha uma versão, com o título
+# "🚀  v x.y.z", chega à main. As regras estão no AGENTS.md.
+name: Versão
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: versao
+
+jobs:
+  publicar:
+    name: Tag e release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Publicar a versão fechada, se houver
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANTES: ${{ github.event.before }}
+          DEPOIS: ${{ github.sha }}
+        run: .github/scripts/publicar_versao.sh "$ANTES" "$DEPOIS"

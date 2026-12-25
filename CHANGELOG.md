@@ -9,6 +9,7 @@ mudança leva à issue.
 ## Não lançado
 
 - Regras de versão e changelog do projeto ([#47](https://github.com/bjverde/FalaFael/issues/47))
+- Tag e release criadas pelo GitHub ao fechar uma versão ([#49](https://github.com/bjverde/FalaFael/issues/49))
 
 ## 0.6.0 - 2026-12-24
 

@@ -59,9 +59,9 @@ Quando receber o comando para fechar a versão:
 3. Use no título do commit exatamente `🚀  v x.y.z`, com dois espaços depois do
    emoji. No corpo, liste o número e o título de todas as issues da versão. Dê o
    mesmo título ao pull request.
-4. Quando esse commit estiver na `main`, crie nele a tag `vx.y.z` e uma release com
-   o mesmo nome. O texto da release traz as mudanças do changelog e o número de
-   todas as issues da versão.
+4. Quando esse commit chega à `main`, o GitHub cria nele a tag `vx.y.z` e uma release
+   com o mesmo nome, as mudanças do changelog e o número de todas as issues
+   (`.github/workflows/versao.yml`). Não as crie à mão; confira se saíram certas.
 5. Feche o milestone.
 
 ## Boas práticas
