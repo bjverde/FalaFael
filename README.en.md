@@ -47,7 +47,8 @@ are only illustrative.
 | [Manual](docs/manual.en.md) | The basics: which movement to use for each item on the screen |
 | [Project brainstorm](docs/brainstorm.en.md) | Vision, architecture, platforms, roadmap, interface ideas and research on existing solutions |
 | [Roadmap](docs/roteiro.en.md) | Steps to make the app viable, with a link to the issue of each one |
-| [Instructions for AI agents](AGENTS.en.md) | Language, documentation, code and security rules that AI agents follow in this repository |
+| [Changelog](CHANGELOG.en.md) | What changed in each version, with links to the issues |
+| [Instructions for AI agents](AGENTS.en.md) | Language, documentation, code, version and security rules that AI agents follow in this repository |
 
 Every new project document is added to this list. Brazilian Portuguese is the main
 language; each document has an English translation, and both versions are updated
@@ -231,6 +232,8 @@ FalaFael/
 ├── README.md            original of this document, in Portuguese
 ├── README.en.md         this document
 ├── LICENSE              project license
+├── CHANGELOG.md         what changed in each version, in Portuguese (main version)
+├── CHANGELOG.en.md      English translation
 ├── AGENTS.md            instructions for AI agents, in Portuguese (main version)
 ├── AGENTS.en.md         English translation of the instructions
 ├── CLAUDE.md            makes Claude Code read AGENTS.md

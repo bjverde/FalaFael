@@ -39,6 +39,39 @@ description, the folder structure and the list of documents are in the
 - Before finishing a code change, run `flutter analyze` and `flutter test`. Say
   what was tested and on which system.
 
+## Versions and changelog
+
+- **Numbering:** use [semantic versioning](https://semver.org/). While the version
+  starts with 0, a new feature or an incompatible change increases the second number
+  (0.6.0 → 0.7.0), and a fix increases the third (0.6.0 → 0.6.1). Moving to 1.0.0 is
+  a human's decision.
+- **Issues:** each version has a GitHub milestone named `vx.y.z`. If the one for the
+  next version does not exist, create it. Assign to it every issue that goes into the
+  version.
+- **Changelog:** record each change in `CHANGELOG.md` and `CHANGELOG.en.md`, in the
+  "Unreleased" section ("Não lançado" in Portuguese), with the issue number, in the
+  same change.
+- **Who closes a version:** only a human, with an explicit command, such as "close
+  version 0.7.0". Finishing the issues or approving a pull request is not that
+  command. Without it, do not change the version number, do not create a tag or a
+  release, and do not start the next version. You may suggest closing it and the
+  number.
+
+When you receive the command to close the version:
+
+1. Check the issues in the milestone. If any is open, ask whether it moves to the
+   next version.
+2. In a single commit, change the number in `app/pubspec.yaml` and, in both
+   changelogs, replace "Unreleased" with the number and the date, leaving an empty
+   "Unreleased" section above.
+3. Use exactly `🚀  v x.y.z` as the commit title, with two spaces after the emoji. In
+   the body, list the number and title of every issue in the version. Give the pull
+   request the same title.
+4. Once that commit is on `main`, create the `vx.y.z` tag on it and a release with
+   the same name. The release text has the changes from the changelog and the number
+   of every issue in the version.
+5. Close the milestone.
+
 ## Good practices
 
 - **Minimal changes:** change only what was asked, without refactoring unrelated

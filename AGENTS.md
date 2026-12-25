@@ -34,6 +34,36 @@ projeto, a estrutura de pastas e a lista de documentos estão no
 - Antes de concluir uma alteração no código, rode `flutter analyze` e
   `flutter test`. Diga o que foi testado e em qual sistema.
 
+## Versões e changelog
+
+- **Numeração:** use o [versionamento semântico](https://semver.org/lang/pt-BR/).
+  Enquanto a versão começar com 0, funcionalidade nova ou mudança incompatível
+  aumenta o segundo número (0.6.0 → 0.7.0), e correção aumenta o terceiro
+  (0.6.0 → 0.6.1). A passagem para a 1.0.0 é decisão de um humano.
+- **Issues:** cada versão tem um milestone no GitHub, com o nome `vx.y.z`. Se o da
+  próxima versão não existir, crie-o. Associe a ele toda issue que entrar na versão.
+- **Changelog:** registre cada mudança em `CHANGELOG.md` e `CHANGELOG.en.md`, na
+  seção "Não lançado", com o número da issue, na mesma alteração.
+- **Quem fecha a versão:** só um humano, com um comando explícito, como "feche a
+  versão 0.7.0". Terminar as issues ou aprovar um pull request não é esse comando.
+  Sem ele, não mude o número da versão, não crie tag nem release e não comece a
+  versão seguinte. Você pode sugerir o fechamento e o número.
+
+Quando receber o comando para fechar a versão:
+
+1. Confira as issues do milestone. Se alguma estiver aberta, pergunte se ela passa
+   para a próxima versão.
+2. Em um só commit, mude o número em `app/pubspec.yaml` e, nos dois changelogs,
+   troque "Não lançado" pelo número e pela data, deixando uma seção "Não lançado"
+   vazia acima.
+3. Use no título do commit exatamente `🚀  v x.y.z`, com dois espaços depois do
+   emoji. No corpo, liste o número e o título de todas as issues da versão. Dê o
+   mesmo título ao pull request.
+4. Quando esse commit estiver na `main`, crie nele a tag `vx.y.z` e uma release com
+   o mesmo nome. O texto da release traz as mudanças do changelog e o número de
+   todas as issues da versão.
+5. Feche o milestone.
+
 ## Boas práticas
 
 - **Alterações mínimas:** mude só o que foi pedido, sem refatorar código não
