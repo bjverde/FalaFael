@@ -7,9 +7,11 @@ import '../nucleo/ajustes.dart';
 import '../nucleo/leitura_facial.dart';
 import '../nucleo/sessao.dart';
 import '../nucleo/sinais.dart';
+import '../nucleo/varredura.dart';
 import '../nucleo/voz.dart';
 import 'componentes.dart';
 import 'cores.dart';
+import 'tela_ajuda.dart';
 import 'tela_calibracao.dart';
 import 'tela_frases.dart';
 import 'tela_painel.dart';
@@ -28,6 +30,10 @@ class TelaAjustes extends StatefulWidget {
 
 class _TelaAjustesState extends State<TelaAjustes> {
   bool _saindo = false;
+
+  /// Um VOLTAR que já vinha de antes, como o que fechou a tela de cima, não pode
+  /// fechar também esta.
+  bool _esperarSoltar = true;
 
   Controlador get _controlador => widget.controlador;
   Ajustes get _ajustes => _controlador.ajustes;
@@ -49,9 +55,9 @@ class _TelaAjustesState extends State<TelaAjustes> {
     // Com outra tela por cima, como a de frases, alguém está digitando.
     if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
     final detector = _controlador.detector..processar(leitura, agora);
-    if (_saindo || detector.mantidoPor(Sinal.talvez) < _ajustes.tempos.ativar) {
-      return;
-    }
+    final mantido = detector.mantidoPor(Sinal.voltar);
+    if (mantido == Duration.zero) _esperarSoltar = false;
+    if (_saindo || _esperarSoltar || mantido < _ajustes.tempos.ativar) return;
     _saindo = true;
     Navigator.pop(context);
   }
@@ -59,7 +65,17 @@ class _TelaAjustesState extends State<TelaAjustes> {
   void _mudar(Ajustes novos) =>
       setState(() => _controlador.mudarAjustes(novos));
 
+  void _mudarCriterio(int passo) {
+    const todos = CriterioDasLetras.values;
+    _mudar(
+      _ajustes.comCriterio(
+        todos[(_ajustes.criterio.index + passo) % todos.length],
+      ),
+    );
+  }
+
   Future<void> _abrir(Widget tela) async {
+    _esperarSoltar = true;
     await Navigator.push(
       context,
       MaterialPageRoute<void>(builder: (_) => tela),
@@ -92,6 +108,7 @@ class _TelaAjustesState extends State<TelaAjustes> {
                       child: BotaoGrande(
                         icone: Icons.face,
                         rotulo: 'Calibrar',
+                        empilhado: true,
                         fundo: Cores.verde,
                         texto: Cores.fundo,
                         aoTocar: () =>
@@ -101,8 +118,19 @@ class _TelaAjustesState extends State<TelaAjustes> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: BotaoGrande(
+                        icone: Icons.help_outline,
+                        rotulo: 'Ajuda',
+                        empilhado: true,
+                        aoTocar: () =>
+                            _abrir(TelaAjuda(controlador: _controlador)),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: BotaoGrande(
                         icone: Icons.bar_chart,
                         rotulo: 'Medir e testar',
+                        empilhado: true,
                         aoTocar: () =>
                             _abrir(TelaPainel(controlador: _controlador)),
                       ),
@@ -113,7 +141,7 @@ class _TelaAjustesState extends State<TelaAjustes> {
               const SizedBox(height: 12),
               Text(
                 'Para voltar sem usar as mãos, segure: '
-                '${_ajustes.regras[Sinal.talvez]!.expressao.descricao.toLowerCase()}.',
+                '${_ajustes.regras[Sinal.voltar]!.expressao.descricao.toLowerCase()}.',
                 style: const TextStyle(color: Cores.textoSuave, fontSize: 16),
               ),
               const SizedBox(height: 12),
@@ -186,11 +214,21 @@ class _TelaAjustesState extends State<TelaAjustes> {
                 ),
               ),
               _Linha(
-                rotulo: 'Letras mais prováveis primeiro',
+                rotulo: 'Mudar a ordem conforme o que já foi escrito',
                 controle: Switch(
                   value: _ajustes.preverLetras,
                   activeTrackColor: Cores.verde,
                   onChanged: (v) => _mudar(_ajustes.comPrevisao(v)),
+                ),
+              ),
+              _Linha(
+                rotulo: 'Ordem e grupos das letras',
+                controle: _Passos(
+                  valor: _ajustes.criterio.nome,
+                  largura: 170,
+                  icones: const (Icons.chevron_left, Icons.chevron_right),
+                  aoDiminuir: () => _mudarCriterio(-1),
+                  aoAumentar: () => _mudarCriterio(1),
                 ),
               ),
               _Linha(
@@ -202,7 +240,7 @@ class _TelaAjustesState extends State<TelaAjustes> {
                 ),
               ),
               _Linha(
-                rotulo: 'Atalho, um quarto sinal',
+                rotulo: 'O que o quarto sinal faz',
                 controle: _Passos(
                   valor: _ajustes.atalho.nome,
                   largura: 120,
@@ -327,7 +365,7 @@ class _TelaAjustesState extends State<TelaAjustes> {
   List<Widget> _sinal(Sinal sinal) {
     final regra = _ajustes.regras[sinal]!;
     return [
-      _titulo('Sinal ${sinal.nome}'),
+      _titulo('Sinal ${_ajustes.nomeDo(sinal)}'),
       _Linha(
         rotulo: 'Expressão',
         controle: _Passos(

@@ -11,9 +11,12 @@ import 'leitura_facial.dart';
 enum Sinal {
   sim('SIM'),
   nao('NÃO'),
-  talvez('TALVEZ'),
 
-  /// Opcional: só existe para quem o liga nos ajustes.
+  /// Volta ao que era antes. Com o app ativo, vale como APAGAR.
+  voltar('VOLTAR'),
+
+  /// O quarto sinal. Começa como ESPAÇO; pode ser trocado ou desligado nos
+  /// ajustes.
   atalho('ATALHO');
 
   const Sinal(this.nome);
@@ -71,7 +74,7 @@ const regrasIniciais = {
     soltura: 0.35,
     permanencia: Duration(milliseconds: 600),
   ),
-  Sinal.talvez: RegraDeSinal(
+  Sinal.voltar: RegraDeSinal(
     expressao: Expressao.abrirBoca,
     limiar: 0.4,
     soltura: 0.25,
@@ -79,14 +82,17 @@ const regrasIniciais = {
   ),
 };
 
-/// Ponto de partida do atalho. Um sorriso sem querer só muda a varredura de
-/// lugar, sem escrever nem apagar.
+/// Ponto de partida do atalho. Um sorriso sem querer só põe um espaço, que o
+/// APAGAR tira, ou muda a varredura de lugar.
 const regraDoAtalho = RegraDeSinal(
   expressao: Expressao.sorrir,
   limiar: 0.5,
   soltura: 0.35,
   permanencia: Duration(milliseconds: 600),
 );
+
+/// Os quatro sinais da configuração padrão.
+const regrasPadrao = {...regrasIniciais, Sinal.atalho: regraDoAtalho};
 
 /// Um sinal reconhecido.
 class EventoDeSinal {

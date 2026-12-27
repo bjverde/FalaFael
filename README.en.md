@@ -64,7 +64,7 @@ face. Measurements continue in issue
 To learn how to use it, see the **[Manual](docs/manual.en.md)**.
 
 - **Activate:** hold the SIM (yes) expression for 2 seconds. A sound plays and the
-  screen turns green. To deactivate, hold the TALVEZ (maybe) one. After 2 minutes
+  screen turns green. To deactivate, hold the VOLTAR (back) one. After 2 minutes
   without use, the app goes back to sleep and keeps the sentence.
 - **Spell:** letters go by one at a time, from the most to the least likely after what
   has been written. ESPAÇO (space) and FALAR (speak) appear among the letters. The
@@ -72,13 +72,19 @@ To learn how to use it, see the **[Manual](docs/manual.en.md)**.
   does:
   - **SIM** (yes) selects the option.
   - **NÃO** (no) goes back one option; right after a choice, it undoes that choice.
-  - **TALVEZ** (maybe) speaks what has been written so far and starts over.
+  - **VOLTAR** (back) works as **APAGAR** (delete): removes the last letter. In groups,
+    sentences and the menu, it returns to the letters.
+  - **ESPAÇO** (space) ends the word and starts another.
+- **Choose the order of the letters:** in the settings, from the most to the least
+  likely, or first the vowels and then the consonants. The
+  [manual](docs/manual.en.md#the-order-and-groups-of-the-letters) explains each criterion.
 - **Choose by groups:** the settings let the person choose a group of five letters
   first and then the letter. It pays off when the order is always the same. With the
   most likely letters first, going one by one is usually faster.
-- **Use a shortcut:** an optional fourth signal adds the ESPAÇO (space) straight to the
-  sentence or leads to the vowels, FALAR (speak), FRASES (sentences) or the MENU. It is off by default; when turned on, it
-  starts as a smile.
+- **Change the fourth command:** instead of ESPAÇO, it can lead to the vowels, FALAR
+  (speak), FRASES (sentences) or the MENU, or be turned off.
+- **Read the help:** the Ajuda (help) button opens the manual inside the app, also with
+  the face alone.
 - **Open the menu:** the MENU option, among the letters, leads to asking for help,
   changing the speed, calibrating, opening the settings and deactivating, all with
   the face alone.
@@ -95,8 +101,8 @@ To learn how to use it, see the **[Manual](docs/manual.en.md)**.
   can be turned off in the settings, for example for people who drink through a straw
   in front of the camera. It does not work if NÃO is closing the eyes, because falling
   asleep would call someone.
-- **Calibrate:** four steps (neutral face, SIM, NÃO and TALVEZ), or five with the
-  shortcut turned on, with the result right after each one. Small movements also work, and the app suggests another expression
+- **Calibrate:** five steps (neutral face, SIM, NÃO, VOLTAR and ESPAÇO), or four with
+  the fourth command turned off, with the result right after each one. Small movements also work, and the app suggests another expression
   when it works better.
 - **Choose the voice:** the Portuguese voices installed on the device, with volume,
   pitch and speed. Only voices that work without internet are listed. The call for help
@@ -105,8 +111,8 @@ To learn how to use it, see the **[Manual](docs/manual.en.md)**.
   and words. Profiles are created, switched and deleted in the settings.
 - **Adjust:** speed, times, strength of each expression and choice of expressions.
 
-The initial expressions are raising the eyebrows (SIM), puckering the lips (NÃO) and
-opening the mouth (TALVEZ).
+The initial expressions are raising the eyebrows (SIM), puckering the lips (NÃO),
+opening the mouth (VOLTAR or APAGAR) and smiling (ESPAÇO).
 
 The version appears in the title bar. The project uses
 [semantic versioning](https://semver.org/), and the number is kept in
@@ -127,9 +133,9 @@ Useful for trying the app without a camera.
 | Key | What it does |
 |---|---|
 | Space or Enter | Activates the app; after that, counts as SIM (yes) |
-| N or Backspace | NÃO (no): goes back one option or undoes |
-| T | TALVEZ (maybe): hears the sentence and starts over |
-| A | Shortcut (ATALHO), when it is turned on in the settings |
+| N | NÃO (no): goes back one option or undoes |
+| V or Backspace | VOLTAR (back) or APAGAR (delete) |
+| E or A | ESPAÇO (space), or the shortcut chosen in the settings |
 | Esc | Deactivates the app or stops the alarm |
 
 ## Privacy

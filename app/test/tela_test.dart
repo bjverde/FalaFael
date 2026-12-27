@@ -5,6 +5,7 @@ import 'package:falafael/nucleo/registro.dart';
 import 'package:falafael/nucleo/sessao.dart';
 import 'package:falafael/nucleo/sinais.dart';
 import 'package:falafael/tela/componentes.dart';
+import 'package:falafael/tela/tela_ajuda.dart';
 import 'package:falafael/tela/tela_ajustes.dart';
 import 'package:falafael/tela/tela_calibracao.dart';
 import 'package:falafael/tela/tela_frases.dart';
@@ -69,6 +70,11 @@ void main() {
       await tester.pump();
       expect(find.text('OUVINDO'), findsOneWidget);
       expect(find.text('Último sinal: nenhum'), findsOneWidget);
+      expect(
+        tester.getSize(find.byKey(const Key('opcao-atual'))).height,
+        greaterThan(60),
+        reason: 'a letra precisa ser grande',
+      );
 
       await tester.sendKeyEvent(LogicalKeyboardKey.space);
       await tester.pump();
@@ -85,6 +91,16 @@ void main() {
 
       irAte('A');
       await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pump();
+      expect(find.text('APAGAR: última letra'), findsOneWidget);
+      expect(find.text('ESPAÇO: nova palavra'), findsOneWidget);
+      await tester.tap(find.text('Espaço'));
+      await tester.pump();
+      expect(c.controlador.sessao.frase, 'A ');
+      await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+      await tester.pump();
+      expect(c.controlador.sessao.frase, 'A');
+      expect(find.text('Último sinal: APAGAR'), findsOneWidget);
       irAte('FALAR');
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -262,6 +278,66 @@ void main() {
     await fechar(tester);
   });
 
+  testWidgets('a ajuda abre nas duas telas e é lida e fechada com o rosto', (
+    tester,
+  ) async {
+    c.armazenamento.guardados = const Ajustes().comRegra(
+      Sinal.nao,
+      regrasIniciais[Sinal.nao]!.copiar(expressao: Expressao.franzirTesta),
+    );
+    await abrir(tester, tamanho: const Size(360, 640));
+    await tester.tap(find.byTooltip('Ajuda'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TelaAjuda), findsOneWidget);
+    expect(find.text('Levantar as sobrancelhas'), findsOneWidget);
+    expect(
+      find.text('Franzir a testa (na configuração padrão: fazer bico)'),
+      findsOneWidget,
+    );
+    final rolagem = tester.state<ScrollableState>(find.byType(Scrollable));
+    await emitirAte(
+      tester,
+      () => rolagem.position.isScrollingNotifier.value,
+      () => rosto(sobrancelhas: 0.9),
+    );
+    expect(rolagem.position.pixels, greaterThan(300));
+    await emitirAte(
+      tester,
+      () => c.controlador.detector.mantidoPor(Sinal.voltar).inSeconds >= 2,
+      () => rosto(boca: 0.9),
+    );
+    expect(find.byType(TelaAjuda), findsNothing);
+
+    // Ao abrir pelos ajustes, o mesmo movimento não fecha as duas telas.
+    await tester.tap(find.byTooltip('Ajustes'));
+    await tester.pumpAndSettle();
+    await emitirAte(
+      tester,
+      () => c.controlador.detector.mantidoPor(Sinal.voltar) == Duration.zero,
+      rosto,
+    );
+    await tester.tap(find.text('Ajuda'));
+    await tester.pumpAndSettle();
+    await emitirAte(
+      tester,
+      () => c.controlador.detector.mantidoPor(Sinal.voltar).inSeconds >= 2,
+      () => rosto(boca: 0.9),
+    );
+    var i = 0;
+    await emitirAte(tester, () => i++ > 10, () => rosto(boca: 0.9));
+    expect(find.byType(TelaAjuda), findsNothing);
+    expect(find.byType(TelaAjustes), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Ativar'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Ajuda'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TelaAjuda), findsOneWidget);
+    await fechar(tester);
+  });
+
   testWidgets('o menu muda a velocidade, abre os ajustes e o rosto volta', (
     tester,
   ) async {
@@ -357,13 +433,13 @@ void main() {
       }
     });
     await tester.pump();
-    expect(c.voz.falas, ['talvez']);
-    expect(find.text('Último sinal: TALVEZ'), findsOneWidget);
+    expect(c.voz.falas, ['voltar']);
+    expect(find.text('Último sinal: VOLTAR'), findsOneWidget);
     await tester.tap(find.text('Foi sem querer'));
     await tester.pump();
     expect(find.text('Reconhecidos: 1  •  Enganos: 1'), findsOneWidget);
     expect(c.armazenamento.anotacoes.last.tipo, TipoDeRegistro.falsoPositivo);
-    expect(c.armazenamento.anotacoes.last.sinal, Sinal.talvez);
+    expect(c.armazenamento.anotacoes.last.sinal, Sinal.voltar);
     await fechar(tester);
   });
 

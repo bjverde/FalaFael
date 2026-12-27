@@ -58,6 +58,10 @@ A ordem pode mudar conforme o resultado da issue [#16](https://github.com/bjverd
 | [#44](https://github.com/bjverde/FalaFael/issues/44) | Manual do funcionamento básico | Saber qual movimento usar em cada item da tela |
 | [#45](https://github.com/bjverde/FalaFael/issues/45) | Usar o atalho para o ESPAÇO | Separar as palavras com um só movimento |
 | [#46](https://github.com/bjverde/FalaFael/issues/46) | Ver as palavras aprendidas e esquecer uma ou todas | Saber o que o app aprendeu |
+| [#50](https://github.com/bjverde/FalaFael/issues/50) | Trocar o TALVEZ por VOLTAR, que apaga com o app ativo | Corrigir uma letra com um só movimento |
+| [#51](https://github.com/bjverde/FalaFael/issues/51) | Incluir o ESPAÇO como quarto comando, já ligado | Separar as palavras sem abrir os ajustes |
+| [#52](https://github.com/bjverde/FalaFael/issues/52) | Botão de ajuda com o manual dentro do app | Aprender a usar sem sair do app nem ter internet |
+| [#53](https://github.com/bjverde/FalaFael/issues/53) | Escolher o critério da ordem e do agrupamento das letras | Achar a letra pela regra mais fácil para a pessoa |
 
 ## Como trabalhamos
 

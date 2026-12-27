@@ -4,18 +4,23 @@
 
 O funcionamento básico: qual movimento usar para cada item da tela. Os movimentos e
 os tempos abaixo são os iniciais e podem ser trocados em **Ajustes**. A tela mostra
-sempre os movimentos em uso. O manual vale para a versão 0.6.0.
+sempre os movimentos em uso. O manual vale para a versão em desenvolvimento, depois
+da 0.6.0. Um resumo dele abre no app, no botão **Ajuda**.
 
-## Os três movimentos
+## Os quatro comandos
 
 | Movimento | Rápido | Segurando |
 |---|---|---|
 | **SIM:** levantar as sobrancelhas | Escolhe a opção em verde | 2 segundos: ativa o app ou para o alarme |
 | **NÃO:** fazer bico | Volta uma opção; logo depois de uma escolha, desfaz a escolha | 3 segundos: pede ajuda |
-| **TALVEZ:** abrir a boca | Fala o que já foi escrito e volta à primeira opção | 2 segundos: desativa o app |
+| **VOLTAR** ou **APAGAR:** abrir a boca | Nas letras, apaga a última letra ou a palavra sugerida. Nos grupos, nas frases e no menu, volta às letras | 2 segundos: desativa o app, sem apagar nada |
+| **ESPAÇO:** sorrir | Termina a palavra e começa outra. O APAGAR desfaz | |
 
 Relaxe o rosto entre um movimento e outro. Cada movimento vale uma vez só, até o
 rosto voltar ao normal.
+
+Quem já usava o app antes do ESPAÇO precisa calibrar de novo, para o app aprender esse
+movimento.
 
 ## Primeiro uso
 
@@ -33,30 +38,43 @@ A marca verde anda sozinha. Espere ela chegar ao que você quer e faça SIM.
 | Item | Como usar com o rosto |
 |---|---|
 | Letras | Faça SIM na letra |
-| ESPAÇO | Faça SIM para começar outra palavra, ou use o atalho |
+| ESPAÇO | Faça o movimento do ESPAÇO a qualquer momento, ou SIM quando ele ficar verde |
 | Palavra sugerida | Faça SIM para completar a palavra |
 | FALAR | Faça SIM para o app falar a frase |
 | FRASES | Aparece antes da primeira letra. Faça SIM, espere a frase e faça SIM de novo |
-| Botão Desativar | Segure o TALVEZ por 2 segundos |
-| Botão Apagar | Logo depois da escolha errada, antes de a marca andar, faça NÃO. Mais tarde, faça SIM na opção APAGAR |
+| Botão Desativar | Segure o VOLTAR por 2 segundos |
+| Botão Espaço | Faça o movimento do ESPAÇO |
+| Botão Apagar | Faça o movimento do APAGAR |
+| Botão Ajuda | Faça SIM em MENU, espere MANUAL e faça SIM. Na ajuda, SIM desce, NÃO sobe e segurar o VOLTAR por 2 segundos fecha |
 | Botão Emergência | Segure o NÃO por 3 segundos. Para parar o alarme, segure o SIM por 2 segundos |
-| Engrenagem (ajustes) | Faça SIM em MENU, espere AJUSTES e faça SIM. Para sair dos ajustes, segure o TALVEZ por 2 segundos |
+| Engrenagem (ajustes) | Faça SIM em MENU, espere AJUSTES e faça SIM. Para sair dos ajustes, segure o VOLTAR por 2 segundos |
 
 Os botões também funcionam com o mouse ou com o toque. Para usar o teclado, veja
 [Usar pelo teclado](../README.md#usar-pelo-teclado).
 
 A opção MENU também leva a pedir ajuda, mudar a velocidade, calibrar e desativar.
 
-## Um quarto movimento, opcional
+## A ordem e os grupos das letras
 
-O **ATALHO** começa com o sorriso e vem desligado. Para ligar, abra
-**Ajustes > Atalho, um quarto sinal** e escolha o que ele faz:
+Em **Ajustes > Ordem e grupos das letras** há dois critérios:
 
-- **ESPAÇO:** coloca o espaço direto na frase, sem precisar do SIM. O NÃO, logo depois,
-  desfaz.
-- **Vogais, FALAR, FRASES ou MENU:** leva a marca verde até lá. Para escolher, faça SIM.
+| Critério | Ordem | Grupos |
+|---|---|---|
+| **Mais prováveis** (inicial) | Das letras mais usadas em português para as menos usadas: A E O S R I N D M U T C L P V G H Q B F Z J X K W Y | A E O S R, I N D M U, T C L P V, G H Q B F, Z J X K W Y |
+| **Vogais e consoantes** | Primeiro as cinco vogais e depois as consoantes, cada parte das mais para as menos usadas | A E O I U, S R N D M, T C L P V, G H Q B F, Z J X K W Y |
 
-Depois de ligar, calibre de novo, para o app aprender esse movimento.
+- **Mudar a ordem conforme o que já foi escrito** vem ligado. Depois de cada letra, o app
+  calcula, pelo dicionário e pelas palavras que a pessoa usa, quais são as próximas mais
+  prováveis. No critério das vogais, elas continuam juntas no começo. Desligado, a
+  ordem é sempre a da tabela, para quem prefere decorá-la.
+- **Escolher o grupo e depois a letra** vem desligado. Ligado, as letras são divididas de
+  cinco em cinco, na ordem do critério, e a última que sobra entra no grupo anterior.
+
+## Trocar o que o quarto comando faz
+
+O quarto comando começa como ESPAÇO. Em **Ajustes > O que o quarto sinal faz**, ele pode
+ser desligado ou virar um **ATALHO** para **Vogais, FALAR, FRASES ou MENU**. O atalho leva
+a marca verde até lá; para escolher, faça SIM.
 
 ## Palavras aprendidas
 
@@ -67,7 +85,7 @@ aprendidas**, toque em **Ver** para conferir a lista e esquecer uma palavra ou t
 
 - **SIM:** repete a frase.
 - **NÃO:** começa outra frase.
-- **TALVEZ:** continua a mesma frase.
+- **VOLTAR:** continua a mesma frase.
 
 ## Em espera
 

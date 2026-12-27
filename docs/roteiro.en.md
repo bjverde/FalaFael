@@ -63,6 +63,10 @@ The order may change depending on the outcome of issue [#16](https://github.com/
 | [#44](https://github.com/bjverde/FalaFael/issues/44) | Manual of the basics | Know which movement to use for each item on the screen |
 | [#45](https://github.com/bjverde/FalaFael/issues/45) | Use the shortcut for the space | Separate words with a single movement |
 | [#46](https://github.com/bjverde/FalaFael/issues/46) | View learned words and forget one or all | Know what the app has learned |
+| [#50](https://github.com/bjverde/FalaFael/issues/50) | Replace TALVEZ with VOLTAR, which deletes while the app is active | Fix a letter with a single movement |
+| [#51](https://github.com/bjverde/FalaFael/issues/51) | Add ESPAÇO as the fourth command, already on | Separate words without opening the settings |
+| [#52](https://github.com/bjverde/FalaFael/issues/52) | Help button with the manual inside the app | Learn to use the app without leaving it or needing internet |
+| [#53](https://github.com/bjverde/FalaFael/issues/53) | Choose the criterion for ordering and grouping the letters | Find the letter by the rule that is easiest for the person |
 
 ## How we work
 

@@ -4,6 +4,7 @@ library;
 import 'leitura_facial.dart';
 import 'sessao.dart';
 import 'sinais.dart';
+import 'varredura.dart';
 import 'voz.dart';
 
 const frasesIniciais = [
@@ -20,12 +21,13 @@ const frasesIniciais = [
 class Ajustes {
   const Ajustes({
     this.tempos = const TemposDaSessao(),
-    this.regras = regrasIniciais,
+    this.regras = regrasPadrao,
     this.frases = frasesIniciais,
     this.sugerirPalavras = true,
     this.preverLetras = true,
     this.porGrupos = false,
-    this.atalho = DestinoDoAtalho.desligado,
+    this.criterio = CriterioDasLetras.maisProvaveis,
+    this.atalho = DestinoDoAtalho.espaco,
     this.voz = const AjustesDaVoz(),
   });
 
@@ -36,19 +38,28 @@ class Ajustes {
     final regrasLidas = json['regras'];
     final regras = <Sinal, RegraDeSinal>{};
     for (final sinal in regrasIniciais.keys) {
-      final lida = regrasLidas is Map ? regrasLidas[sinal.name] : null;
+      // Até a versão 2, o VOLTAR era o TALVEZ.
+      final lida = regrasLidas is Map
+          ? regrasLidas[sinal.name] ??
+                (sinal == Sinal.voltar ? regrasLidas['talvez'] : null)
+          : null;
       regras[sinal] = _regraDeJson(lida, regrasIniciais[sinal]!);
     }
     // Até a versão 1, o NÃO inicial era fechar os olhos.
     if (json['versao'] == 1 &&
         regras[Sinal.nao]!.expressao == Expressao.fecharOlhos &&
         regras[Sinal.sim]!.expressao != Expressao.fazerBico &&
-        regras[Sinal.talvez]!.expressao != Expressao.fazerBico) {
+        regras[Sinal.voltar]!.expressao != Expressao.fazerBico) {
       regras[Sinal.nao] = regrasIniciais[Sinal.nao]!;
     }
-    final atalho =
+    var atalho =
         DestinoDoAtalho.values.asNameMap()[json['atalho']] ??
-        DestinoDoAtalho.desligado;
+        DestinoDoAtalho.espaco;
+    // Até a versão 2, o atalho vinha desligado, e ninguém precisou escolher isso.
+    final versao = json['versao'];
+    if (atalho == DestinoDoAtalho.desligado && (versao is! int || versao < 3)) {
+      atalho = DestinoDoAtalho.espaco;
+    }
     if (atalho != DestinoDoAtalho.desligado) {
       final lida = regrasLidas is Map ? regrasLidas[Sinal.atalho.name] : null;
       regras[Sinal.atalho] = _regraDeJson(lida, _atalhoLivre(regras));
@@ -68,7 +79,7 @@ class Ajustes {
             : inicial.ajudaPorGesto,
       ),
       // Dois sinais com a mesma expressão não teriam como ser separados.
-      regras: expressoes.length == regras.length ? regras : regrasIniciais,
+      regras: expressoes.length == regras.length ? regras : regrasPadrao,
       frases: frases is List
           ? limparFrases(frases.whereType<String>())
           : frasesIniciais,
@@ -77,9 +88,12 @@ class Ajustes {
       preverLetras:
           json['preverLetras'] is! bool || json['preverLetras'] as bool,
       porGrupos: json['porGrupos'] == true,
+      criterio:
+          CriterioDasLetras.values.asNameMap()[json['criterio']] ??
+          CriterioDasLetras.maisProvaveis,
       atalho: expressoes.length == regras.length
           ? atalho
-          : DestinoDoAtalho.desligado,
+          : DestinoDoAtalho.espaco,
       voz: AjustesDaVoz.deJson(json['voz']),
     );
   }
@@ -110,9 +124,18 @@ class Ajustes {
   /// Se primeiro se escolhe um grupo de letras e depois a letra.
   final bool porGrupos;
 
+  /// Como as letras são ordenadas e, com isso, divididas em grupos.
+  final CriterioDasLetras criterio;
+
   /// Para onde vai o quarto sinal. A regra dele só existe quando está ligado.
   final DestinoDoAtalho atalho;
   final AjustesDaVoz voz;
+
+  /// O nome mostrado: o quarto sinal, quando põe o espaço, chama-se ESPAÇO.
+  String nomeDo(Sinal sinal) =>
+      sinal == Sinal.atalho && atalho == DestinoDoAtalho.espaco
+      ? atalho.nome
+      : sinal.nome;
 
   static const maximoDeFrases = 30;
   static const tamanhoDaFrase = 80;
@@ -136,6 +159,7 @@ class Ajustes {
     sugerirPalavras: sugerirPalavras,
     preverLetras: preverLetras,
     porGrupos: porGrupos,
+    criterio: criterio,
     atalho: atalho,
     voz: voz,
   );
@@ -147,6 +171,7 @@ class Ajustes {
     sugerirPalavras: ligadas,
     preverLetras: preverLetras,
     porGrupos: porGrupos,
+    criterio: criterio,
     atalho: atalho,
     voz: voz,
   );
@@ -158,6 +183,7 @@ class Ajustes {
     sugerirPalavras: sugerirPalavras,
     preverLetras: ligada,
     porGrupos: porGrupos,
+    criterio: criterio,
     atalho: atalho,
     voz: voz,
   );
@@ -169,6 +195,19 @@ class Ajustes {
     sugerirPalavras: sugerirPalavras,
     preverLetras: preverLetras,
     porGrupos: ligados,
+    criterio: criterio,
+    atalho: atalho,
+    voz: voz,
+  );
+
+  Ajustes comCriterio(CriterioDasLetras novo) => Ajustes(
+    tempos: tempos,
+    regras: regras,
+    frases: frases,
+    sugerirPalavras: sugerirPalavras,
+    preverLetras: preverLetras,
+    porGrupos: porGrupos,
+    criterio: novo,
     atalho: atalho,
     voz: voz,
   );
@@ -184,17 +223,20 @@ class Ajustes {
     sugerirPalavras: sugerirPalavras,
     preverLetras: preverLetras,
     porGrupos: porGrupos,
+    criterio: criterio,
     atalho: novo,
     voz: voz,
   );
 
-  /// A regra inicial do atalho, com uma expressão que os outros não usam.
+  /// A regra inicial do atalho, com uma expressão que os outros não usam. Fechar
+  /// os olhos fica por último, porque piscar demais valeria como sinal.
   static RegraDeSinal _atalhoLivre(Map<Sinal, RegraDeSinal> regras) {
     final emUso = {for (final r in regras.values) r.expressao};
     return regraDoAtalho.copiar(
       expressao: [
         regraDoAtalho.expressao,
-        ...Expressao.values,
+        ...Expressao.values.where((e) => e != Expressao.fecharOlhos),
+        Expressao.fecharOlhos,
       ].firstWhere((e) => !emUso.contains(e)),
     );
   }
@@ -206,6 +248,7 @@ class Ajustes {
     sugerirPalavras: sugerirPalavras,
     preverLetras: preverLetras,
     porGrupos: porGrupos,
+    criterio: criterio,
     atalho: atalho,
     voz: nova,
   );
@@ -222,6 +265,7 @@ class Ajustes {
     sugerirPalavras: sugerirPalavras,
     preverLetras: preverLetras,
     porGrupos: porGrupos,
+    criterio: criterio,
     atalho: atalho,
     voz: voz,
     tempos: TemposDaSessao(
@@ -255,6 +299,7 @@ class Ajustes {
     sugerirPalavras: sugerirPalavras,
     preverLetras: preverLetras,
     porGrupos: porGrupos,
+    criterio: criterio,
     atalho: atalho,
     voz: voz,
   );
@@ -292,7 +337,7 @@ class Ajustes {
   }
 
   Map<String, dynamic> paraJson() => {
-    'versao': 2,
+    'versao': 3,
     'passo': tempos.passo.inMilliseconds,
     'ativar': tempos.ativar.inMilliseconds,
     'dormir': tempos.dormir.inMilliseconds,
@@ -302,6 +347,7 @@ class Ajustes {
     'sugerirPalavras': sugerirPalavras,
     'preverLetras': preverLetras,
     'porGrupos': porGrupos,
+    'criterio': criterio.name,
     'atalho': atalho.name,
     'voz': voz.paraJson(),
     'regras': {

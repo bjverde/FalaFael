@@ -8,18 +8,24 @@
 
 The basics: which movement to use for each item on the screen. The movements and
 times below are the initial ones and can be changed in **Ajustes** (settings). The
-screen always shows the movements in use. This manual applies to version 0.6.0.
+screen always shows the movements in use. This manual applies to the version
+in development, after 0.6.0. A summary of it opens in the app, in the **Ajuda** (help)
+button.
 
-## The three movements
+## The four commands
 
 | Movement | Quick | Held |
 |---|---|---|
 | **SIM** (yes): raise the eyebrows | Selects the option in green | 2 seconds: activates the app or stops the alarm |
 | **NÃO** (no): pucker the lips | Goes back one option; right after a choice, undoes it | 3 seconds: asks for help |
-| **TALVEZ** (maybe): open the mouth | Speaks what has been written and returns to the first option | 2 seconds: deactivates the app |
+| **VOLTAR** (back) or **APAGAR** (delete): open the mouth | On the letters, deletes the last letter or the suggested word. In groups, sentences and the menu, returns to the letters | 2 seconds: deactivates the app without deleting anything |
+| **ESPAÇO** (space): smile | Ends the word and starts another. APAGAR undoes it | |
 
 Relax the face between movements. Each movement counts only once, until the face
 returns to normal.
+
+Anyone who used the app before ESPAÇO existed needs to calibrate again so the app learns
+this movement.
 
 ## First use
 
@@ -38,14 +44,16 @@ The green mark moves by itself. Wait for it to reach what you want and do SIM.
 | Item | How to use it with the face |
 |---|---|
 | Letters | Do SIM on the letter |
-| ESPAÇO (space) | Do SIM to start another word, or use the shortcut |
+| ESPAÇO (space) | Do the ESPAÇO movement at any time, or SIM when it turns green |
 | Suggested word | Do SIM to complete the word |
 | FALAR (speak) | Do SIM for the app to speak the sentence |
 | FRASES (sentences) | Appears before the first letter. Do SIM, wait for the sentence and do SIM again |
-| Desativar (deactivate) button | Hold TALVEZ for 2 seconds |
-| Apagar (delete) button | Right after the wrong choice, before the mark moves, do NÃO. Later, do SIM on the APAGAR option |
+| Desativar (deactivate) button | Hold VOLTAR for 2 seconds |
+| Espaço (space) button | Do the ESPAÇO movement |
+| Apagar (delete) button | Do the APAGAR movement |
+| Ajuda (help) button | Do SIM on MENU, wait for MANUAL and do SIM. In the help, SIM scrolls down, NÃO scrolls up and holding VOLTAR for 2 seconds closes it |
 | Emergência (emergency) button | Hold NÃO for 3 seconds. To stop the alarm, hold SIM for 2 seconds |
-| Gear (settings) | Do SIM on MENU, wait for AJUSTES and do SIM. To leave the settings, hold TALVEZ for 2 seconds |
+| Gear (settings) | Do SIM on MENU, wait for AJUSTES and do SIM. To leave the settings, hold VOLTAR for 2 seconds |
 
 The buttons also work with the mouse or by touch. To use the keyboard, see
 [Use with the keyboard](../README.en.md#use-with-the-keyboard).
@@ -53,18 +61,31 @@ The buttons also work with the mouse or by touch. To use the keyboard, see
 The MENU option also leads to asking for help, changing the speed, calibrating and
 deactivating.
 
-## A fourth, optional movement
+## The order and groups of the letters
 
-The **ATALHO** (shortcut) starts as a smile and is off by default. To turn it on, open
-**Ajustes > Atalho, um quarto sinal** (Settings > Shortcut, a fourth signal) and choose
-what it does:
+**Ajustes > Ordem e grupos das letras** (Settings > Order and groups of the letters) has
+two criteria:
 
-- **ESPAÇO** (space): adds the space straight to the sentence, without SIM. Doing NÃO
-  right after undoes it.
-- **Vogais** (vowels), **FALAR** (speak), **FRASES** (sentences) or **MENU:** moves the
-  green mark there. To choose, do SIM.
+| Criterion | Order | Groups |
+|---|---|---|
+| **Mais prováveis** (most likely, the initial one) | From the most to the least used letters in Portuguese: A E O S R I N D M U T C L P V G H Q B F Z J X K W Y | A E O S R, I N D M U, T C L P V, G H Q B F, Z J X K W Y |
+| **Vogais e consoantes** (vowels and consonants) | First the five vowels and then the consonants, each part from the most to the least used | A E O I U, S R N D M, T C L P V, G H Q B F, Z J X K W Y |
 
-After turning it on, calibrate again so the app learns this movement.
+- **Mudar a ordem conforme o que já foi escrito** (change the order according to what has
+  been written) is on by default. After each letter, the app works out the most likely
+  next ones from the dictionary and from the words the person uses. With the vowel
+  criterion, the vowels stay together at the start. When off, the order is always the one
+  in the table, for those who prefer to memorize it.
+- **Escolher o grupo e depois a letra** (choose the group and then the letter) is off by
+  default. When on, the letters are split into fives, in the order of the criterion, and
+  a single leftover letter joins the previous group.
+
+## Change what the fourth command does
+
+The fourth command starts as ESPAÇO. In **Ajustes > O que o quarto sinal faz** (Settings >
+What the fourth signal does), it can be turned off or become an **ATALHO** (shortcut) to
+**Vogais** (vowels), **FALAR** (speak), **FRASES** (sentences) or **MENU**. The shortcut
+moves the green mark there; to choose, do SIM.
 
 ## Learned words
 
@@ -76,7 +97,7 @@ one word or all of them.
 
 - **SIM:** repeats the sentence.
 - **NÃO:** starts another sentence.
-- **TALVEZ:** continues the same sentence.
+- **VOLTAR:** continues the same sentence.
 
 ## On standby
 

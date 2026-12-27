@@ -56,17 +56,17 @@ void main() {
     expect(uso.efeitos, isEmpty);
   });
 
-  test('segurar o SIM ativa; segurar o TALVEZ desativa', () {
+  test('segurar o SIM ativa; segurar o VOLTAR desativa', () {
     final s = uso.sessao;
     s.mantido(Sinal.sim, const Duration(milliseconds: 1900), uso.agora);
-    s.mantido(Sinal.talvez, const Duration(seconds: 3), uso.agora);
+    s.mantido(Sinal.voltar, const Duration(seconds: 3), uso.agora);
     expect(s.ativa, isFalse);
     s.mantido(Sinal.sim, const Duration(seconds: 2), uso.agora);
     expect(s.ativa, isTrue);
     expect(uso.sons, [Som.ativar]);
     s.mantido(Sinal.sim, const Duration(seconds: 5), uso.agora);
     expect(s.ativa, isTrue);
-    s.mantido(Sinal.talvez, const Duration(seconds: 2), uso.agora);
+    s.mantido(Sinal.voltar, const Duration(seconds: 2), uso.agora);
     expect(s.ativa, isFalse);
     expect(uso.sons, [Som.ativar, Som.desativar]);
   });
@@ -96,7 +96,7 @@ void main() {
     expect(uso.falas.length, antes, reason: 'a varredura fica parada');
     uso.sinal(Sinal.sim);
     expect(uso.falas.length, antes + 1);
-    uso.sinal(Sinal.talvez);
+    uso.sinal(Sinal.voltar);
     expect(uso.sessao.estado, EstadoDaSessao.soletrando);
     expect(uso.sessao.frase, 'OI MAE');
     uso.escolher('FALAR');
@@ -266,25 +266,88 @@ void main() {
     });
   });
 
-  test('TALVEZ fala o que já foi escrito e volta ao começo', () {
-    uso.sessao.ativar(uso.agora);
-    uso.passar(const Duration(seconds: 8));
-    uso.sinal(Sinal.talvez);
-    expect(uso.sessao.indice, 0);
+  test('VOLTAR apaga a última letra, mesmo depois de a varredura andar', () {
+    final s = uso.sessao..ativar(uso.agora);
+    expect(s.voltarApaga, isTrue);
+    uso.sinal(Sinal.voltar);
+    expect(s.frase, '', reason: 'sem nada escrito, só recomeça');
+    uso
+      ..escolher('O')
+      ..escolher('I')
+      ..passar(const Duration(seconds: 8))
+      ..sinal(Sinal.voltar);
+    expect(s.frase, 'O');
+    expect(s.indice, 0);
+    expect(s.ultimoApagou, isTrue);
+
+    uso.escolher('MENU');
+    expect(s.voltarApaga, isFalse);
+    uso.sinal(Sinal.voltar);
+    expect(s.foraDasLetras, isFalse);
+    expect(s.ultimoApagou, isFalse);
+    expect(s.frase, 'O');
+  });
+
+  test('segurar o VOLTAR desativa sem perder a letra nem a palavra', () {
+    final s = uso.sessao..ativar(uso.agora);
+    void segurar() {
+      uso.sinal(Sinal.voltar);
+      s.mantido(Sinal.voltar, const Duration(milliseconds: 600), uso.agora);
+      s.mantido(Sinal.voltar, const Duration(seconds: 2), uso.agora);
+      expect(s.ativa, isFalse);
+      s.mantido(Sinal.voltar, Duration.zero, uso.agora);
+      s.ativar(uso.agora);
+    }
+
+    uso
+      ..escolher('A')
+      ..escolher('G');
+    segurar();
+    expect(s.frase, 'AG');
+    uso.escolher('ÁGUA');
+    segurar();
+    expect(s.frase, 'ÁGUA ');
+    uso.sinal(Sinal.voltar);
+    expect(s.frase, 'AG', reason: 'a palavra ainda se desfaz de uma vez');
+
+    // Solto antes do tempo, o que foi apagado não volta.
+    s.mantido(Sinal.voltar, Duration.zero, uso.agora);
+    s.mantido(Sinal.voltar, const Duration(seconds: 2), uso.agora);
+    expect(s.frase, 'AG');
+  });
+
+  test('vogais e consoantes: vogais primeiro, uma a uma ou no grupo', () {
+    final s = uso.sessao
+      ..preverLetras = false
+      ..criterio = CriterioDasLetras.vogaisEConsoantes
+      ..ativar(uso.agora);
+    final letras = s.opcoes
+        .where((o) => o.acao == Acao.letra)
+        .map((o) => o.rotulo)
+        .join();
+    expect(letras, 'AEOIUSRNDMTCLPVGHQBFZJXKWY');
+    s
+      ..desativar()
+      ..porGrupos = true
+      ..ativar(uso.agora);
     expect(
-      uso.falas.last,
-      uso.sessao.opcaoAtual.pronuncia,
-      reason: 'ainda não há frase',
+      [
+        for (final o in s.opcoes)
+          if (o.acao == Acao.grupo) o.rotulo,
+      ],
+      ['A E O I U', 'S R N D M', 'T C L P V', 'G H Q B F', 'Z J X K W Y'],
     );
-    uso.escolher('O');
-    uso.escolher('I');
-    uso.passar(const Duration(seconds: 8));
-    uso.sinal(Sinal.talvez);
-    expect(uso.sessao.indice, 0);
-    expect(uso.falas.last, 'oi');
-    uso.passar(const Duration(milliseconds: 3100));
-    expect(uso.falas.last, 'oi', reason: 'espera a fala terminar');
-    expect(uso.sessao.frase, 'OI');
+
+    // Com a previsão, a ordem muda, mas as vogais continuam juntas.
+    s
+      ..preverLetras = true
+      ..desativar()
+      ..ativar(uso.agora);
+    uso
+      ..escolher(s.opcoes.firstWhere((o) => o.acao == Acao.grupo).rotulo)
+      ..escolher('A');
+    final primeiro = s.opcoes.firstWhere((o) => o.acao == Acao.grupo).rotulo;
+    expect(primeiro.split(' ').toSet(), {'A', 'E', 'I', 'O', 'U'});
   });
 
   test('NÃO volta uma opção e, na primeira, desfaz a escolha', () {

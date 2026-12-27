@@ -56,7 +56,7 @@ class MudarVelocidade extends Efeito {
   final bool maisRapido;
 }
 
-enum TelaPedida { ajustes, calibracao }
+enum TelaPedida { ajustes, calibracao, ajuda }
 
 /// O que a varredura está percorrendo.
 enum _Lista { letras, grupo, frases, menu }
@@ -108,9 +108,6 @@ class Sessao {
        _tempos = tempos,
        _varredura = Varredura(passo: tempos.passo);
 
-  /// Estimativa do tempo de fala, já que a voz não avisa quando termina.
-  static const _tempoPorLetra = Duration(milliseconds: 80);
-
   static const pedidoDeAjuda = 'Preciso de ajuda!';
   static const intervaloDoAlarme = Duration(seconds: 4);
 
@@ -131,6 +128,7 @@ class Sessao {
 
   /// Se primeiro se escolhe um grupo de letras e depois a letra.
   bool porGrupos = false;
+  CriterioDasLetras criterio = CriterioDasLetras.maisProvaveis;
   DestinoDoAtalho atalho = DestinoDoAtalho.desligado;
 
   /// Letras do grupo aberto.
@@ -147,6 +145,10 @@ class Sessao {
   /// desfeito de uma vez, e não letra por letra.
   String? _antesDaPalavra;
 
+  /// A frase e [_antesDaPalavra] antes do último APAGAR feito com o rosto. Quem
+  /// segura o movimento quer desativar o app, e não apagar.
+  (String, String?)? _antesDeApagar;
+
   TemposDaSessao _tempos;
 
   EstadoDaSessao _estado = EstadoDaSessao.espera;
@@ -161,6 +163,14 @@ class Sessao {
       _estado == EstadoDaSessao.soletrando || _estado == EstadoDaSessao.frase;
   String get frase => _frase;
   Sinal? get ultimoSinal => _ultimoSinal;
+
+  /// Se o último VOLTAR valeu como APAGAR.
+  bool get ultimoApagou => _ultimoApagou;
+  bool _ultimoApagou = false;
+
+  /// Se o VOLTAR, agora, vale como APAGAR.
+  bool get voltarApaga =>
+      _estado == EstadoDaSessao.soletrando && !foraDasLetras;
   List<Opcao> get opcoes => _varredura.opcoes;
   int get indice => _varredura.indice;
   Opcao get opcaoAtual => _varredura.atual;
@@ -197,6 +207,7 @@ class Sessao {
     vocabulario = novo;
     _antesDaEmergencia = EstadoDaSessao.espera;
     _antesDaPalavra = null;
+    _antesDeApagar = null;
     _frase = '';
   }
 
@@ -212,14 +223,16 @@ class Sessao {
     // O teclado manda o atalho mesmo quando ele está desligado.
     if (sinal == Sinal.atalho && atalho == DestinoDoAtalho.desligado) return;
     _ultimoSinal = sinal;
+    _ultimoApagou = sinal == Sinal.voltar && voltarApaga;
     _ultimoUso = agora;
+    _antesDeApagar = _ultimoApagou ? (_frase, _antesDaPalavra) : null;
     if (_estado == EstadoDaSessao.frase) {
       switch (sinal) {
         case Sinal.sim:
           repetir(agora);
         case Sinal.nao:
           novaFrase(agora);
-        case Sinal.talvez:
+        case Sinal.voltar:
           continuarFrase(agora);
         case Sinal.atalho:
       }
@@ -230,28 +243,41 @@ class Sessao {
         _escolher(agora);
       case Sinal.nao:
         _voltar(agora);
-      case Sinal.talvez:
-        _ouvirERecomecar(agora);
+      case Sinal.voltar:
+        apagar(agora);
       case Sinal.atalho:
         _saltar(agora);
     }
   }
 
-  /// Só o espaço entra direto na frase, porque o NÃO o desfaz. Nos outros
+  /// Põe um espaço na frase, também de dentro de um grupo ou do menu.
+  void espaco(Duration agora) {
+    // Um espaço no começo ou repetido não serviria para nada.
+    if (_estado != EstadoDaSessao.soletrando ||
+        _frase.isEmpty ||
+        _frase.endsWith(' ')) {
+      return;
+    }
+    _ultimoUso = agora;
+    _lista = _Lista.letras;
+    _antesDaPalavra = null;
+    _frase += ' ';
+    aoEmitir(const Tocar(Som.escolher));
+    _recomecar(agora);
+  }
+
+  /// Só o espaço entra direto na frase, porque o APAGAR o desfaz. Nos outros
   /// destinos, quem escolhe continua sendo o SIM.
   void _saltar(Duration agora) {
     switch (atalho) {
       case DestinoDoAtalho.desligado:
         return;
       case DestinoDoAtalho.espaco:
-        // Um espaço no começo ou repetido não serviria para nada.
-        if (_frase.isEmpty || _frase.endsWith(' ')) return;
-        _lista = _Lista.letras;
-        _antesDaPalavra = null;
-        _frase += ' ';
+        espaco(agora);
+        return;
       case DestinoDoAtalho.vogais:
         _lista = _Lista.grupo;
-        _grupo = _ordemDasLetras.replaceAll(RegExp('[^AEIOU]'), '');
+        _grupo = vogaisDe(_ordemDasLetras);
       case DestinoDoAtalho.falar:
         _lista = _Lista.letras;
       case DestinoDoAtalho.frases:
@@ -271,6 +297,7 @@ class Sessao {
 
   /// Expressões mantidas por mais tempo. Chamar a cada leitura do rosto.
   void mantido(Sinal sinal, Duration tempo, Duration agora) {
+    if (sinal == Sinal.voltar && tempo == Duration.zero) _antesDeApagar = null;
     if (sinal == _jaUsado) {
       if (tempo == Duration.zero) _jaUsado = null;
       return;
@@ -281,8 +308,13 @@ class Sessao {
         _estado == EstadoDaSessao.emergencia
             ? encerrarEmergencia(agora)
             : ativar(agora);
-      case Sinal.talvez when tempo >= _tempos.ativar && ativa:
+      case Sinal.voltar when tempo >= _tempos.ativar && ativa:
         _jaUsado = sinal;
+        if (_antesDeApagar case (final frase, final antesDaPalavra)) {
+          _frase = frase;
+          _antesDaPalavra = antesDaPalavra;
+          _antesDeApagar = null;
+        }
         desativar();
       case Sinal.nao
           when tempo >= segurarParaAjuda &&
@@ -324,18 +356,6 @@ class Sessao {
     _varredura.voltar(agora);
     aoEmitir(const Tocar(Som.escolher));
     _falarOpcao();
-  }
-
-  /// Volta ao começo, para quem perdeu a letra não esperar a volta toda. Antes,
-  /// fala o que já foi escrito, e a varredura espera a fala terminar.
-  void _ouvirERecomecar(Duration agora) {
-    final escrito = _frase.trim();
-    if (foraDasLetras || escrito.isEmpty) {
-      _recomecar(agora);
-      return;
-    }
-    _varredura.recomecar(_opcoes(), agora + _tempoPorLetra * escrito.length);
-    aoEmitir(Falar(escrito.toLowerCase()));
   }
 
   void apagar(Duration agora) {
@@ -431,6 +451,9 @@ class Sessao {
       case Acao.ajustes:
         aoEmitir(const AbrirTela(TelaPedida.ajustes));
         return;
+      case Acao.manual:
+        aoEmitir(const AbrirTela(TelaPedida.ajuda));
+        return;
       case Acao.desativar:
         desativar();
         return;
@@ -455,9 +478,11 @@ class Sessao {
     _antesDaPalavra = null;
   }
 
-  String get _ordemDasLetras => preverLetras
-      ? vocabulario.letrasDepoisDe(_frase.split(' ').last)
-      : letrasPorFrequencia;
+  String get _ordemDasLetras => criterio.ordenar(
+    preverLetras
+        ? vocabulario.letrasDepoisDe(_frase.split(' ').last)
+        : letrasPorFrequencia,
+  );
 
   List<Opcao> _opcoes() => switch (_lista) {
     _Lista.grupo => opcoesDoGrupo(_grupo),
