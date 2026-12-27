@@ -9,7 +9,8 @@ import '../nucleo/sinais.dart';
 import 'componentes.dart';
 import 'cores.dart';
 
-/// Passo a passo da calibração: rosto neutro, SIM, NÃO e TALVEZ. As instruções
+/// Passo a passo da calibração: rosto neutro, SIM, NÃO, VOLTAR e, se
+/// ligado, o quarto sinal. As instruções
 /// também são faladas, e as etapas seguem sozinhas, para quem não usa as mãos.
 class TelaCalibracao extends StatefulWidget {
   const TelaCalibracao({
@@ -127,7 +128,8 @@ class _TelaCalibracaoState extends State<TelaCalibracao> {
     return '${expressao.descricao} e segurar';
   }
 
-  static String _nomeDa(Sinal? etapa) => etapa?.nome ?? 'NEUTRO';
+  String _nomeDa(Sinal? etapa) =>
+      etapa == null ? 'NEUTRO' : _controlador.ajustes.nomeDo(etapa);
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -254,7 +256,7 @@ class _TelaCalibracaoState extends State<TelaCalibracao> {
         child: SingleChildScrollView(
           child: Text(
             'São ${_calibracao.etapas.length} etapas: o rosto neutro e depois '
-            '${_controlador.ajustes.regras.keys.map((s) => s.nome).join(', ')}, '
+            '${_controlador.ajustes.regras.keys.map(_nomeDa).join(', ')}, '
             'três vezes cada expressão.\n\n'
             'Ao ouvir o som, faça a expressão e segure até o próximo som. O '
             'movimento pode ser pequeno: o importante é conseguir repetir.\n\n'
@@ -521,7 +523,7 @@ class _TelaCalibracaoState extends State<TelaCalibracao> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${r.sinal.nome}: ${r.expressaoUsada.descricao}',
+            '${_nomeDa(r.sinal)}: ${r.expressaoUsada.descricao}',
             style: const TextStyle(
               color: Cores.texto,
               fontSize: 20,
@@ -556,7 +558,7 @@ class _TelaCalibracaoState extends State<TelaCalibracao> {
           if (r.confundeCom.isNotEmpty)
             nota(
               'Esta expressão também parece '
-              '${r.confundeCom.map((s) => s.nome).join(' e ')}. Troque uma '
+              '${r.confundeCom.map(_nomeDa).join(' e ')}. Troque uma '
               'das duas.',
               Cores.vermelho,
             ),

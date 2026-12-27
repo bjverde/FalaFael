@@ -170,6 +170,7 @@ class Controlador extends ChangeNotifier {
     sessao.sugerirPalavras = novos.sugerirPalavras;
     sessao.preverLetras = novos.preverLetras;
     sessao.porGrupos = novos.porGrupos;
+    sessao.criterio = novos.criterio;
     sessao.atalho = novos.atalho;
     sessao.tempos = novos
         .comTempos(ajudaPorGesto: novos.podePedirAjudaPorGesto)
@@ -214,9 +215,9 @@ class Controlador extends ChangeNotifier {
           Sinal.sim when antes == EstadoDaSessao.emergencia =>
             TipoDeRegistro.fimDaAjuda,
           Sinal.sim => TipoDeRegistro.ativacao,
-          Sinal.talvez => TipoDeRegistro.desativacao,
-          // O atalho mantido não muda o estado.
-          Sinal.nao || Sinal.atalho => TipoDeRegistro.ajuda,
+          Sinal.voltar => TipoDeRegistro.desativacao,
+          // O atalho e o FALAR mantidos não mudam o estado.
+          Sinal.nao || Sinal.atalho || Sinal.falar => TipoDeRegistro.ajuda,
         }, sinal);
       }
     }

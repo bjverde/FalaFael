@@ -198,7 +198,7 @@ class Calibracao {
 
   /// Expressões que nenhum outro sinal usa, nem voltaria a usar se a calibração
   /// dele não desse certo.
-  /// Com quatro sinais, pode não sobrar outra: a do próprio sinal vale sempre.
+  /// Com cinco sinais, pode não sobrar outra: a do próprio sinal vale sempre.
   Set<Expressao> _livresPara(Sinal sinal) {
     final dosOutros = {
       for (final outro in _regras.keys)

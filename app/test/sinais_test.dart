@@ -80,7 +80,7 @@ void main() {
   });
 
   test('com duas expressões, vale a mais forte', () {
-    expect(rosto.fazer(1500, sobrancelhas: 0.5, boca: 0.9), [Sinal.talvez]);
+    expect(rosto.fazer(1500, sobrancelhas: 0.5, boca: 0.9), [Sinal.voltar]);
   });
 
   test('mantidoPor mede a duração atual', () {

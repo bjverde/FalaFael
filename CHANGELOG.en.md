@@ -11,8 +11,15 @@ to the issue.
 
 ## Unreleased
 
+## 0.7.0 - 2026-12-27
+
 - Project rules for versions and changelog ([#47](https://github.com/bjverde/FalaFael/issues/47))
 - Tag and release created by GitHub when a version is closed ([#49](https://github.com/bjverde/FalaFael/issues/49))
+- TALVEZ (maybe) becomes VOLTAR (back) and, with the app active, works as APAGAR (delete). To speak what has been written, use FALAR (speak) ([#50](https://github.com/bjverde/FalaFael/issues/50))
+- ESPAÇO (space) is the fourth command, already on, with a smile, and has its own button. Those who had the shortcut turned off also get it ([#51](https://github.com/bjverde/FalaFael/issues/51))
+- Help button with the manual inside the app ([#52](https://github.com/bjverde/FalaFael/issues/52))
+- Choice of letter criterion: most likely, or vowels and consonants ([#53](https://github.com/bjverde/FalaFael/issues/53))
+- FALAR (speak) is the fifth command while the app is active, with the face or a button, and the movement of each command is chosen from a list in the settings ([#55](https://github.com/bjverde/FalaFael/issues/55))
 
 ## 0.6.0 - 2026-12-24
 

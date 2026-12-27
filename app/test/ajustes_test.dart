@@ -8,6 +8,7 @@ import 'package:falafael/nucleo/calibracao.dart';
 import 'package:falafael/nucleo/leitura_facial.dart';
 import 'package:falafael/nucleo/registro.dart';
 import 'package:falafael/nucleo/sinais.dart';
+import 'package:falafael/nucleo/varredura.dart';
 import 'package:falafael/nucleo/voz.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -40,7 +41,7 @@ void main() {
             passo: const Duration(milliseconds: 750),
             falarLetras: false,
           )
-          .comProximaExpressao(Sinal.nao)
+          .comExpressao(Sinal.nao, Expressao.fecharOlhos)
           .comLimiar(Sinal.sim, 0.6)
           .comFrases([' Oi ', 'oi', '', 'Tudo bem?', 'x' * 200])
           .comSugestoes(false);
@@ -68,7 +69,7 @@ void main() {
       );
       expect(
         Ajustes.deJson(repetida.paraJson()).regras,
-        regrasIniciais,
+        regrasPadrao,
         reason: 'dois sinais não podem usar a mesma expressão',
       );
     });
@@ -91,16 +92,40 @@ void main() {
       expect(lidos.regras[Sinal.sim]!.limiar, closeTo(0.24, 0.001));
     });
 
-    test('trocar a expressão pula as que já estão em uso', () {
-      var ajustes = const Ajustes();
-      final vistas = <Expressao>{};
-      for (var i = 0; i < 4; i++) {
-        ajustes = ajustes.comProximaExpressao(Sinal.sim);
-        vistas.add(ajustes.regras[Sinal.sim]!.expressao);
-      }
-      expect(vistas, hasLength(4));
-      expect(vistas, isNot(contains(Expressao.abrirBoca)));
-      expect(vistas, isNot(contains(Expressao.fazerBico)));
+    test('quem vem da versão 2 mantém o TALVEZ calibrado e ganha o ESPAÇO', () {
+      final novo = const Ajustes()
+          .comLimiar(Sinal.voltar, 0.22)
+          .comAtalho(DestinoDoAtalho.desligado);
+      final json = novo.paraJson();
+      expect(Ajustes.deJson(json).atalho, DestinoDoAtalho.desligado);
+      final regras = json['regras'] as Map<String, dynamic>;
+      regras['talvez'] = regras.remove('voltar');
+      final lidos = Ajustes.deJson({...json, 'versao': 2});
+      expect(lidos.regras[Sinal.voltar]!.limiar, closeTo(0.22, 0.001));
+      expect(lidos.atalho, DestinoDoAtalho.espaco);
+      expect(lidos.regras[Sinal.atalho]!.expressao, Expressao.sorrir);
+      expect(lidos.nomeDo(Sinal.atalho), 'ESPAÇO');
+    });
+
+    test('uma expressão já usada é trocada com o outro comando', () {
+      final antes = const Ajustes().comLimiar(Sinal.voltar, 0.22);
+      final depois = antes.comExpressao(Sinal.falar, Expressao.abrirBoca);
+      final falar = depois.regras[Sinal.falar]!;
+      expect(falar.expressao, Expressao.abrirBoca);
+      expect(falar.limiar, closeTo(0.22, 0.001), reason: 'segue a expressão');
+      expect(depois.regras[Sinal.voltar]!.expressao, Expressao.franzirTesta);
+      expect(depois.regras.keys, Sinal.values);
+      final livre = depois.comExpressao(Sinal.sim, Expressao.fecharOlhos);
+      expect(livre.regras[Sinal.sim]!.expressao, Expressao.fecharOlhos);
+      expect(livre.quemUsa(Expressao.levantarSobrancelhas), isNull);
+    });
+
+    test('o FALAR pode ser desligado e continua assim depois de guardado', () {
+      final sem = const Ajustes().comFalar(false);
+      expect(sem.falarPorGesto, isFalse);
+      expect(Ajustes.deJson(sem.paraJson()).falarPorGesto, isFalse);
+      expect(sem.comFalar(true).regras.keys, Sinal.values);
+      expect(Ajustes.deJson(const {}).falarPorGesto, isTrue);
     });
 
     test('o limiar respeita os limites e fica acima da soltura', () {
@@ -115,41 +140,47 @@ void main() {
 
     test('o atalho ganha uma expressão livre e volta depois de guardado', () {
       final ajustes = const Ajustes()
+          .comAtalho(DestinoDoAtalho.desligado)
           .comRegra(
             Sinal.sim,
             regrasIniciais[Sinal.sim]!.copiar(expressao: Expressao.sorrir),
           )
           .comGrupos(true)
+          .comCriterio(CriterioDasLetras.vogaisEConsoantes)
           .comAtalho(DestinoDoAtalho.vogais);
       expect(
         ajustes.regras.values.map((r) => r.expressao).toSet(),
-        hasLength(4),
+        hasLength(5),
       );
       final lidos = Ajustes.deJson(
         jsonDecode(jsonEncode(ajustes.paraJson())) as Map<String, dynamic>,
       );
       expect(lidos.paraJson(), ajustes.paraJson());
       expect(lidos.porGrupos, isTrue);
+      expect(lidos.criterio, CriterioDasLetras.vogaisEConsoantes);
       expect(lidos.atalho, DestinoDoAtalho.vogais);
       expect(
-        lidos.comAtalho(DestinoDoAtalho.desligado).regras.keys,
+        lidos.comAtalho(DestinoDoAtalho.desligado).comFalar(false).regras.keys,
         regrasIniciais.keys,
       );
     });
   });
 
   group('calibração', () {
-    test('com o atalho, são cinco etapas e a troca de expressão termina', () {
-      final ajustes = const Ajustes().comAtalho(DestinoDoAtalho.menu);
-      final calibracao = Calibracao(ajustes.regras);
-      expect(calibracao.etapas, [null, ...Sinal.values]);
-      for (var i = 0; i < 12; i++) {
-        final sinal = Sinal.values[i % 4];
-        calibracao.trocarExpressao(sinal);
-        final emUso = calibracao.aplicarEm(ajustes).regras.values;
-        expect(emUso.map((r) => r.expressao).toSet(), hasLength(4));
-      }
-    });
+    test(
+      'com todos os comandos, são seis etapas e a troca de expressão termina',
+      () {
+        final ajustes = const Ajustes().comAtalho(DestinoDoAtalho.menu);
+        final calibracao = Calibracao(ajustes.regras);
+        expect(calibracao.etapas, [null, ...Sinal.values]);
+        for (var i = 0; i < 12; i++) {
+          final sinal = Sinal.values[i % 5];
+          calibracao.trocarExpressao(sinal);
+          final emUso = calibracao.aplicarEm(ajustes).regras.values;
+          expect(emUso.map((r) => r.expressao).toSet(), hasLength(5));
+        }
+      },
+    );
 
     test('o limiar fica entre o repouso e a expressão da pessoa', () {
       final calibracao = _calibrar(
@@ -157,7 +188,7 @@ void main() {
           sobrancelhas: sinal == Sinal.sim ? 0.3 : 0.05,
           // Um movimento rápido por segundo não estraga o repouso.
           bico: sinal == Sinal.nao || ms % 1000 < 90 ? 0.7 : 0.1,
-          boca: sinal == Sinal.talvez ? 0.5 : 0.01,
+          boca: sinal == Sinal.voltar ? 0.5 : 0.01,
         ),
       );
       final ajustes = calibracao.aplicarEm(const Ajustes());
@@ -178,7 +209,7 @@ void main() {
       LeituraFacial fazer(Sinal? sinal, int ms) => rosto(
         sobrancelhas: sinal == Sinal.sim ? 0.09 : 0.01 + ms % 3 * 0.003,
         bico: sinal == Sinal.nao ? 0.7 : 0,
-        boca: sinal == Sinal.talvez ? 0.5 : 0,
+        boca: sinal == Sinal.voltar ? 0.5 : 0,
       );
       final calibracao = _calibrar(fazer);
       final r = calibracao.resultadoDe(Sinal.sim)!;
@@ -205,7 +236,7 @@ void main() {
         (sinal, ms) => rosto(
           sobrancelhas: sinal == Sinal.sim ? 0.27 : (ms ~/ 33 % 5) * 0.05,
           bico: sinal == Sinal.nao ? 0.7 : 0,
-          boca: sinal == Sinal.talvez ? 0.5 : 0,
+          boca: sinal == Sinal.voltar ? 0.5 : 0,
         ),
       );
       expect(calibracao.resultadoDe(Sinal.sim)!.regra, isNull);
@@ -215,7 +246,7 @@ void main() {
       final calibracao = _calibrar(
         (sinal, _) => rosto(
           bico: sinal == Sinal.nao ? 0.7 : 0.1,
-          boca: sinal == Sinal.talvez ? 0.5 : 0,
+          boca: sinal == Sinal.voltar ? 0.5 : 0,
         ),
       );
       final r = calibracao.resultadoDe(Sinal.sim)!;
@@ -232,7 +263,7 @@ void main() {
         (sinal, _) => rosto(
           testa: sinal == Sinal.sim ? 0.6 : 0.1,
           bico: sinal == Sinal.nao ? 0.7 : 0,
-          boca: sinal == Sinal.talvez ? 0.5 : 0,
+          boca: sinal == Sinal.voltar ? 0.5 : 0,
         ),
       );
       expect(
@@ -271,12 +302,12 @@ void main() {
     test('avisa quando uma expressão também dispara outra', () {
       final calibracao = _calibrar(
         (sinal, _) => rosto(
-          sobrancelhas: sinal == Sinal.sim || sinal == Sinal.talvez ? 0.8 : 0,
+          sobrancelhas: sinal == Sinal.sim || sinal == Sinal.voltar ? 0.8 : 0,
           bico: sinal == Sinal.nao ? 0.7 : 0.1,
-          boca: sinal == Sinal.talvez ? 0.5 : 0,
+          boca: sinal == Sinal.voltar ? 0.5 : 0,
         ),
       );
-      expect(calibracao.resultadoDe(Sinal.talvez)!.confundeCom, [Sinal.sim]);
+      expect(calibracao.resultadoDe(Sinal.voltar)!.confundeCom, [Sinal.sim]);
       expect(calibracao.resultadoDe(Sinal.sim)!.bom, isTrue);
     });
 
@@ -284,7 +315,7 @@ void main() {
       LeituraFacial fazer(Sinal? sinal, int _) => rosto(
         sobrancelhas: sinal == Sinal.sim ? 0.8 : 0,
         bico: sinal == Sinal.nao ? 0.7 : 0,
-        boca: sinal == Sinal.talvez ? 0.5 : 0,
+        boca: sinal == Sinal.voltar ? 0.5 : 0,
       );
       final calibracao = _calibrar(
         (s, ms) => fazer(s == Sinal.nao ? null : s, ms),

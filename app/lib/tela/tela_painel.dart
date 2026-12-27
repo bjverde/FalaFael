@@ -52,7 +52,9 @@ class _TelaPainelState extends State<TelaPainel> {
     _picos.registrar(leitura);
     final evento = _controlador.detector.processar(leitura, agora);
     if (evento == null) return;
-    _controlador.voz.falar(evento.sinal.nome.toLowerCase());
+    _controlador.voz.falar(
+      _controlador.ajustes.nomeDo(evento.sinal).toLowerCase(),
+    );
     _ultimoSinal = _controlador.anotar(
       TipoDeRegistro.sinal,
       evento.sinal,
@@ -198,7 +200,7 @@ class _TelaPainelState extends State<TelaPainel> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Último sinal: ${ultimo?.sinal.nome ?? 'nenhum'}',
+                  'Último sinal: ${ultimo == null ? 'nenhum' : _controlador.ajustes.nomeDo(ultimo.sinal)}',
                   style: const TextStyle(
                     color: Cores.texto,
                     fontSize: 22,

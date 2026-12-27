@@ -10,6 +10,7 @@ import '../nucleo/sinais.dart';
 import '../nucleo/varredura.dart';
 import 'componentes.dart';
 import 'cores.dart';
+import 'tela_ajuda.dart';
 import 'tela_ajustes.dart';
 import 'tela_calibracao.dart';
 
@@ -56,9 +57,10 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
     }
     final sinal = switch (tecla) {
       LogicalKeyboardKey.space || LogicalKeyboardKey.enter => Sinal.sim,
-      LogicalKeyboardKey.backspace || LogicalKeyboardKey.keyN => Sinal.nao,
-      LogicalKeyboardKey.keyT => Sinal.talvez,
-      LogicalKeyboardKey.keyA => Sinal.atalho,
+      LogicalKeyboardKey.keyN => Sinal.nao,
+      LogicalKeyboardKey.backspace || LogicalKeyboardKey.keyV => Sinal.voltar,
+      LogicalKeyboardKey.keyE || LogicalKeyboardKey.keyA => Sinal.atalho,
+      LogicalKeyboardKey.keyF => Sinal.falar,
       _ => null,
     };
     if (sinal == null) return KeyEventResult.ignored;
@@ -94,7 +96,9 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
                   EstadoDaSessao.espera =>
                     emPe ? _esperaEmPe() : _esperaDeitada(),
                   EstadoDaSessao.soletrando =>
-                    emPe ? _ativaEmPe() : _ativaDeitada(),
+                    emPe
+                        ? _ativaEmPe(baixa: espaco.maxHeight < 700)
+                        : _ativaDeitada(),
                   EstadoDaSessao.frase => _fraseGrande(emPe),
                   EstadoDaSessao.emergencia => _emergencia(),
                 };
@@ -140,6 +144,14 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
               ),
             ),
             const SizedBox(height: _espaco),
+            Expanded(
+              child: BotaoGrande(
+                icone: Icons.help_outline,
+                rotulo: 'Ajuda',
+                aoTocar: _abrirAjuda,
+              ),
+            ),
+            const SizedBox(height: _espaco),
             Expanded(child: _botaoDeEmergencia('Emergência')),
           ],
         ),
@@ -169,6 +181,13 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
           ),
           Flexible(
             child: FittedBox(fit: BoxFit.scaleDown, child: _etiquetaDoRosto()),
+          ),
+          IconButton(
+            tooltip: 'Ajuda',
+            color: Cores.texto,
+            iconSize: 32,
+            onPressed: _abrirAjuda,
+            icon: const Icon(Icons.help_outline),
           ),
           IconButton(
             tooltip: 'Ajustes',
@@ -266,7 +285,16 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
             const SizedBox(height: _espaco),
             Expanded(flex: 3, child: _botaoDesativar()),
             const SizedBox(height: _espaco),
-            Expanded(flex: 3, child: _botaoApagar()),
+            Expanded(
+              flex: 3,
+              child: Row(
+                children: [
+                  Expanded(child: _botaoEspaco()),
+                  const SizedBox(width: _espaco),
+                  Expanded(child: _botaoApagar(empilhado: true)),
+                ],
+              ),
+            ),
             const SizedBox(height: _espaco),
             Expanded(flex: 3, child: _botaoDeEmergencia('Emergência')),
           ],
@@ -275,10 +303,12 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
     ],
   );
 
-  Widget _ativaEmPe() => Column(
+  /// Em um celular pequeno, [baixa], o resto encolhe para a letra continuar
+  /// grande.
+  Widget _ativaEmPe({required bool baixa}) => Column(
     children: [
       SizedBox(
-        height: 148,
+        height: baixa ? 140 : 148,
         child: Row(
           children: [
             Expanded(flex: 4, child: _camera(comEtiqueta: false)),
@@ -300,13 +330,15 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
       const SizedBox(height: _espaco),
       Expanded(child: _varredura(visiveis: 6, emPe: true)),
       const SizedBox(height: _espaco),
-      SizedBox(height: 110, child: _fraseEmMontagem()),
+      SizedBox(height: baixa ? 64 : 110, child: _fraseEmMontagem()),
       const SizedBox(height: _espaco),
       SizedBox(
-        height: 96,
+        height: baixa ? 72 : 96,
         child: Row(
           children: [
             Expanded(child: _botaoDesativar(empilhado: true)),
+            const SizedBox(width: _espaco),
+            Expanded(child: _botaoEspaco()),
             const SizedBox(width: _espaco),
             Expanded(child: _botaoApagar(empilhado: true)),
             const SizedBox(width: _espaco),
@@ -317,8 +349,14 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
     ],
   );
 
-  String get _ultimoSinal =>
-      'Último sinal: ${_sessao.ultimoSinal?.nome ?? 'nenhum'}';
+  String get _ultimoSinal {
+    final nome = switch (_sessao.ultimoSinal) {
+      null => 'nenhum',
+      Sinal.voltar when _sessao.ultimoApagou => 'APAGAR',
+      final s => controlador.ajustes.nomeDo(s),
+    };
+    return 'Último sinal: $nome';
+  }
 
   Widget _varredura({required int visiveis, required bool emPe}) {
     final opcoes = _sessao.opcoes;
@@ -381,17 +419,16 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
 
   /// O que cada expressão faz agora.
   Widget _oQueFazer(bool emPe) {
-    final ouvir = !_sessao.foraDasLetras && _sessao.frase.trim().isNotEmpty;
     final acaoDoNao = !_sessao.naoDesfaz
         ? 'voltar'
         : _sessao.foraDasLetras
         ? 'sair'
         : 'desfazer';
-    Widget sinal(Sinal s, String acao) => Expanded(
+    Widget sinal(Sinal s, String texto) => Expanded(
       child: Column(
         children: [
           for (final (texto, cor, peso) in [
-            ('${s.nome}: $acao', Cores.texto, FontWeight.bold),
+            (texto, Cores.texto, FontWeight.bold),
             (
               controlador.ajustes.regras[s]!.expressao.descricao,
               Cores.textoSuave,
@@ -414,13 +451,22 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
       children: sinais,
     );
     final sinais = [
-      sinal(Sinal.sim, 'escolher'),
-      sinal(Sinal.nao, acaoDoNao),
-      sinal(Sinal.talvez, ouvir ? 'ouvir' : 'recomeçar'),
+      sinal(Sinal.sim, 'SIM: escolher'),
+      sinal(Sinal.nao, 'NÃO: $acaoDoNao'),
+      if (_sessao.voltarApaga)
+        sinal(Sinal.voltar, 'APAGAR')
+      else
+        sinal(Sinal.voltar, 'VOLTAR'),
       if (_sessao.atalho != DestinoDoAtalho.desligado)
-        sinal(Sinal.atalho, _sessao.atalho.nome.toLowerCase()),
+        sinal(
+          Sinal.atalho,
+          _sessao.atalho == DestinoDoAtalho.espaco
+              ? 'ESPAÇO'
+              : 'ATALHO: ${_sessao.atalho.nome.toLowerCase()}',
+        ),
+      if (controlador.ajustes.falarPorGesto) sinal(Sinal.falar, 'FALAR'),
     ];
-    // Em pé, quatro na mesma linha ficariam pequenos demais para ler.
+    // Em pé, quatro ou cinco na mesma linha ficariam pequenos demais para ler.
     return emPe && sinais.length > 3
         ? Column(
             spacing: 4,
@@ -451,14 +497,34 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
     ),
   );
 
-  Widget _fraseEmMontagem() => _Painel(
-    cor: Cores.camera,
-    child: TextoAjustado(
-      _sessao.frase,
-      maximo: 56,
-      alinhamento: TextAlign.start,
-      comCursor: true,
-    ),
+  Widget _fraseEmMontagem() => Row(
+    children: [
+      Expanded(
+        child: SizedBox.expand(
+          child: _Painel(
+            cor: Cores.camera,
+            child: TextoAjustado(
+              _sessao.frase,
+              maximo: 56,
+              alinhamento: TextAlign.start,
+              comCursor: true,
+            ),
+          ),
+        ),
+      ),
+      const SizedBox(width: _espaco),
+      SizedBox(
+        width: 88,
+        child: BotaoGrande(
+          icone: Icons.volume_up,
+          rotulo: 'Falar',
+          fundo: Cores.verde,
+          texto: Cores.fundo,
+          empilhado: true,
+          aoTocar: () => controlador.agir((s, agora) => s.falar(agora)),
+        ),
+      ),
+    ],
   );
 
   // Frase pronta, para quem está conversando ler
@@ -488,7 +554,7 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
         aoTocar: () => controlador.agir((s, agora) => s.novaFrase(agora)),
       ),
     ];
-    const sinais = [Sinal.sim, Sinal.talvez, Sinal.nao];
+    const sinais = [Sinal.sim, Sinal.voltar, Sinal.nao];
     return Column(
       children: [
         Expanded(child: Center(child: TextoAjustado(_sessao.frase.trim()))),
@@ -650,20 +716,24 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
                 ),
               ),
               if (ativa)
-                IconButton(
-                  tooltip: 'Ajustes',
-                  color: Cores.fundo,
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints.tightFor(
-                    width: 48,
-                    height: 34,
+                for (final (dica, icone, acao) in [
+                  ('Ajuda', Icons.help_outline, _abrirAjuda),
+                  ('Ajustes', Icons.settings, _abrirAjustes),
+                ])
+                  IconButton(
+                    tooltip: dica,
+                    color: Cores.fundo,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 48,
+                      height: 34,
+                    ),
+                    style: IconButton.styleFrom(
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    onPressed: acao,
+                    icon: Icon(icone),
                   ),
-                  style: IconButton.styleFrom(
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  onPressed: _abrirAjustes,
-                  icon: const Icon(Icons.settings),
-                ),
             ],
           ),
           const SizedBox(height: 4),
@@ -704,6 +774,13 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
     aoTocar: () => controlador.agir((s, _) => s.desativar()),
   );
 
+  Widget _botaoEspaco() => BotaoGrande(
+    icone: Icons.space_bar,
+    rotulo: 'Espaço',
+    empilhado: true,
+    aoTocar: () => controlador.agir((s, agora) => s.espaco(agora)),
+  );
+
   Widget _botaoApagar({bool empilhado = false}) => BotaoGrande(
     icone: Icons.backspace_outlined,
     rotulo: 'Apagar',
@@ -723,11 +800,14 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
 
   void _abrirAjustes() => _abrir(TelaPedida.ajustes);
 
+  void _abrirAjuda() => _abrir(TelaPedida.ajuda);
+
   void _abrir(TelaPedida tela) => Navigator.push(
     context,
     MaterialPageRoute<void>(
       builder: (_) => switch (tela) {
         TelaPedida.ajustes => TelaAjustes(controlador: controlador),
+        TelaPedida.ajuda => TelaAjuda(controlador: controlador),
         TelaPedida.calibracao => TelaCalibracao(
           controlador: controlador,
           comecarJa: true,

@@ -32,6 +32,7 @@ enum Acao {
   maisDevagar,
   calibrar,
   ajustes,
+  manual,
   desativar,
 }
 
@@ -53,6 +54,29 @@ class Opcao {
 /// Letras da mais para a menos frequente em português.
 const letrasPorFrequencia = 'AEOSRINDMUTCLPVGHQBFZJXKWY';
 
+/// Como as letras são ordenadas. Os grupos são feitos nessa mesma ordem.
+enum CriterioDasLetras {
+  maisProvaveis('Mais prováveis'),
+
+  /// As cinco vogais formam o primeiro grupo; depois, só consoantes.
+  vogaisEConsoantes('Vogais e consoantes');
+
+  const CriterioDasLetras(this.nome);
+  final String nome;
+
+  /// Reordena as letras, que chegam das mais para as menos prováveis.
+  String ordenar(String letras) => switch (this) {
+    maisProvaveis => letras,
+    vogaisEConsoantes => vogaisDe(letras) + letras.replaceAll(_vogais, ''),
+  };
+}
+
+final _vogais = RegExp('[AEIOU]');
+
+/// As vogais, na ordem em que aparecem em [letras].
+String vogaisDe(String letras) =>
+    _vogais.allMatches(letras).map((m) => m[0]).join();
+
 const _espaco = Opcao(Acao.espaco, 'ESPAÇO', 'espaço');
 const _falar = Opcao(Acao.falar, 'FALAR', 'falar');
 const _apagar = Opcao(Acao.apagar, 'APAGAR', 'apagar');
@@ -66,6 +90,7 @@ const opcoesDoMenu = [
   Opcao(Acao.maisRapido, 'MAIS RÁPIDO', 'mais rápido'),
   Opcao(Acao.calibrar, 'CALIBRAR', 'calibrar'),
   Opcao(Acao.ajustes, 'AJUSTES', 'ajustes'),
+  Opcao(Acao.manual, 'MANUAL', 'manual'),
   Opcao(Acao.desativar, 'DESATIVAR', 'desativar'),
   _voltar,
 ];
@@ -100,7 +125,7 @@ List<Opcao> opcoesDoGrupo(String letras) => [
 ];
 
 /// As [sugestoes] vêm primeiro, porque uma palavra certa poupa muitas letras.
-/// [ordemDasLetras] tem as 26, das mais para as menos prováveis.
+/// [ordemDasLetras] tem as 26, na ordem do critério escolhido.
 List<Opcao> opcoesPara(
   String frase, {
   List<String> sugestoes = const [],
