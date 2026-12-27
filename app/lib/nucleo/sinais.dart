@@ -17,7 +17,10 @@ enum Sinal {
 
   /// O quarto sinal. Começa como ESPAÇO; pode ser trocado ou desligado nos
   /// ajustes.
-  atalho('ATALHO');
+  atalho('ATALHO'),
+
+  /// Fala a frase na hora. Pode ser desligado nos ajustes.
+  falar('FALAR');
 
   const Sinal(this.nome);
 
@@ -91,8 +94,21 @@ const regraDoAtalho = RegraDeSinal(
   permanencia: Duration(milliseconds: 600),
 );
 
-/// Os quatro sinais da configuração padrão.
-const regrasPadrao = {...regrasIniciais, Sinal.atalho: regraDoAtalho};
+/// Ponto de partida do FALAR. Um sorriso também mexe a testa, então ele pede mais
+/// força e mais tempo que os outros.
+const regraDoFalar = RegraDeSinal(
+  expressao: Expressao.franzirTesta,
+  limiar: 0.6,
+  soltura: 0.42,
+  permanencia: Duration(milliseconds: 800),
+);
+
+/// Os sinais da configuração padrão.
+const regrasPadrao = {
+  ...regrasIniciais,
+  Sinal.atalho: regraDoAtalho,
+  Sinal.falar: regraDoFalar,
+};
 
 /// Um sinal reconhecido.
 class EventoDeSinal {

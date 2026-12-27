@@ -149,6 +149,16 @@ class _TelaAjudaState extends State<TelaAjuda> {
                     ? 'Termina a palavra e começa outra. O APAGAR desfaz.'
                     : 'Leva a marca verde até lá. Para escolher, faça SIM.',
               ),
+              comando(
+                Sinal.falar,
+                'FALAR',
+                'Fala a frase em voz alta, a qualquer momento. Depois, SIM '
+                    'repete, NÃO começa outra frase e VOLTAR continua a mesma.',
+              ),
+              const _Texto(
+                'Para trocar o movimento de um comando, abra Ajustes e toque em '
+                '"Movimento do rosto", no comando desejado.',
+              ),
               const _Texto(
                 'Relaxe o rosto entre um movimento e outro. Cada movimento vale '
                 'uma vez só, até o rosto voltar ao normal.',
@@ -161,7 +171,8 @@ class _TelaAjudaState extends State<TelaAjuda> {
                 'começam a passar.\n'
                 '3. Quando a letra O ficar verde, faça SIM. Faça o mesmo com a '
                 'letra I.\n'
-                '4. Quando FALAR ficar verde, faça SIM. O app fala "oi".\n\n'
+                '4. Faça o movimento de FALAR, ou espere FALAR ficar verde e faça '
+                'SIM. O app fala "oi".\n\n'
                 'Se um movimento falhar ou valer sem querer, abra Ajustes > '
                 'Calibrar.',
               ),
@@ -172,9 +183,7 @@ class _TelaAjudaState extends State<TelaAjuda> {
               ),
               const _Cartao(
                 titulo: 'FALAR',
-                texto:
-                    'Fala a frase em voz alta. Depois, SIM repete, NÃO começa '
-                    'outra frase e VOLTAR continua a mesma.',
+                texto: 'Faça SIM para o app falar a frase.',
               ),
               const _Cartao(
                 titulo: 'FRASES',

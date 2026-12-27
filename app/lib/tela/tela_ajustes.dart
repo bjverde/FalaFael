@@ -250,6 +250,14 @@ class _TelaAjustesState extends State<TelaAjustes> {
                 ),
               ),
               _Linha(
+                rotulo: 'FALAR com um movimento do rosto',
+                controle: Switch(
+                  value: _ajustes.falarPorGesto,
+                  activeTrackColor: Cores.verde,
+                  onChanged: (v) => _mudar(_ajustes.comFalar(v)),
+                ),
+              ),
+              _Linha(
                 rotulo: 'Sugerir palavras',
                 controle: Switch(
                   value: _ajustes.sugerirPalavras,
@@ -362,19 +370,45 @@ class _TelaAjustesState extends State<TelaAjustes> {
     ];
   }
 
+  String _nomeDoComando(Sinal sinal) =>
+      sinal == Sinal.voltar ? 'VOLTAR / APAGAR' : _ajustes.nomeDo(sinal);
+
+  Future<void> _escolherExpressao(Sinal sinal) async {
+    final escolhida = await showDialog<Expressao>(
+      context: context,
+      builder: (contexto) => SimpleDialog(
+        title: Text('Movimento para ${_nomeDoComando(sinal)}'),
+        children: [
+          for (final e in Expressao.values)
+            SimpleDialogOption(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+              onPressed: () => Navigator.pop(contexto, e),
+              child: Text(switch (_ajustes.quemUsa(e)) {
+                null => e.descricao,
+                final dono when dono == sinal => '${e.descricao} (atual)',
+                final dono =>
+                  '${e.descricao} (troca com ${_nomeDoComando(dono)})',
+              }, style: const TextStyle(fontSize: 18)),
+            ),
+        ],
+      ),
+    );
+    if (escolhida != null && mounted) {
+      _mudar(_ajustes.comExpressao(sinal, escolhida));
+    }
+  }
+
   List<Widget> _sinal(Sinal sinal) {
     final regra = _ajustes.regras[sinal]!;
     return [
-      _titulo('Sinal ${_ajustes.nomeDo(sinal)}'),
+      _titulo('Comando ${_nomeDoComando(sinal)}'),
       _Linha(
-        rotulo: 'Expressão',
-        controle: _Passos(
-          valor: regra.expressao.descricao,
-          largura: 210,
-          icones: const (Icons.chevron_left, Icons.chevron_right),
-          aoDiminuir: () =>
-              _mudar(_ajustes.comProximaExpressao(sinal, voltar: true)),
-          aoAumentar: () => _mudar(_ajustes.comProximaExpressao(sinal)),
+        rotulo: 'Movimento do rosto',
+        controle: FilledButton.icon(
+          style: estiloDeBotao,
+          onPressed: () => _escolherExpressao(sinal),
+          icon: const Icon(Icons.edit),
+          label: Text(regra.expressao.descricao),
         ),
       ),
       _Linha(

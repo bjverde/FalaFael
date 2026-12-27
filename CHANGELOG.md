@@ -14,6 +14,7 @@ mudança leva à issue.
 - O ESPAÇO é o quarto comando, já ligado, com o sorriso, e ganhou um botão. Quem estava com o atalho desligado também o recebe ([#51](https://github.com/bjverde/FalaFael/issues/51))
 - Botão de ajuda com o manual dentro do app ([#52](https://github.com/bjverde/FalaFael/issues/52))
 - Escolha do critério das letras: mais prováveis ou vogais e consoantes ([#53](https://github.com/bjverde/FalaFael/issues/53))
+- FALAR é o quinto comando com o app ativo, com o rosto ou com um botão, e cada comando tem o seu movimento escolhido em uma lista nos ajustes ([#55](https://github.com/bjverde/FalaFael/issues/55))
 
 ## 0.6.0 - 2026-12-24
 

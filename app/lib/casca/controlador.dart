@@ -216,8 +216,8 @@ class Controlador extends ChangeNotifier {
             TipoDeRegistro.fimDaAjuda,
           Sinal.sim => TipoDeRegistro.ativacao,
           Sinal.voltar => TipoDeRegistro.desativacao,
-          // O atalho mantido não muda o estado.
-          Sinal.nao || Sinal.atalho => TipoDeRegistro.ajuda,
+          // O atalho e o FALAR mantidos não mudam o estado.
+          Sinal.nao || Sinal.atalho || Sinal.falar => TipoDeRegistro.ajuda,
         }, sinal);
       }
     }

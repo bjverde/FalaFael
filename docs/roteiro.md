@@ -62,6 +62,7 @@ A ordem pode mudar conforme o resultado da issue [#16](https://github.com/bjverd
 | [#51](https://github.com/bjverde/FalaFael/issues/51) | Incluir o ESPAÇO como quarto comando, já ligado | Separar as palavras sem abrir os ajustes |
 | [#52](https://github.com/bjverde/FalaFael/issues/52) | Botão de ajuda com o manual dentro do app | Aprender a usar sem sair do app nem ter internet |
 | [#53](https://github.com/bjverde/FalaFael/issues/53) | Escolher o critério da ordem e do agrupamento das letras | Achar a letra pela regra mais fácil para a pessoa |
+| [#55](https://github.com/bjverde/FalaFael/issues/55) | Incluir o FALAR como comando e escolher o movimento de cada comando | Falar na hora e adaptar os movimentos à pessoa |
 
 ## Como trabalhamos
 

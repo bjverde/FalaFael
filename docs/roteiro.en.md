@@ -67,6 +67,7 @@ The order may change depending on the outcome of issue [#16](https://github.com/
 | [#51](https://github.com/bjverde/FalaFael/issues/51) | Add ESPAÇO as the fourth command, already on | Separate words without opening the settings |
 | [#52](https://github.com/bjverde/FalaFael/issues/52) | Help button with the manual inside the app | Learn to use the app without leaving it or needing internet |
 | [#53](https://github.com/bjverde/FalaFael/issues/53) | Choose the criterion for ordering and grouping the letters | Find the letter by the rule that is easiest for the person |
+| [#55](https://github.com/bjverde/FalaFael/issues/55) | Add FALAR as a command and choose the movement of each command | Speak right away and adapt the movements to the person |
 
 ## How we work
 

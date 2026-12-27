@@ -316,6 +316,28 @@ void main() {
     expect(s.frase, 'AG');
   });
 
+  test('FALAR fala na hora, também do menu, e repete depois', () {
+    final s = uso.sessao..ativar(uso.agora);
+    uso.sinal(Sinal.falar);
+    expect(s.estado, EstadoDaSessao.soletrando, reason: 'nada escrito');
+    var avisos = 0;
+    s.aoAprender = () => avisos++;
+    uso
+      ..escolher('O')
+      ..escolher('I')
+      ..escolher('MENU')
+      ..sinal(Sinal.falar);
+    expect(s.estado, EstadoDaSessao.frase);
+    expect(uso.falas.last, 'oi');
+    expect(avisos, 1);
+    final antes = uso.falas.length;
+    uso.sinal(Sinal.falar);
+    expect(uso.falas.length, antes + 1);
+    uso.sinal(Sinal.voltar);
+    expect(s.frase, 'OI');
+    expect(s.foraDasLetras, isFalse);
+  });
+
   test('vogais e consoantes: vogais primeiro, uma a uma ou no grupo', () {
     final s = uso.sessao
       ..preverLetras = false

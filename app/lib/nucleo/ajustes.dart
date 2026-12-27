@@ -62,7 +62,17 @@ class Ajustes {
     }
     if (atalho != DestinoDoAtalho.desligado) {
       final lida = regrasLidas is Map ? regrasLidas[Sinal.atalho.name] : null;
-      regras[Sinal.atalho] = _regraDeJson(lida, _atalhoLivre(regras));
+      regras[Sinal.atalho] = _regraDeJson(
+        lida,
+        _regraLivre(regraDoAtalho, regras),
+      );
+    }
+    if (json['falarPorGesto'] != false) {
+      final lida = regrasLidas is Map ? regrasLidas[Sinal.falar.name] : null;
+      regras[Sinal.falar] = _regraDeJson(
+        lida,
+        _regraLivre(regraDoFalar, regras),
+      );
     }
     final frases = json['frases'];
     final expressoes = {for (final r in regras.values) r.expressao};
@@ -214,11 +224,11 @@ class Ajustes {
 
   Ajustes comAtalho(DestinoDoAtalho novo) => Ajustes(
     tempos: tempos,
-    regras: {
-      for (final s in regrasIniciais.keys) s: regras[s]!,
-      if (novo != DestinoDoAtalho.desligado)
-        Sinal.atalho: regras[Sinal.atalho] ?? _atalhoLivre(regras),
-    },
+    regras: _comOuSem(
+      Sinal.atalho,
+      regraDoAtalho,
+      ligado: novo != DestinoDoAtalho.desligado,
+    ),
     frases: frases,
     sugerirPalavras: sugerirPalavras,
     preverLetras: preverLetras,
@@ -228,13 +238,45 @@ class Ajustes {
     voz: voz,
   );
 
-  /// A regra inicial do atalho, com uma expressão que os outros não usam. Fechar
-  /// os olhos fica por último, porque piscar demais valeria como sinal.
-  static RegraDeSinal _atalhoLivre(Map<Sinal, RegraDeSinal> regras) {
+  /// Se o FALAR tem um movimento do rosto.
+  bool get falarPorGesto => regras.containsKey(Sinal.falar);
+
+  Ajustes comFalar(bool ligado) => Ajustes(
+    tempos: tempos,
+    regras: _comOuSem(Sinal.falar, regraDoFalar, ligado: ligado),
+    frases: frases,
+    sugerirPalavras: sugerirPalavras,
+    preverLetras: preverLetras,
+    porGrupos: porGrupos,
+    criterio: criterio,
+    atalho: atalho,
+    voz: voz,
+  );
+
+  /// Liga ou desliga um sinal opcional, sem mudar a ordem dos sinais.
+  Map<Sinal, RegraDeSinal> _comOuSem(
+    Sinal opcional,
+    RegraDeSinal inicial, {
+    required bool ligado,
+  }) => {
+    for (final s in Sinal.values)
+      if (s != opcional)
+        s: ?regras[s]
+      else if (ligado)
+        s: regras[s] ?? _regraLivre(inicial, regras),
+  };
+
+  /// A regra inicial de um sinal opcional, com uma expressão que os outros não
+  /// usam. Fechar os olhos fica por último, porque piscar demais valeria como
+  /// sinal.
+  static RegraDeSinal _regraLivre(
+    RegraDeSinal inicial,
+    Map<Sinal, RegraDeSinal> regras,
+  ) {
     final emUso = {for (final r in regras.values) r.expressao};
-    return regraDoAtalho.copiar(
+    return inicial.copiar(
       expressao: [
-        regraDoAtalho.expressao,
+        inicial.expressao,
         ...Expressao.values.where((e) => e != Expressao.fecharOlhos),
         Expressao.fecharOlhos,
       ].firstWhere((e) => !emUso.contains(e)),
@@ -318,23 +360,30 @@ class Ajustes {
     );
   }
 
-  /// Troca a expressão do sinal pela próxima que nenhum outro sinal usa. Os
-  /// valores da anterior não servem para ela, então voltam a um meio-termo.
-  Ajustes comProximaExpressao(Sinal sinal, {bool voltar = false}) {
-    final emUso = {
-      for (final MapEntry(:key, :value) in regras.entries)
-        if (key != sinal) value.expressao,
-    };
-    const todas = Expressao.values;
-    var i = regras[sinal]!.expressao.index;
-    do {
-      i = (i + (voltar ? -1 : 1)) % todas.length;
-    } while (emUso.contains(todas[i]));
-    return comRegra(
-      sinal,
-      regras[sinal]!.copiar(expressao: todas[i], limiar: 0.4, soltura: 0.28),
+  /// Escolhe a expressão do sinal. Se outro sinal já a usa, os dois trocam entre
+  /// si, com a força que cada expressão tinha. Uma expressão nova começa em um
+  /// meio-termo.
+  Ajustes comExpressao(Sinal sinal, Expressao nova) {
+    final regra = regras[sinal]!;
+    if (regra.expressao == nova) return this;
+    final dono = quemUsa(nova);
+    if (dono == null) {
+      return comRegra(
+        sinal,
+        regra.copiar(expressao: nova, limiar: 0.4, soltura: 0.28),
+      );
+    }
+    final outra = regras[dono]!;
+    RegraDeSinal com(RegraDeSinal r, RegraDeSinal de) => r.copiar(
+      expressao: de.expressao,
+      limiar: de.limiar,
+      soltura: de.soltura,
     );
+    return comRegra(sinal, com(regra, outra)).comRegra(dono, com(outra, regra));
   }
+
+  Sinal? quemUsa(Expressao expressao) =>
+      regras.keys.where((s) => regras[s]!.expressao == expressao).firstOrNull;
 
   Map<String, dynamic> paraJson() => {
     'versao': 3,
@@ -349,6 +398,7 @@ class Ajustes {
     'porGrupos': porGrupos,
     'criterio': criterio.name,
     'atalho': atalho.name,
+    'falarPorGesto': falarPorGesto,
     'voz': voz.paraJson(),
     'regras': {
       for (final MapEntry(:key, :value) in regras.entries)

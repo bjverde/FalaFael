@@ -17,6 +17,7 @@ to the issue.
 - ESPAÇO (space) is the fourth command, already on, with a smile, and has its own button. Those who had the shortcut turned off also get it ([#51](https://github.com/bjverde/FalaFael/issues/51))
 - Help button with the manual inside the app ([#52](https://github.com/bjverde/FalaFael/issues/52))
 - Choice of letter criterion: most likely, or vowels and consonants ([#53](https://github.com/bjverde/FalaFael/issues/53))
+- FALAR (speak) is the fifth command while the app is active, with the face or a button, and the movement of each command is chosen from a list in the settings ([#55](https://github.com/bjverde/FalaFael/issues/55))
 
 ## 0.6.0 - 2026-12-24
 

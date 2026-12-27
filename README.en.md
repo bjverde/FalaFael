@@ -75,6 +75,7 @@ To learn how to use it, see the **[Manual](docs/manual.en.md)**.
   - **VOLTAR** (back) works as **APAGAR** (delete): removes the last letter. In groups,
     sentences and the menu, it returns to the letters.
   - **ESPAÇO** (space) ends the word and starts another.
+  - **FALAR** (speak) speaks the sentence right away.
 - **Choose the order of the letters:** in the settings, from the most to the least
   likely, or first the vowels and then the consonants. The
   [manual](docs/manual.en.md#the-order-and-groups-of-the-letters) explains each criterion.
@@ -101,18 +102,18 @@ To learn how to use it, see the **[Manual](docs/manual.en.md)**.
   can be turned off in the settings, for example for people who drink through a straw
   in front of the camera. It does not work if NÃO is closing the eyes, because falling
   asleep would call someone.
-- **Calibrate:** five steps (neutral face, SIM, NÃO, VOLTAR and ESPAÇO), or four with
-  the fourth command turned off, with the result right after each one. Small movements also work, and the app suggests another expression
+- **Calibrate:** six steps (neutral face, SIM, NÃO, VOLTAR, ESPAÇO and FALAR), or fewer
+  with commands turned off, with the result right after each one. Small movements also work, and the app suggests another expression
   when it works better.
 - **Choose the voice:** the Portuguese voices installed on the device, with volume,
   pitch and speed. Only voices that work without internet are listed. The call for help
   is always spoken at maximum volume.
 - **Have one profile per person:** each with their own calibration, settings, sentences
   and words. Profiles are created, switched and deleted in the settings.
-- **Adjust:** speed, times, strength of each expression and choice of expressions.
+- **Adjust:** speed, times, strength of each expression and choice of the movement for each command.
 
 The initial expressions are raising the eyebrows (SIM), puckering the lips (NÃO),
-opening the mouth (VOLTAR or APAGAR) and smiling (ESPAÇO).
+opening the mouth (VOLTAR or APAGAR), smiling (ESPAÇO) and frowning (FALAR).
 
 The version appears in the title bar. The project uses
 [semantic versioning](https://semver.org/), and the number is kept in
@@ -136,6 +137,7 @@ Useful for trying the app without a camera.
 | N | NÃO (no): goes back one option or undoes |
 | V or Backspace | VOLTAR (back) or APAGAR (delete) |
 | E or A | ESPAÇO (space), or the shortcut chosen in the settings |
+| F | FALAR (speak) |
 | Esc | Deactivates the app or stops the alarm |
 
 ## Privacy

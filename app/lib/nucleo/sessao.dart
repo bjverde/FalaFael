@@ -234,6 +234,8 @@ class Sessao {
           novaFrase(agora);
         case Sinal.voltar:
           continuarFrase(agora);
+        case Sinal.falar:
+          repetir(agora);
         case Sinal.atalho:
       }
       return;
@@ -247,6 +249,8 @@ class Sessao {
         apagar(agora);
       case Sinal.atalho:
         _saltar(agora);
+      case Sinal.falar:
+        falar(agora);
     }
   }
 
@@ -264,6 +268,18 @@ class Sessao {
     _frase += ' ';
     aoEmitir(const Tocar(Som.escolher));
     _recomecar(agora);
+  }
+
+  /// Fala a frase e a mostra em letras grandes, também de dentro de um grupo ou
+  /// do menu.
+  void falar(Duration agora) {
+    if (_estado != EstadoDaSessao.soletrando || _frase.trim().isEmpty) return;
+    vocabulario.aprender(_frase);
+    aoAprender?.call();
+    _lista = _Lista.letras;
+    _antesDaPalavra = null;
+    _estado = EstadoDaSessao.frase;
+    repetir(agora);
   }
 
   /// Só o espaço entra direto na frase, porque o APAGAR o desfaz. Nos outros
@@ -464,10 +480,7 @@ class Sessao {
         repetir(agora);
         return;
       case Acao.falar:
-        vocabulario.aprender(_frase);
-        aoAprender?.call();
-        _estado = EstadoDaSessao.frase;
-        repetir(agora);
+        falar(agora);
         return;
     }
     _recomecar(agora);

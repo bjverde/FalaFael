@@ -4,10 +4,9 @@
 
 O funcionamento básico: qual movimento usar para cada item da tela. Os movimentos e
 os tempos abaixo são os iniciais e podem ser trocados em **Ajustes**. A tela mostra
-sempre os movimentos em uso. O manual vale para a versão em desenvolvimento, depois
-da 0.6.0. Um resumo dele abre no app, no botão **Ajuda**.
+sempre os movimentos em uso. O manual vale para a versão 0.7.0. Um resumo dele abre no app, no botão **Ajuda**.
 
-## Os quatro comandos
+## Os cinco comandos
 
 | Movimento | Rápido | Segurando |
 |---|---|---|
@@ -15,19 +14,20 @@ da 0.6.0. Um resumo dele abre no app, no botão **Ajuda**.
 | **NÃO:** fazer bico | Volta uma opção; logo depois de uma escolha, desfaz a escolha | 3 segundos: pede ajuda |
 | **VOLTAR** ou **APAGAR:** abrir a boca | Nas letras, apaga a última letra ou a palavra sugerida. Nos grupos, nas frases e no menu, volta às letras | 2 segundos: desativa o app, sem apagar nada |
 | **ESPAÇO:** sorrir | Termina a palavra e começa outra. O APAGAR desfaz | |
+| **FALAR:** franzir a testa | Fala a frase, a qualquer momento | |
 
 Relaxe o rosto entre um movimento e outro. Cada movimento vale uma vez só, até o
 rosto voltar ao normal.
 
-Quem já usava o app antes do ESPAÇO precisa calibrar de novo, para o app aprender esse
-movimento.
+Quem já usava o app antes do ESPAÇO e do FALAR precisa calibrar de novo, para o app
+aprender esses movimentos.
 
 ## Primeiro uso
 
 1. Fique de frente para a câmera até aparecer **Rosto detectado**.
 2. Segure o SIM por 2 segundos. A tela fica verde, e as opções começam a passar.
 3. Quando a letra **O** ficar verde, faça SIM. Faça o mesmo com a letra **I**.
-4. Quando **FALAR** ficar verde, faça SIM. O app fala "oi".
+4. Faça o movimento de FALAR, ou espere **FALAR** ficar verde e faça SIM. O app fala "oi".
 
 Se um movimento falhar ou valer sem querer, abra **Ajustes > Calibrar**.
 
@@ -40,10 +40,11 @@ A marca verde anda sozinha. Espere ela chegar ao que você quer e faça SIM.
 | Letras | Faça SIM na letra |
 | ESPAÇO | Faça o movimento do ESPAÇO a qualquer momento, ou SIM quando ele ficar verde |
 | Palavra sugerida | Faça SIM para completar a palavra |
-| FALAR | Faça SIM para o app falar a frase |
+| FALAR | Faça o movimento de FALAR a qualquer momento, ou SIM quando ele ficar verde |
 | FRASES | Aparece antes da primeira letra. Faça SIM, espere a frase e faça SIM de novo |
 | Botão Desativar | Segure o VOLTAR por 2 segundos |
 | Botão Espaço | Faça o movimento do ESPAÇO |
+| Botão Falar | Faça o movimento de FALAR |
 | Botão Apagar | Faça o movimento do APAGAR |
 | Botão Ajuda | Faça SIM em MENU, espere MANUAL e faça SIM. Na ajuda, SIM desce, NÃO sobe e segurar o VOLTAR por 2 segundos fecha |
 | Botão Emergência | Segure o NÃO por 3 segundos. Para parar o alarme, segure o SIM por 2 segundos |
@@ -70,6 +71,16 @@ Em **Ajustes > Ordem e grupos das letras** há dois critérios:
 - **Escolher o grupo e depois a letra** vem desligado. Ligado, as letras são divididas de
   cinco em cinco, na ordem do critério, e a última que sobra entra no grupo anterior.
 
+## Escolher o movimento de cada comando
+
+Em **Ajustes**, cada comando tem a sua parte: SIM, NÃO, VOLTAR / APAGAR, ESPAÇO e FALAR.
+Toque no botão ao lado de **Movimento do rosto** e escolha um da lista. Se outro comando já
+usa esse movimento, os dois trocam entre si. Depois, calibre de novo.
+
+Para quem tem poucos movimentos, dá para desligar o FALAR em **Ajustes > FALAR com um
+movimento do rosto**. A opção FALAR continua passando entre as letras, e o botão Falar
+continua na tela.
+
 ## Trocar o que o quarto comando faz
 
 O quarto comando começa como ESPAÇO. Em **Ajustes > O que o quarto sinal faz**, ele pode
@@ -83,7 +94,7 @@ aprendidas**, toque em **Ver** para conferir a lista e esquecer uma palavra ou t
 
 ## Depois que o app fala a frase
 
-- **SIM:** repete a frase.
+- **SIM** ou **FALAR:** repete a frase.
 - **NÃO:** começa outra frase.
 - **VOLTAR:** continua a mesma frase.
 

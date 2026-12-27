@@ -41,7 +41,7 @@ void main() {
             passo: const Duration(milliseconds: 750),
             falarLetras: false,
           )
-          .comProximaExpressao(Sinal.nao)
+          .comExpressao(Sinal.nao, Expressao.fecharOlhos)
           .comLimiar(Sinal.sim, 0.6)
           .comFrases([' Oi ', 'oi', '', 'Tudo bem?', 'x' * 200])
           .comSugestoes(false);
@@ -107,16 +107,25 @@ void main() {
       expect(lidos.nomeDo(Sinal.atalho), 'ESPAÇO');
     });
 
-    test('trocar a expressão pula as que já estão em uso', () {
-      var ajustes = const Ajustes().comAtalho(DestinoDoAtalho.desligado);
-      final vistas = <Expressao>{};
-      for (var i = 0; i < 4; i++) {
-        ajustes = ajustes.comProximaExpressao(Sinal.sim);
-        vistas.add(ajustes.regras[Sinal.sim]!.expressao);
-      }
-      expect(vistas, hasLength(4));
-      expect(vistas, isNot(contains(Expressao.abrirBoca)));
-      expect(vistas, isNot(contains(Expressao.fazerBico)));
+    test('uma expressão já usada é trocada com o outro comando', () {
+      final antes = const Ajustes().comLimiar(Sinal.voltar, 0.22);
+      final depois = antes.comExpressao(Sinal.falar, Expressao.abrirBoca);
+      final falar = depois.regras[Sinal.falar]!;
+      expect(falar.expressao, Expressao.abrirBoca);
+      expect(falar.limiar, closeTo(0.22, 0.001), reason: 'segue a expressão');
+      expect(depois.regras[Sinal.voltar]!.expressao, Expressao.franzirTesta);
+      expect(depois.regras.keys, Sinal.values);
+      final livre = depois.comExpressao(Sinal.sim, Expressao.fecharOlhos);
+      expect(livre.regras[Sinal.sim]!.expressao, Expressao.fecharOlhos);
+      expect(livre.quemUsa(Expressao.levantarSobrancelhas), isNull);
+    });
+
+    test('o FALAR pode ser desligado e continua assim depois de guardado', () {
+      final sem = const Ajustes().comFalar(false);
+      expect(sem.falarPorGesto, isFalse);
+      expect(Ajustes.deJson(sem.paraJson()).falarPorGesto, isFalse);
+      expect(sem.comFalar(true).regras.keys, Sinal.values);
+      expect(Ajustes.deJson(const {}).falarPorGesto, isTrue);
     });
 
     test('o limiar respeita os limites e fica acima da soltura', () {
@@ -141,7 +150,7 @@ void main() {
           .comAtalho(DestinoDoAtalho.vogais);
       expect(
         ajustes.regras.values.map((r) => r.expressao).toSet(),
-        hasLength(4),
+        hasLength(5),
       );
       final lidos = Ajustes.deJson(
         jsonDecode(jsonEncode(ajustes.paraJson())) as Map<String, dynamic>,
@@ -151,24 +160,27 @@ void main() {
       expect(lidos.criterio, CriterioDasLetras.vogaisEConsoantes);
       expect(lidos.atalho, DestinoDoAtalho.vogais);
       expect(
-        lidos.comAtalho(DestinoDoAtalho.desligado).regras.keys,
+        lidos.comAtalho(DestinoDoAtalho.desligado).comFalar(false).regras.keys,
         regrasIniciais.keys,
       );
     });
   });
 
   group('calibração', () {
-    test('com o atalho, são cinco etapas e a troca de expressão termina', () {
-      final ajustes = const Ajustes().comAtalho(DestinoDoAtalho.menu);
-      final calibracao = Calibracao(ajustes.regras);
-      expect(calibracao.etapas, [null, ...Sinal.values]);
-      for (var i = 0; i < 12; i++) {
-        final sinal = Sinal.values[i % 4];
-        calibracao.trocarExpressao(sinal);
-        final emUso = calibracao.aplicarEm(ajustes).regras.values;
-        expect(emUso.map((r) => r.expressao).toSet(), hasLength(4));
-      }
-    });
+    test(
+      'com todos os comandos, são seis etapas e a troca de expressão termina',
+      () {
+        final ajustes = const Ajustes().comAtalho(DestinoDoAtalho.menu);
+        final calibracao = Calibracao(ajustes.regras);
+        expect(calibracao.etapas, [null, ...Sinal.values]);
+        for (var i = 0; i < 12; i++) {
+          final sinal = Sinal.values[i % 5];
+          calibracao.trocarExpressao(sinal);
+          final emUso = calibracao.aplicarEm(ajustes).regras.values;
+          expect(emUso.map((r) => r.expressao).toSet(), hasLength(5));
+        }
+      },
+    );
 
     test('o limiar fica entre o repouso e a expressão da pessoa', () {
       final calibracao = _calibrar(

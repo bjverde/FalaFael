@@ -92,8 +92,8 @@ void main() {
       irAte('A');
       await tester.sendKeyEvent(LogicalKeyboardKey.space);
       await tester.pump();
-      expect(find.text('APAGAR: última letra'), findsOneWidget);
-      expect(find.text('ESPAÇO: nova palavra'), findsOneWidget);
+      expect(find.text('APAGAR'), findsOneWidget);
+      expect(find.text('FALAR'), findsOneWidget);
       await tester.tap(find.text('Espaço'));
       await tester.pump();
       expect(c.controlador.sessao.frase, 'A ');
@@ -107,6 +107,11 @@ void main() {
       await tester.pump();
       expect(c.controlador.sessao.estado, EstadoDaSessao.frase);
       expect(c.voz.falas.last, 'a');
+      await tester.tap(find.text('Continuar'));
+      await tester.pump();
+      await tester.tap(find.text('Falar'));
+      await tester.pump();
+      expect(c.controlador.sessao.estado, EstadoDaSessao.frase);
       await tester.tap(find.text('Repetir'));
       expect(c.voz.falas.last, 'a');
       await tester.tap(find.text('Continuar'));
@@ -368,6 +373,26 @@ void main() {
     c.controlador.sinalDoTeclado(Sinal.sim);
     await tester.pumpAndSettle();
     expect(find.textContaining('Gravação 1 de 1'), findsOneWidget);
+    await fechar(tester);
+  });
+
+  testWidgets('escolhe o movimento de cada comando nos ajustes', (
+    tester,
+  ) async {
+    await abrir(
+      tester,
+      tamanho: const Size(1280, 4000),
+      tela: (c) => TelaAjustes(controlador: c.controlador),
+    );
+    expect(find.text('Comando VOLTAR / APAGAR'), findsOneWidget);
+    expect(find.text('Comando FALAR'), findsOneWidget);
+    await tester.tap(find.text('Franzir a testa'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Abrir a boca (troca com VOLTAR / APAGAR)'));
+    await tester.pumpAndSettle();
+    final regras = c.armazenamento.guardados.regras;
+    expect(regras[Sinal.falar]!.expressao, Expressao.abrirBoca);
+    expect(regras[Sinal.voltar]!.expressao, Expressao.franzirTesta);
     await fechar(tester);
   });
 

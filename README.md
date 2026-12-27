@@ -69,6 +69,7 @@ Para aprender a usar, veja o **[Manual](docs/manual.md)**.
   - **VOLTAR** vale como **APAGAR**: tira a última letra. Nos grupos, nas frases e no
     menu, volta às letras.
   - **ESPAÇO** termina a palavra e começa outra.
+  - **FALAR** fala a frase na hora.
 - **Escolher a ordem das letras:** nos ajustes, das mais às menos prováveis ou primeiro
   as vogais e depois as consoantes. O [manual](docs/manual.md#a-ordem-e-os-grupos-das-letras)
   explica cada critério.
@@ -92,18 +93,18 @@ Para aprender a usar, veja o **[Manual](docs/manual.md)**.
   O gesto pode ser desligado nos ajustes, por exemplo para quem bebe de canudo diante
   da câmera. Ele não funciona se o NÃO for fechar os olhos, porque dormir chamaria
   alguém.
-- **Calibrar:** cinco etapas (rosto neutro, SIM, NÃO, VOLTAR e ESPAÇO), ou quatro com o
-  quarto comando desligado, com o resultado logo depois de cada uma. Movimentos pequenos também servem, e o app sugere outra
+- **Calibrar:** seis etapas (rosto neutro, SIM, NÃO, VOLTAR, ESPAÇO e FALAR), ou menos com
+  comandos desligados, com o resultado logo depois de cada uma. Movimentos pequenos também servem, e o app sugere outra
   expressão quando ela funciona melhor.
 - **Escolher a voz:** as vozes em português instaladas no aparelho, com volume, tom e
   velocidade. Só entram vozes que funcionam sem internet. O pedido de ajuda é sempre
   falado no volume máximo.
 - **Ter um perfil por pessoa:** cada uma com a sua calibração, seus ajustes, suas
   frases e suas palavras. Os perfis são criados, trocados e apagados nos ajustes.
-- **Ajustar:** velocidade, tempos, força de cada expressão e troca das expressões.
+- **Ajustar:** velocidade, tempos, força de cada expressão e escolha do movimento de cada comando.
 
 As expressões iniciais são levantar as sobrancelhas (SIM), fazer bico (NÃO), abrir a
-boca (VOLTAR ou APAGAR) e sorrir (ESPAÇO).
+boca (VOLTAR ou APAGAR), sorrir (ESPAÇO) e franzir a testa (FALAR).
 
 A versão aparece na barra de título. O projeto usa
 [versionamento semântico](https://semver.org/lang/pt-BR/), e o número fica no
@@ -127,6 +128,7 @@ Serve para experimentar sem câmera.
 | N | NÃO: volta uma opção ou desfaz |
 | V ou Backspace | VOLTAR ou APAGAR |
 | E ou A | ESPAÇO, ou o atalho escolhido nos ajustes |
+| F | FALAR |
 | Esc | Desativa o app ou para o alarme |
 
 ## Privacidade

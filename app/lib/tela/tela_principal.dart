@@ -60,6 +60,7 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
       LogicalKeyboardKey.keyN => Sinal.nao,
       LogicalKeyboardKey.backspace || LogicalKeyboardKey.keyV => Sinal.voltar,
       LogicalKeyboardKey.keyE || LogicalKeyboardKey.keyA => Sinal.atalho,
+      LogicalKeyboardKey.keyF => Sinal.falar,
       _ => null,
     };
     if (sinal == null) return KeyEventResult.ignored;
@@ -423,15 +424,11 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
         : _sessao.foraDasLetras
         ? 'sair'
         : 'desfazer';
-    Widget sinal(Sinal s, String acao, {String? nome}) => Expanded(
+    Widget sinal(Sinal s, String texto) => Expanded(
       child: Column(
         children: [
           for (final (texto, cor, peso) in [
-            (
-              '${nome ?? controlador.ajustes.nomeDo(s)}: $acao',
-              Cores.texto,
-              FontWeight.bold,
-            ),
+            (texto, Cores.texto, FontWeight.bold),
             (
               controlador.ajustes.regras[s]!.expressao.descricao,
               Cores.textoSuave,
@@ -454,21 +451,22 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
       children: sinais,
     );
     final sinais = [
-      sinal(Sinal.sim, 'escolher'),
-      sinal(Sinal.nao, acaoDoNao),
+      sinal(Sinal.sim, 'SIM: escolher'),
+      sinal(Sinal.nao, 'NÃO: $acaoDoNao'),
       if (_sessao.voltarApaga)
-        sinal(Sinal.voltar, 'última letra', nome: 'APAGAR')
+        sinal(Sinal.voltar, 'APAGAR')
       else
-        sinal(Sinal.voltar, 'às letras'),
+        sinal(Sinal.voltar, 'VOLTAR'),
       if (_sessao.atalho != DestinoDoAtalho.desligado)
         sinal(
           Sinal.atalho,
           _sessao.atalho == DestinoDoAtalho.espaco
-              ? 'nova palavra'
-              : _sessao.atalho.nome.toLowerCase(),
+              ? 'ESPAÇO'
+              : 'ATALHO: ${_sessao.atalho.nome.toLowerCase()}',
         ),
+      if (controlador.ajustes.falarPorGesto) sinal(Sinal.falar, 'FALAR'),
     ];
-    // Em pé, quatro na mesma linha ficariam pequenos demais para ler.
+    // Em pé, quatro ou cinco na mesma linha ficariam pequenos demais para ler.
     return emPe && sinais.length > 3
         ? Column(
             spacing: 4,
@@ -499,14 +497,34 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
     ),
   );
 
-  Widget _fraseEmMontagem() => _Painel(
-    cor: Cores.camera,
-    child: TextoAjustado(
-      _sessao.frase,
-      maximo: 56,
-      alinhamento: TextAlign.start,
-      comCursor: true,
-    ),
+  Widget _fraseEmMontagem() => Row(
+    children: [
+      Expanded(
+        child: SizedBox.expand(
+          child: _Painel(
+            cor: Cores.camera,
+            child: TextoAjustado(
+              _sessao.frase,
+              maximo: 56,
+              alinhamento: TextAlign.start,
+              comCursor: true,
+            ),
+          ),
+        ),
+      ),
+      const SizedBox(width: _espaco),
+      SizedBox(
+        width: 88,
+        child: BotaoGrande(
+          icone: Icons.volume_up,
+          rotulo: 'Falar',
+          fundo: Cores.verde,
+          texto: Cores.fundo,
+          empilhado: true,
+          aoTocar: () => controlador.agir((s, agora) => s.falar(agora)),
+        ),
+      ),
+    ],
   );
 
   // Frase pronta, para quem está conversando ler
