@@ -8,6 +8,8 @@ mudança leva à issue.
 
 ## Não lançado
 
+## 0.7.0 - 2026-12-27
+
 - Regras de versão e changelog do projeto ([#47](https://github.com/bjverde/FalaFael/issues/47))
 - Tag e release criadas pelo GitHub ao fechar uma versão ([#49](https://github.com/bjverde/FalaFael/issues/49))
 - O TALVEZ passa a ser VOLTAR e, com o app ativo, vale como APAGAR. Para falar o que já foi escrito, use FALAR ([#50](https://github.com/bjverde/FalaFael/issues/50))

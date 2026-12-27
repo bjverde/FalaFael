@@ -11,6 +11,8 @@ to the issue.
 
 ## Unreleased
 
+## 0.7.0 - 2026-12-27
+
 - Project rules for versions and changelog ([#47](https://github.com/bjverde/FalaFael/issues/47))
 - Tag and release created by GitHub when a version is closed ([#49](https://github.com/bjverde/FalaFael/issues/49))
 - TALVEZ (maybe) becomes VOLTAR (back) and, with the app active, works as APAGAR (delete). To speak what has been written, use FALAR (speak) ([#50](https://github.com/bjverde/FalaFael/issues/50))
