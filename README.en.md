@@ -46,6 +46,7 @@ are only illustrative.
 |---|---|
 | [Manual](docs/manual.en.md) | The basics: which movement to use for each item on the screen |
 | [Project brainstorm](docs/brainstorm.en.md) | Vision, architecture, platforms, roadmap, interface ideas and research on existing solutions |
+| [Defined architecture](docs/brainstorm.en.md#3-defined-architecture) | Section 3 of the brainstorm: technologies used, separation into layers and target platforms |
 | [Roadmap](docs/roteiro.en.md) | Steps to make the app viable, with a link to the issue of each one |
 | [Changelog](CHANGELOG.en.md) | What changed in each version, with links to the issues |
 | [Instructions for AI agents](AGENTS.en.md) | Language, documentation, code, version and security rules that AI agents follow in this repository |

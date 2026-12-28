@@ -8,6 +8,8 @@ mudança leva à issue.
 
 ## Não lançado
 
+- Link no README para a arquitetura definida ([#56](https://github.com/bjverde/FalaFael/issues/56))
+
 ## 0.7.0 - 2026-12-27
 
 - Regras de versão e changelog do projeto ([#47](https://github.com/bjverde/FalaFael/issues/47))
