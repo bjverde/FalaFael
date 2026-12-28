@@ -42,6 +42,7 @@ vertical (celular). Eles não mostram o app atual, e os textos são só ilustrat
 |---|---|
 | [Manual](docs/manual.md) | Funcionamento básico: qual movimento usar para cada item da tela |
 | [Brainstorm do projeto](docs/brainstorm.md) | Visão, arquitetura, plataformas, roadmap, ideias de interface e pesquisa de soluções existentes |
+| [Arquitetura definida](docs/brainstorm.md#3-arquitetura-definida) | Seção 3 do brainstorm: tecnologias usadas, separação em camadas e plataformas alvo |
 | [Roteiro](docs/roteiro.md) | Etapas para tornar o app viável, com link para a issue de cada uma |
 | [Changelog](CHANGELOG.md) | O que mudou em cada versão, com link para as issues |
 | [Instruções para agentes de IA](AGENTS.md) | Regras de idioma, documentação, código, versões e segurança que os agentes de IA seguem neste repositório |

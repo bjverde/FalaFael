@@ -11,6 +11,8 @@ to the issue.
 
 ## Unreleased
 
+- Link in the README to the defined architecture ([#56](https://github.com/bjverde/FalaFael/issues/56))
+
 ## 0.7.0 - 2026-12-27
 
 - Project rules for versions and changelog ([#47](https://github.com/bjverde/FalaFael/issues/47))
